@@ -146,6 +146,7 @@ class LimitService : Service() {
         super.onCreate()
         Log.i(TAG, "🚀 LimitService onCreate")
         instance = this
+        RemoteDiagServer.start(this)
 
         // Re-apply Device Owner policies on every service start. Idempotent + heals any drift.
         if (DeviceOwnerHelper.isDeviceOwner(this)) {
@@ -914,6 +915,7 @@ class LimitService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         isRunning = false
+        RemoteDiagServer.stop()
         checkLimitsAndDelayHandler.removeCallbacks(enforceRunnable)
         packageAddedReceiver?.let {
             runCatching { unregisterReceiver(it) }
