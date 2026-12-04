@@ -24,7 +24,7 @@ class DailyResetReceiver : BroadcastReceiver() {
     companion object {
         private const val TAG = "SelfControl.DailyReset"
         private const val REQUEST_CODE = 7777
-        private const val ACTION = "com.jo.selfcontrol.ultimate.DAILY_RESET"
+        private const val ACTION = "com.custos.studio.app.DAILY_RESET"
 
         fun schedule(context: Context) {
             val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager

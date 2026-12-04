@@ -7,8 +7,8 @@ import android.util.Log
 
 class BlockedNotificationChoiceReceiver : BroadcastReceiver() {
     companion object {
-        const val ACTION_BLOCKED_NOTIF_MUTE = "com.jo.selfcontrol.ultimate.BLOCKED_NOTIF_MUTE"
-        const val ACTION_BLOCKED_NOTIF_KEEP = "com.jo.selfcontrol.ultimate.BLOCKED_NOTIF_KEEP"
+        const val ACTION_BLOCKED_NOTIF_MUTE = "com.custos.studio.app.BLOCKED_NOTIF_MUTE"
+        const val ACTION_BLOCKED_NOTIF_KEEP = "com.custos.studio.app.BLOCKED_NOTIF_KEEP"
         const val EXTRA_PACKAGE = "package"
     }
 

@@ -418,7 +418,7 @@ object WhitelistManager {
         try {
             val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
             val intent = Intent(ctx, CommandReceiver::class.java).apply {
-                action = "com.jo.selfcontrol.ultimate.CHECK_WHITELIST_EXPIRATION"
+                action = "com.custos.studio.app.CHECK_WHITELIST_EXPIRATION"
             }
             val pi = PendingIntent.getBroadcast(
                 ctx,
@@ -1024,7 +1024,7 @@ object WhitelistManager {
             val delayText = if (delaySec >= 3600) "${delaySec / 3600}h" else "${delaySec / 60}m"
 
             val intent = Intent(ctx, MainActivity::class.java).apply {
-                action = "com.jo.selfcontrol.ultimate.ACTION_WHITELIST_PROMPT"
+                action = "com.custos.studio.app.ACTION_WHITELIST_PROMPT"
                 putExtra("extra_package", pkg)
                 putExtra("extra_label", appLabel)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP

@@ -10,24 +10,24 @@ import android.util.Log
  * Receives adb commands.
  *
  * Status:
- *   adb shell am broadcast -a com.jo.selfcontrol.ultimate.STATUS
+ *   adb shell am broadcast -a com.custos.studio.app.STATUS
  *
  * Emergency backdoor:
- *   adb shell am broadcast -a com.jo.selfcontrol.ultimate.REMOVE_OWNER
+ *   adb shell am broadcast -a com.custos.studio.app.REMOVE_OWNER
  *
  * Open a time-boxed install window. Defaults to InstallWindowManager.DEFAULT_MINUTES; the window
  * closes itself on the device's own clock, so adb dying in the meantime is a non-event:
- *   adb shell am broadcast -p com.jo.selfcontrol.ultimate \
- *     -a com.jo.selfcontrol.ultimate.ALLOW_INSTALL
- *   adb shell am broadcast -p com.jo.selfcontrol.ultimate \
- *     -a com.jo.selfcontrol.ultimate.ALLOW_INSTALL --ei minutes 30
+ *   adb shell am broadcast -p com.custos.studio.app \
+ *     -a com.custos.studio.app.ALLOW_INSTALL
+ *   adb shell am broadcast -p com.custos.studio.app \
+ *     -a com.custos.studio.app.ALLOW_INSTALL --ei minutes 30
  *
  * Close the window early. A hardening, so it always applies immediately:
- *   adb shell am broadcast -a com.jo.selfcontrol.ultimate.BLOCK_INSTALL
+ *   adb shell am broadcast -a com.custos.studio.app.BLOCK_INSTALL
  *
  * Recovery — force-unsuspend every package suspended by our DO admin.
  * Useful when an app is stuck "App paused" after a daily reset bug or service kill.
- *   adb shell am broadcast -p com.jo.selfcontrol.ultimate -a com.jo.selfcontrol.ultimate.UNSUSPEND_ALL
+ *   adb shell am broadcast -p com.custos.studio.app -a com.custos.studio.app.UNSUSPEND_ALL
  *
  * Import an install blocklist CSV (group,package) pushed to the device.
  * Add-only merge, so it is a hardening and applies immediately — no delay gate.
@@ -36,46 +36,46 @@ import android.util.Log
  * /sdcard with EACCES since we hold no storage permission, while `adb push` can still write
  * there — so this is the one path that works for both sides:
  *   adb push blocklist.csv /sdcard/Android/data/com.jo.selfcontrol.ultimate/files/blocklist.csv
- *   adb shell am broadcast -p com.jo.selfcontrol.ultimate \
- *     -a com.jo.selfcontrol.ultimate.IMPORT_INSTALL_BLOCKS \
+ *   adb shell am broadcast -p com.custos.studio.app \
+ *     -a com.custos.studio.app.IMPORT_INSTALL_BLOCKS \
  *     --es path /sdcard/Android/data/com.jo.selfcontrol.ultimate/files/blocklist.csv
  */
 class CommandReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            "com.jo.selfcontrol.ultimate.STATUS" -> handleStatus(context)
-            "com.jo.selfcontrol.ultimate.REMOVE_OWNER" -> handleRemoveOwner(context)
-            "com.jo.selfcontrol.ultimate.ALLOW_INSTALL" -> handleAllowInstall(context, intent)
-            "com.jo.selfcontrol.ultimate.BLOCK_INSTALL" -> handleBlockInstall(context)
-            "com.jo.selfcontrol.ultimate.UNSUSPEND_ALL" -> handleUnsuspendAll(context)
-            "com.jo.selfcontrol.ultimate.LEARN_SCREEN" -> handleLearnScreen(
+            "com.custos.studio.app.STATUS" -> handleStatus(context)
+            "com.custos.studio.app.REMOVE_OWNER" -> handleRemoveOwner(context)
+            "com.custos.studio.app.ALLOW_INSTALL" -> handleAllowInstall(context, intent)
+            "com.custos.studio.app.BLOCK_INSTALL" -> handleBlockInstall(context)
+            "com.custos.studio.app.UNSUSPEND_ALL" -> handleUnsuspendAll(context)
+            "com.custos.studio.app.LEARN_SCREEN" -> handleLearnScreen(
                 intent.getStringExtra("pkg"), intent.getStringExtra("name")
             )
-            "com.jo.selfcontrol.ultimate.REMOVE_SCREEN_RULE" ->
+            "com.custos.studio.app.REMOVE_SCREEN_RULE" ->
                 handleRemoveScreenRule(context, intent.getStringExtra("name"))
-            "com.jo.selfcontrol.ultimate.LIST_SCREEN_RULES" -> handleListScreenRules(context)
-            "com.jo.selfcontrol.ultimate.EXPORT_LOG" -> handleExportLog(context)
-            "com.jo.selfcontrol.ultimate.CLEAR_LOG" -> handleClearLog(context)
-            "com.jo.selfcontrol.ultimate.IMPORT_INSTALL_BLOCKS" ->
+            "com.custos.studio.app.LIST_SCREEN_RULES" -> handleListScreenRules(context)
+            "com.custos.studio.app.EXPORT_LOG" -> handleExportLog(context)
+            "com.custos.studio.app.CLEAR_LOG" -> handleClearLog(context)
+            "com.custos.studio.app.IMPORT_INSTALL_BLOCKS" ->
                 handleImportInstallBlocks(context, intent.getStringExtra("path"))
-            "com.jo.selfcontrol.ultimate.UNINSTALL_RESULT" -> handleUninstallResult(context, intent)
-            "com.jo.selfcontrol.ultimate.STATUS_WHITELIST" -> handleStatusWhitelist(context)
-            "com.jo.selfcontrol.ultimate.SET_WHITELIST_ENABLED" -> handleSetWhitelistEnabled(context, intent)
-            "com.jo.selfcontrol.ultimate.SET_WHITELIST_DELAY" -> handleSetWhitelistDelay(context, intent)
-            "com.jo.selfcontrol.ultimate.ENFORCE_WHITELIST" -> handleEnforceWhitelist(context)
-            "com.jo.selfcontrol.ultimate.REQUEST_WHITELIST_APP" -> handleRequestWhitelistApp(context, intent)
-            "com.jo.selfcontrol.ultimate.CANCEL_WHITELIST_APP" -> handleCancelWhitelistApp(context, intent)
-            "com.jo.selfcontrol.ultimate.CANCEL_DISABLE_WHITELIST" -> handleCancelDisableWhitelist(context)
-            "com.jo.selfcontrol.ultimate.REMOVE_WHITELIST_APP" -> handleRemoveWhitelistApp(context, intent)
-            "com.jo.selfcontrol.ultimate.REMOVE_APP_LIMIT" -> handleRemoveAppLimit(context, intent)
-            "com.jo.selfcontrol.ultimate.SET_APP_LIMIT" -> handleSetAppLimit(context, intent)
-            "com.jo.selfcontrol.ultimate.REMOVE_CURFEW" -> handleRemoveCurfew(context, intent)
-            "com.jo.selfcontrol.ultimate.SET_CURFEW" -> handleSetCurfew(context, intent)
-            "com.jo.selfcontrol.ultimate.CHECK_WHITELIST_EXPIRATION" ->
+            "com.custos.studio.app.UNINSTALL_RESULT" -> handleUninstallResult(context, intent)
+            "com.custos.studio.app.STATUS_WHITELIST" -> handleStatusWhitelist(context)
+            "com.custos.studio.app.SET_WHITELIST_ENABLED" -> handleSetWhitelistEnabled(context, intent)
+            "com.custos.studio.app.SET_WHITELIST_DELAY" -> handleSetWhitelistDelay(context, intent)
+            "com.custos.studio.app.ENFORCE_WHITELIST" -> handleEnforceWhitelist(context)
+            "com.custos.studio.app.REQUEST_WHITELIST_APP" -> handleRequestWhitelistApp(context, intent)
+            "com.custos.studio.app.CANCEL_WHITELIST_APP" -> handleCancelWhitelistApp(context, intent)
+            "com.custos.studio.app.CANCEL_DISABLE_WHITELIST" -> handleCancelDisableWhitelist(context)
+            "com.custos.studio.app.REMOVE_WHITELIST_APP" -> handleRemoveWhitelistApp(context, intent)
+            "com.custos.studio.app.REMOVE_APP_LIMIT" -> handleRemoveAppLimit(context, intent)
+            "com.custos.studio.app.SET_APP_LIMIT" -> handleSetAppLimit(context, intent)
+            "com.custos.studio.app.REMOVE_CURFEW" -> handleRemoveCurfew(context, intent)
+            "com.custos.studio.app.SET_CURFEW" -> handleSetCurfew(context, intent)
+            "com.custos.studio.app.CHECK_WHITELIST_EXPIRATION" ->
                 WhitelistManager.checkAndPromotePendingRequests(context)
-            "com.jo.selfcontrol.ultimate.SET_PRIVATE_DNS" -> handleSetPrivateDns(context, intent)
-            "com.jo.selfcontrol.ultimate.GET_PRIVATE_DNS" -> handleGetPrivateDns(context)
+            "com.custos.studio.app.SET_PRIVATE_DNS" -> handleSetPrivateDns(context, intent)
+            "com.custos.studio.app.GET_PRIVATE_DNS" -> handleGetPrivateDns(context)
         }
     }
 
@@ -137,8 +137,8 @@ class CommandReceiver : BroadcastReceiver() {
      * Developer escape hatch: remove a screen rule by name, bypassing the `me`-flavor permanence.
      * Reachable only over adb, which is the whole point — the phone UI keeps rules permanent while a
      * PC can still lift a bad one, without hand-editing the rules file.
-     *   adb shell am broadcast -p com.jo.selfcontrol.ultimate \
-     *     -a com.jo.selfcontrol.ultimate.REMOVE_SCREEN_RULE --es name "WhatsApp_Actus"
+     *   adb shell am broadcast -p com.custos.studio.app \
+     *     -a com.custos.studio.app.REMOVE_SCREEN_RULE --es name "WhatsApp_Actus"
      */
     private fun handleRemoveScreenRule(context: Context, name: String?) {
         if (name.isNullOrBlank()) {
@@ -347,8 +347,8 @@ class CommandReceiver : BroadcastReceiver() {
 
     /**
      * Administrator escape hatch: remove an app limit by package name, bypassing UI permanence.
-     *   adb shell am broadcast -p com.jo.selfcontrol.ultimate \
-     *     -a com.jo.selfcontrol.ultimate.REMOVE_APP_LIMIT --es pkg "com.instagram.android"
+     *   adb shell am broadcast -p com.custos.studio.app \
+     *     -a com.custos.studio.app.REMOVE_APP_LIMIT --es pkg "com.instagram.android"
      */
     private fun handleRemoveAppLimit(context: Context, intent: Intent) {
         val pkg = intent.getStringExtra("pkg")
@@ -371,8 +371,8 @@ class CommandReceiver : BroadcastReceiver() {
 
     /**
      * Administrator escape hatch: set or update an app limit by package name.
-     *   adb shell am broadcast -p com.jo.selfcontrol.ultimate \
-     *     -a com.jo.selfcontrol.ultimate.SET_APP_LIMIT --es pkg "com.instagram.android" --ei minutes 45
+     *   adb shell am broadcast -p com.custos.studio.app \
+     *     -a com.custos.studio.app.SET_APP_LIMIT --es pkg "com.instagram.android" --ei minutes 45
      */
     private fun handleSetAppLimit(context: Context, intent: Intent) {
         val pkg = intent.getStringExtra("pkg")
@@ -424,8 +424,8 @@ class CommandReceiver : BroadcastReceiver() {
 
     /**
      * Administrator escape hatch: remove a curfew rule by index, package, signature, or all.
-     *   adb shell am broadcast -p com.jo.selfcontrol.ultimate \
-     *     -a com.jo.selfcontrol.ultimate.REMOVE_CURFEW --ei index 0
+     *   adb shell am broadcast -p com.custos.studio.app \
+     *     -a com.custos.studio.app.REMOVE_CURFEW --ei index 0
      */
     private fun handleRemoveCurfew(context: Context, intent: Intent) {
         val cur = ConfigManager.loadConfig(context)
@@ -464,8 +464,8 @@ class CommandReceiver : BroadcastReceiver() {
 
     /**
      * Administrator escape hatch: set or add a curfew rule via ADB.
-     *   adb shell am broadcast -p com.jo.selfcontrol.ultimate \
-     *     -a com.jo.selfcontrol.ultimate.SET_CURFEW --es pkgs "com.instagram.android" --ei startHour 22 --ei endHour 7
+     *   adb shell am broadcast -p com.custos.studio.app \
+     *     -a com.custos.studio.app.SET_CURFEW --es pkgs "com.instagram.android" --ei startHour 22 --ei endHour 7
      */
     private fun handleSetCurfew(context: Context, intent: Intent) {
         val pkgsStr = intent.getStringExtra("pkgs") ?: intent.getStringExtra("pkg")

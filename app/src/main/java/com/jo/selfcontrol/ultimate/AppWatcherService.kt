@@ -61,6 +61,7 @@ class AppWatcherService : AccessibilityService() {
         // MUST include the current launcher label ("Custos") or the anti-uninstall /
         // force-stop protection silently stops triggering after a rename.
         private val TARGET_APP_NAMES = mutableSetOf("Custos", "custos", "SelfControl", "selfcontrol", "Self control", "Self Control")
+        private val EXCLUDED_SIBLING_TOKENS = listOf("supremus", "ultimus", "guardian")
 
         // Cancel buttons to click
         private val CANCEL_KEYWORDS = setOf("Cancel", "Annuler", "No", "Non")
@@ -252,7 +253,7 @@ class AppWatcherService : AccessibilityService() {
                 // 1. Dismiss shade (in case it's open)
                 // 2. Collapse the heads-up popup by sending it away
                 if (packageName in SelfControlNotificationListener.mutedPackages
-                    && packageName != "com.jo.selfcontrol.ultimate") {
+                    && packageName != this.packageName) {
                     // This collapses any heads-up popup that's currently showing
                     performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
                     // Also try to find and dismiss the heads-up notification node
@@ -279,7 +280,7 @@ class AppWatcherService : AccessibilityService() {
 
 
     private fun handleWindowChanged(packageName: String, event: AccessibilityEvent) {
-        if (packageName == "com.jo.selfcontrol.ultimate") return
+        if (packageName == this.packageName) return
 
         val className = event.className?.toString() ?: ""
 
@@ -398,8 +399,11 @@ class AppWatcherService : AccessibilityService() {
                 val appNodes = rootNode.findAccessibilityNodeInfosByText(appName)
                 if (appNodes != null && appNodes.isNotEmpty()) {
                     for (node in appNodes) {
+                        if (node.packageName?.toString() == "com.android.systemui") continue
                         val text = node.text?.toString()?.trim() ?: ""
                         val desc = node.contentDescription?.toString()?.trim() ?: ""
+                        val lowerCombined = "$text $desc".lowercase()
+                        if (EXCLUDED_SIBLING_TOKENS.any { it in lowerCombined }) continue
                         val isMatch = text.equals(appName, ignoreCase = true) ||
                                       desc.equals(appName, ignoreCase = true) ||
                                       Regex("\\b${Regex.escape(appName)}\\b", RegexOption.IGNORE_CASE).containsMatchIn(text) ||

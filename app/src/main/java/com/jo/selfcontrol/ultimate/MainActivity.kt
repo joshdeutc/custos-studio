@@ -132,7 +132,7 @@ class MainActivity : Activity() {
         if (intent == null) return
         val action = intent.action ?: return
 
-        if (action == "com.jo.selfcontrol.ultimate.ACTION_WHITELIST_PROMPT") {
+        if (action == "com.custos.studio.app.ACTION_WHITELIST_PROMPT") {
             val pkg = intent.getStringExtra("extra_package") ?: return
             val label = intent.getStringExtra("extra_label") ?: getAppName(pkg)
             val nm = getSystemService(NotificationManager::class.java)
@@ -1387,7 +1387,7 @@ class MainActivity : Activity() {
                             .setMessage(
                                 "Sur cette version, les limites d'applications sont permanentes. Seule la réduction du quota est autorisée depuis l'appareil.\n\n" +
                                 "Pour augmenter le quota, utilisez la commande ADB :\n" +
-                                "adb shell am broadcast -p com.jo.selfcontrol.ultimate -a com.jo.selfcontrol.ultimate.SET_APP_LIMIT --es pkg \"$pkg\" --ei minutes $newMins"
+                                "adb shell am broadcast -p com.custos.studio.app -a com.custos.studio.app.SET_APP_LIMIT --es pkg \"$pkg\" --ei minutes $newMins"
                             )
                             .setPositiveButton("OK", null)
                             .create().also { styleDialogForDarkTheme(it); it.show() }
@@ -1475,7 +1475,7 @@ class MainActivity : Activity() {
                         .setMessage(
                             "Sur cette version, les limites d'applications sont permanentes et ne peuvent pas être supprimées depuis l'appareil.\n\n" +
                             "Pour supprimer cette limite, connectez le téléphone en ADB et exécutez :\n\n" +
-                            "adb shell am broadcast -p com.jo.selfcontrol.ultimate -a com.jo.selfcontrol.ultimate.REMOVE_APP_LIMIT --es pkg \"$pkg\""
+                            "adb shell am broadcast -p com.custos.studio.app -a com.custos.studio.app.REMOVE_APP_LIMIT --es pkg \"$pkg\""
                         )
                         .setPositiveButton("OK", null)
                         .create().also { styleDialogForDarkTheme(it); it.show() }
@@ -1725,7 +1725,7 @@ class MainActivity : Activity() {
                                 "Sur cette version, les règles de couvre-feu sont permanentes et ne peuvent pas être supprimées ou modifiées depuis l'appareil.\n\n" +
                                 "Règle : $apps ($start -> $end)\n\n" +
                                 "Pour la supprimer via ADB, connectez le téléphone au PC et exécutez :\n\n" +
-                                "adb shell am broadcast -p com.jo.selfcontrol.ultimate -a com.jo.selfcontrol.ultimate.REMOVE_CURFEW --ei index $index"
+                                "adb shell am broadcast -p com.custos.studio.app -a com.custos.studio.app.REMOVE_CURFEW --ei index $index"
                             )
                             .setPositiveButton("OK", null)
                             .create().also { styleDialogForDarkTheme(it); it.show() }
@@ -2427,7 +2427,7 @@ class MainActivity : Activity() {
                     "L'application \"$label\" ($pkg) est bloquée et masquée.\n\n" +
                     "Sur cette version, l'ajout d'applications est administré exclusivement via ADB.\n\n" +
                     "Pour l'autoriser, connectez l'appareil en ADB et exécutez :\n\n" +
-                    "adb shell am broadcast -p com.jo.selfcontrol.ultimate -a com.jo.selfcontrol.ultimate.REQUEST_WHITELIST_APP --es pkg \"$pkg\" --el delaySec 0"
+                    "adb shell am broadcast -p com.custos.studio.app -a com.custos.studio.app.REQUEST_WHITELIST_APP --es pkg \"$pkg\" --el delaySec 0"
                 )
                 .setPositiveButton("Compris", null)
                 .create().also { styleDialogForDarkTheme(it); it.show() }

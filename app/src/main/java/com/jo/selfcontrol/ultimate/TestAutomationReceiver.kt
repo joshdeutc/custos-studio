@@ -10,8 +10,8 @@ import android.util.Log
  * Debug-only automation hooks to enable fully automated end-to-end tests via adb.
  *
  * Examples:
- *   adb shell am broadcast -a com.jo.selfcontrol.ultimate.TEST_SET_CURFEW_MUTE --es pkg com.mand.notitest
- *   adb shell am broadcast -a com.jo.selfcontrol.ultimate.TEST_CLEAR_CURFEW --es pkg com.mand.notitest
+ *   adb shell am broadcast -a com.custos.studio.app.TEST_SET_CURFEW_MUTE --es pkg com.mand.notitest
+ *   adb shell am broadcast -a com.custos.studio.app.TEST_CLEAR_CURFEW --es pkg com.mand.notitest
  */
 class TestAutomationReceiver : BroadcastReceiver() {
 
@@ -109,10 +109,10 @@ class TestAutomationReceiver : BroadcastReceiver() {
     companion object {
         private const val TAG = "SelfControl.TestAuto"
 
-        const val ACTION_SET_CURFEW_MUTE = "com.jo.selfcontrol.ultimate.TEST_SET_CURFEW_MUTE"
-        const val ACTION_CLEAR_CURFEW = "com.jo.selfcontrol.ultimate.TEST_CLEAR_CURFEW"
-        const val ACTION_SET_APP_LIMIT = "com.jo.selfcontrol.ultimate.TEST_SET_APP_LIMIT"
-        const val ACTION_CLEAR_APP_LIMIT = "com.jo.selfcontrol.ultimate.TEST_CLEAR_APP_LIMIT"
+        const val ACTION_SET_CURFEW_MUTE = "com.custos.studio.app.TEST_SET_CURFEW_MUTE"
+        const val ACTION_CLEAR_CURFEW = "com.custos.studio.app.TEST_CLEAR_CURFEW"
+        const val ACTION_SET_APP_LIMIT = "com.custos.studio.app.TEST_SET_APP_LIMIT"
+        const val ACTION_CLEAR_APP_LIMIT = "com.custos.studio.app.TEST_CLEAR_APP_LIMIT"
         const val EXTRA_PKG = "pkg"
         const val EXTRA_MAX_SECONDS = "max_seconds"
     }

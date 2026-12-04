@@ -25,7 +25,7 @@ class InstallWindowReceiver : BroadcastReceiver() {
     companion object {
         private const val TAG = "SelfControl.InstallWin"
         private const val REQUEST_CODE = 7778
-        private const val ACTION = "com.jo.selfcontrol.ultimate.INSTALL_WINDOW_EXPIRED"
+        private const val ACTION = "com.custos.studio.app.INSTALL_WINDOW_EXPIRED"
 
         fun schedule(context: Context, triggerAt: Long) {
             val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager

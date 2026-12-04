@@ -46,7 +46,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <intent-filter>
-                <action android:name="com.jo.selfcontrol.ultimate.ACTION_WHITELIST_PROMPT" />
+                <action android:name="com.custos.studio.app.ACTION_WHITELIST_PROMPT" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <intent-filter>
@@ -96,17 +96,17 @@
             android:name=".CommandReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.jo.selfcontrol.ultimate.ALLOW_INSTALL" />
-                <action android:name="com.jo.selfcontrol.ultimate.BLOCK_INSTALL" />
-                <action android:name="com.jo.selfcontrol.ultimate.SET_WHITELIST_DELAY" />
-                <action android:name="com.jo.selfcontrol.ultimate.STATUS_WHITELIST" />
-                <action android:name="com.jo.selfcontrol.ultimate.ENFORCE_WHITELIST" />
-                <action android:name="com.jo.selfcontrol.ultimate.REQUEST_WHITELIST_APP" />
-                <action android:name="com.jo.selfcontrol.ultimate.CANCEL_WHITELIST_APP" />
-                <action android:name="com.jo.selfcontrol.ultimate.REMOVE_WHITELIST_APP" />
-                <action android:name="com.jo.selfcontrol.ultimate.CHECK_WHITELIST_EXPIRATION" />
-                <action android:name="com.jo.selfcontrol.ultimate.SET_PRIVATE_DNS" />
-                <action android:name="com.jo.selfcontrol.ultimate.GET_PRIVATE_DNS" />
+                <action android:name="com.custos.studio.app.ALLOW_INSTALL" />
+                <action android:name="com.custos.studio.app.BLOCK_INSTALL" />
+                <action android:name="com.custos.studio.app.SET_WHITELIST_DELAY" />
+                <action android:name="com.custos.studio.app.STATUS_WHITELIST" />
+                <action android:name="com.custos.studio.app.ENFORCE_WHITELIST" />
+                <action android:name="com.custos.studio.app.REQUEST_WHITELIST_APP" />
+                <action android:name="com.custos.studio.app.CANCEL_WHITELIST_APP" />
+                <action android:name="com.custos.studio.app.REMOVE_WHITELIST_APP" />
+                <action android:name="com.custos.studio.app.CHECK_WHITELIST_EXPIRATION" />
+                <action android:name="com.custos.studio.app.SET_PRIVATE_DNS" />
+                <action android:name="com.custos.studio.app.GET_PRIVATE_DNS" />
             </intent-filter>
         </receiver>
 
@@ -115,10 +115,10 @@
             android:name=".TestAutomationReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.jo.selfcontrol.ultimate.TEST_SET_CURFEW_MUTE" />
-                <action android:name="com.jo.selfcontrol.ultimate.TEST_CLEAR_CURFEW" />
-                <action android:name="com.jo.selfcontrol.ultimate.TEST_SET_APP_LIMIT" />
-                <action android:name="com.jo.selfcontrol.ultimate.TEST_CLEAR_APP_LIMIT" />
+                <action android:name="com.custos.studio.app.TEST_SET_CURFEW_MUTE" />
+                <action android:name="com.custos.studio.app.TEST_CLEAR_CURFEW" />
+                <action android:name="com.custos.studio.app.TEST_SET_APP_LIMIT" />
+                <action android:name="com.custos.studio.app.TEST_CLEAR_APP_LIMIT" />
             </intent-filter>
         </receiver>
 

@@ -282,7 +282,7 @@ object DeviceOwnerHelper {
         return runCatching {
             val packageInstaller = ctx.packageManager.packageInstaller
             val intent = android.content.Intent(ctx, CommandReceiver::class.java).apply {
-                action = "com.jo.selfcontrol.ultimate.UNINSTALL_RESULT"
+                action = "com.custos.studio.app.UNINSTALL_RESULT"
                 putExtra("pkg", pkg)
             }
             val flags = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
