@@ -738,6 +738,126 @@ object DelayManager {
         }
     }
 
+    fun requestCurfewUpdate(
+        context: Context,
+        sig: String,
+        newRule: ConfigManager.PeriodBlockRule,
+        description: String,
+        overrideDelaySeconds: Int? = null
+    ) {
+        val state = loadState(context)
+        val effectiveDelaySeconds = overrideDelaySeconds ?: getEffectiveDelaySeconds(state)
+        val executeAt = System.currentTimeMillis() + (effectiveDelaySeconds * 1000L)
+
+        val filtered = state.requestedConfigUpdates.filterNot {
+            it.targetType == "CURFEW" && it.targetKey == sig
+        }.toMutableList()
+
+        val payload = ConfigManager.periodBlockRuleToJson(newRule).toString()
+        filtered.add(
+            PendingConfigUpdate(
+                id = UUID.randomUUID().toString(),
+                description = description,
+                newLimitsJson = payload,
+                executeAt = executeAt,
+                targetType = "CURFEW",
+                targetKey = sig,
+                isDelete = false,
+                payloadJson = payload
+            )
+        )
+        saveState(context, state.copy(requestedConfigUpdates = filtered))
+    }
+
+    fun requestCurfewDelete(
+        context: Context,
+        sig: String,
+        description: String,
+        overrideDelaySeconds: Int? = null
+    ) {
+        val state = loadState(context)
+        val effectiveDelaySeconds = overrideDelaySeconds ?: getEffectiveDelaySeconds(state)
+        val executeAt = System.currentTimeMillis() + (effectiveDelaySeconds * 1000L)
+
+        val filtered = state.requestedConfigUpdates.filterNot {
+            it.targetType == "CURFEW" && it.targetKey == sig
+        }.toMutableList()
+
+        filtered.add(
+            PendingConfigUpdate(
+                id = UUID.randomUUID().toString(),
+                description = description,
+                newLimitsJson = "",
+                executeAt = executeAt,
+                targetType = "CURFEW",
+                targetKey = sig,
+                isDelete = true,
+                payloadJson = ""
+            )
+        )
+        saveState(context, state.copy(requestedConfigUpdates = filtered))
+    }
+
+    fun requestInstallBlockUpdate(
+        context: Context,
+        groupName: String,
+        newGroup: ConfigManager.InstallBlockGroup,
+        description: String,
+        overrideDelaySeconds: Int? = null
+    ) {
+        val state = loadState(context)
+        val effectiveDelaySeconds = overrideDelaySeconds ?: getEffectiveDelaySeconds(state)
+        val executeAt = System.currentTimeMillis() + (effectiveDelaySeconds * 1000L)
+
+        val filtered = state.requestedConfigUpdates.filterNot {
+            it.targetType == "INSTALL_BLOCK" && it.targetKey == groupName
+        }.toMutableList()
+
+        val payload = ConfigManager.installBlockGroupToJson(newGroup).toString()
+        filtered.add(
+            PendingConfigUpdate(
+                id = UUID.randomUUID().toString(),
+                description = description,
+                newLimitsJson = payload,
+                executeAt = executeAt,
+                targetType = "INSTALL_BLOCK",
+                targetKey = groupName,
+                isDelete = false,
+                payloadJson = payload
+            )
+        )
+        saveState(context, state.copy(requestedConfigUpdates = filtered))
+    }
+
+    fun requestInstallBlockDelete(
+        context: Context,
+        groupName: String,
+        description: String,
+        overrideDelaySeconds: Int? = null
+    ) {
+        val state = loadState(context)
+        val effectiveDelaySeconds = overrideDelaySeconds ?: getEffectiveDelaySeconds(state)
+        val executeAt = System.currentTimeMillis() + (effectiveDelaySeconds * 1000L)
+
+        val filtered = state.requestedConfigUpdates.filterNot {
+            it.targetType == "INSTALL_BLOCK" && it.targetKey == groupName
+        }.toMutableList()
+
+        filtered.add(
+            PendingConfigUpdate(
+                id = UUID.randomUUID().toString(),
+                description = description,
+                newLimitsJson = "",
+                executeAt = executeAt,
+                targetType = "INSTALL_BLOCK",
+                targetKey = groupName,
+                isDelete = true,
+                payloadJson = ""
+            )
+        )
+        saveState(context, state.copy(requestedConfigUpdates = filtered))
+    }
+
     fun cancelConfigUpdates(context: Context) {
         val state = loadState(context)
         saveState(context, state.copy(requestedConfigUpdates = emptyList()))

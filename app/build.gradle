@@ -27,13 +27,14 @@ android {
         applicationId "com.custos.studio.app"
         minSdk 26
         targetSdk 34
-        versionCode 5
-        versionName "1.4"
+        versionCode 6
+        versionName "1.5"
         // Privacy: the persistent on-device event log (records foreground-app history) is OFF by
-        // default and only enabled for the `me` developer flavor below. Other flavors ship without
-        // any foreground-activity logging.
+        // default for public Play Store releases.
+        buildConfigField "int", "LEVEL", "0"
+        buildConfigField "String", "LEVEL_NAME", "\"basic\""
         buildConfigField "boolean", "EVENT_LOG_ENABLED", "false"
-        buildConfigField "boolean", "OS_SUSPENSION_ENABLED", "true"
+        buildConfigField "boolean", "OS_SUSPENSION_ENABLED", "false"
         buildConfigField "boolean", "HARD_SECURITY_RESTRICTIONS", "false"
         buildConfigField "boolean", "PERMANENT_SCREEN_RULES", "false"
         buildConfigField "boolean", "WHITELIST_ADB_ONLY", "false"
@@ -41,6 +42,9 @@ android {
         buildConfigField "boolean", "PERMANENT_CURFEW", "false"
         buildConfigField "boolean", "SILENT_AUTO_GRANT_PERMISSIONS", "false"
         buildConfigField "boolean", "ALLOW_ADB_WHITELIST_BYPASS", "false"
+        // Official Google AdMob test Banner ID (replace with production unit ID before public Play Store launch)
+        buildConfigField "String", "ADMOB_BANNER_UNIT_ID", "\"ca-app-pub-3940256099942544/6300978111\""
+        buildConfigField "String", "PRO_PRODUCT_ID", "\"custos_full_unlock\""
     }
 
     buildFeatures {
@@ -51,87 +55,7 @@ android {
     productFlavors {
         basic {
             dimension "level"
-            buildConfigField "int", "LEVEL", "0"
-            buildConfigField "String", "LEVEL_NAME", "\"basic\""
-            buildConfigField "boolean", "OS_SUSPENSION_ENABLED", "false"
-            buildConfigField "boolean", "HARD_SECURITY_RESTRICTIONS", "false"
-            buildConfigField "boolean", "PERMANENT_SCREEN_RULES", "false"
-            buildConfigField "boolean", "WHITELIST_ADB_ONLY", "false"
-            buildConfigField "boolean", "PERMANENT_APP_LIMITS", "false"
-            buildConfigField "boolean", "PERMANENT_CURFEW", "false"
-            buildConfigField "boolean", "SILENT_AUTO_GRANT_PERMISSIONS", "false"
-            buildConfigField "boolean", "ALLOW_ADB_WHITELIST_BYPASS", "false"
         }
-        admin {
-            dimension "level"
-            buildConfigField "int", "LEVEL", "1"
-            buildConfigField "String", "LEVEL_NAME", "\"admin\""
-            buildConfigField "boolean", "OS_SUSPENSION_ENABLED", "false"
-            buildConfigField "boolean", "HARD_SECURITY_RESTRICTIONS", "false"
-            buildConfigField "boolean", "PERMANENT_SCREEN_RULES", "false"
-            buildConfigField "boolean", "WHITELIST_ADB_ONLY", "false"
-            buildConfigField "boolean", "PERMANENT_APP_LIMITS", "false"
-            buildConfigField "boolean", "PERMANENT_CURFEW", "false"
-            buildConfigField "boolean", "SILENT_AUTO_GRANT_PERMISSIONS", "false"
-            buildConfigField "boolean", "ALLOW_ADB_WHITELIST_BYPASS", "false"
-        }
-        deviceAdmin {
-            dimension "level"
-            buildConfigField "int", "LEVEL", "2"
-            buildConfigField "String", "LEVEL_NAME", "\"deviceAdmin\""
-            buildConfigField "boolean", "OS_SUSPENSION_ENABLED", "true"
-            buildConfigField "boolean", "HARD_SECURITY_RESTRICTIONS", "true"
-            buildConfigField "boolean", "PERMANENT_SCREEN_RULES", "false"
-            buildConfigField "boolean", "WHITELIST_ADB_ONLY", "false"
-            buildConfigField "boolean", "PERMANENT_APP_LIMITS", "false"
-            buildConfigField "boolean", "PERMANENT_CURFEW", "false"
-            buildConfigField "boolean", "SILENT_AUTO_GRANT_PERMISSIONS", "true"
-            buildConfigField "boolean", "ALLOW_ADB_WHITELIST_BYPASS", "false"
-        }
-        me {
-            dimension "level"
-            buildConfigField "int", "LEVEL", "3"
-            buildConfigField "String", "LEVEL_NAME", "\"me\""
-            // Developer/debug flavor only: enable the persistent event log for diagnostics.
-            buildConfigField "boolean", "EVENT_LOG_ENABLED", "true"
-            buildConfigField "boolean", "OS_SUSPENSION_ENABLED", "false"
-            buildConfigField "boolean", "HARD_SECURITY_RESTRICTIONS", "false"
-            buildConfigField "boolean", "PERMANENT_SCREEN_RULES", "false"
-            buildConfigField "boolean", "WHITELIST_ADB_ONLY", "false"
-            buildConfigField "boolean", "PERMANENT_APP_LIMITS", "false"
-            buildConfigField "boolean", "PERMANENT_CURFEW", "false"
-            buildConfigField "boolean", "SILENT_AUTO_GRANT_PERMISSIONS", "false"
-            buildConfigField "boolean", "ALLOW_ADB_WHITELIST_BYPASS", "false"
-        }
-        brother {
-            dimension "level"
-            buildConfigField "int", "LEVEL", "4"
-            buildConfigField "String", "LEVEL_NAME", "\"brother\""
-            // Light Device Owner: permanent screen rules, anti-uninstall, ADB-only whitelist,
-            // permanent app limits and curfews (deletion/relaxation only via ADB),
-            // but behaves like basic for app limits (no OS suspension, no factory reset or safe boot block).
-            buildConfigField "boolean", "EVENT_LOG_ENABLED", "true"
-            buildConfigField "boolean", "OS_SUSPENSION_ENABLED", "false"
-            buildConfigField "boolean", "HARD_SECURITY_RESTRICTIONS", "false"
-            buildConfigField "boolean", "PERMANENT_SCREEN_RULES", "true"
-            buildConfigField "boolean", "WHITELIST_ADB_ONLY", "true"
-            buildConfigField "boolean", "PERMANENT_APP_LIMITS", "true"
-            buildConfigField "boolean", "PERMANENT_CURFEW", "true"
-            buildConfigField "boolean", "SILENT_AUTO_GRANT_PERMISSIONS", "true"
-            buildConfigField "boolean", "ALLOW_ADB_WHITELIST_BYPASS", "true"
-        }
-    }
-
-    // Blocking engine (a11y, LimitService, SessionManager, ...) lives in src/main/ and
-    // is shared by all flavors. Each flavor adds only its anti-bypass differentiator:
-    //   basic       → nothing extra (uninstallable normally)
-    //   admin       → + AdminReceiver as legacy DeviceAdminReceiver (must deactivate first)
-    //   deviceAdmin → + DPM Device Owner + CommandReceiver + Knox perms (factory-reset to remove)
-    //   me          → reuses deviceAdmin's manifest; future root hooks in src/me/java/
-    //   brother     → reuses deviceAdmin's manifest; DO anti-uninstall with basic enforcement
-    sourceSets {
-        me.manifest.srcFile 'src/deviceAdmin/AndroidManifest.xml'
-        brother.manifest.srcFile 'src/deviceAdmin/AndroidManifest.xml'
     }
 
     signingConfigs {
@@ -169,4 +93,7 @@ android {
 
 dependencies {
     implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'com.google.android.gms:play-services-ads:23.0.0'
+    implementation 'com.google.android.ump:user-messaging-platform:2.2.0'
+    implementation 'com.android.billingclient:billing-ktx:6.2.1'
 }

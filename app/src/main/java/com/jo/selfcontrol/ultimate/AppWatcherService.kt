@@ -286,6 +286,8 @@ class AppWatcherService : AccessibilityService() {
         instance = this
         isBound = true
         lastBoundTimestamp = System.currentTimeMillis()
+        CustosApplication.clearCrashFlag(this)
+        LimitService.dismissA11yAlert(this)
         try {
             val appInfo = packageManager.getApplicationInfo(packageName, 0)
             appLabel = packageManager.getApplicationLabel(appInfo).toString()
@@ -364,6 +366,17 @@ class AppWatcherService : AccessibilityService() {
 
 
     private fun handleWindowChanged(packageName: String, event: AccessibilityEvent) {
+        if (!packageName.startsWith("com.android.systemui") &&
+            packageName != imePackage &&
+            packageName != this.packageName
+        ) {
+            FallbackUsageTracker.onForeground(
+                applicationContext,
+                packageName,
+                System.currentTimeMillis(),
+                LimitService.dayStartMillis()
+            )
+        }
         if (packageName == this.packageName) return
 
         val className = event.className?.toString() ?: ""

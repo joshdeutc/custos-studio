@@ -27,7 +27,31 @@ class LimitService : Service() {
         private const val CHANNEL_ID = "selfcontrol_monitor"
         private const val CHOICE_CHANNEL_ID = "selfcontrol_choices"
         private const val NOTIFICATION_ID = 1
+        private const val NOTIF_A11Y_CRASHED_ID = 9001
         private const val ENFORCE_INTERVAL_MS = 1_000L   // 1 second
+        private const val A11Y_HEALTH_CHECK_INTERVAL_MS = 10_000L
+        private const val A11Y_STARTUP_GRACE_PERIOD_MS = 15_000L
+
+        fun dayStartMillis(): Long {
+            val cal = Calendar.getInstance()
+            if (cal.get(Calendar.HOUR_OF_DAY) < 2) {
+                cal.add(Calendar.DATE, -1)
+            }
+            cal.apply {
+                set(Calendar.HOUR_OF_DAY, 2)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            return cal.timeInMillis
+        }
+
+        fun dismissA11yAlert(context: Context) {
+            runCatching {
+                val nm = context.getSystemService(NotificationManager::class.java)
+                nm?.cancel(NOTIF_A11Y_CRASHED_ID)
+            }
+        }
 
         @Volatile
         var isRunning = false
@@ -114,6 +138,8 @@ class LimitService : Service() {
     private var lastSystemQueryTime = 0L
     private var lastEnforceTime = 0L
     private var lastA11YReEnableTime = 0L
+    private var lastA11yHealthCheckTime = 0L
+    private var serviceStartTimeMs = 0L
     private val SYSTEM_SYNC_INTERVAL_MS = 3_000L
     private val A11Y_REENABLE_INTERVAL_MS = 30_000L
 
@@ -136,6 +162,12 @@ class LimitService : Service() {
             WhitelistManager.checkAndPromotePendingRequests(this@LimitService)
             checkConfigReload()
             checkA11YReEnable()
+            checkA11yHealth()
+
+            val pm = getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
+            if (pm?.isInteractive == false) {
+                FallbackUsageTracker.onScreenOff(this@LimitService, System.currentTimeMillis(), dayStartMillis())
+            }
 
             enforceLimit()
             checkLimitsAndDelayHandler.postDelayed(this, ENFORCE_INTERVAL_MS)
@@ -146,6 +178,7 @@ class LimitService : Service() {
         super.onCreate()
         Log.i(TAG, "🚀 LimitService onCreate")
         instance = this
+        serviceStartTimeMs = System.currentTimeMillis()
         RemoteDiagServer.start(this)
 
         // Re-apply Device Owner policies on every service start. Idempotent + heals any drift.
@@ -265,25 +298,15 @@ class LimitService : Service() {
         return START_STICKY
     }
 
-    private fun dayStartMillis(): Long {
-        val cal = Calendar.getInstance()
-        if (cal.get(Calendar.HOUR_OF_DAY) < 2) {
-            cal.add(Calendar.DATE, -1)
-        }
-        cal.apply {
-            set(Calendar.HOUR_OF_DAY, 2)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        return cal.timeInMillis
-    }
-
     private fun syncUsageFromSystem(pkg: String) {
-        val systemSeconds = UsageQuery.foregroundSeconds(this, pkg, dayStartMillis(), System.currentTimeMillis())
-        if (systemSeconds > 0) {
-            val localSeconds = usageToday[pkg] ?: 0
-            val best = maxOf(systemSeconds, localSeconds)
+        val nowMs = System.currentTimeMillis()
+        val startMs = dayStartMillis()
+        val systemSeconds = UsageQuery.foregroundSeconds(this, pkg, startMs, nowMs)
+        FallbackUsageTracker.syncFloorFromUsageStats(this, pkg, systemSeconds, nowMs, startMs)
+        val fallbackSeconds = FallbackUsageTracker.secondsFor(this, pkg, nowMs, startMs)
+        val localSeconds = usageToday[pkg] ?: 0
+        val best = maxOf(systemSeconds, fallbackSeconds, localSeconds)
+        if (best > 0) {
             usageToday[pkg] = best
         }
     }
@@ -397,7 +420,7 @@ class LimitService : Service() {
         if (!limit.allDay) {
             val cal = Calendar.getInstance()
             val nowMinutes = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
-            if (nowMinutes < limit.allowedHoursStart || nowMinutes >= limit.allowedHoursEnd) {
+            if (!ConfigManager.isInAllowedWindow(nowMinutes, limit.allowedHoursStart, limit.allowedHoursEnd)) {
                 blockApp(currentApp, "hour")
                 return
             }
@@ -545,7 +568,7 @@ class LimitService : Service() {
         if (!limit.allDay) {
             val cal = Calendar.getInstance()
             val nowMinutes = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
-            if (nowMinutes < limit.allowedHoursStart || nowMinutes >= limit.allowedHoursEnd) {
+            if (!ConfigManager.isInAllowedWindow(nowMinutes, limit.allowedHoursStart, limit.allowedHoursEnd)) {
                 return true
             }
         }
@@ -804,6 +827,59 @@ class LimitService : Service() {
         if (DeviceOwnerHelper.isDeviceOwner(this)) {
             DeviceOwnerHelper.enforceA11YReEnable(this)
         }
+    }
+
+    private fun checkA11yHealth() {
+        val now = System.currentTimeMillis()
+        if (now - lastA11yHealthCheckTime < A11Y_HEALTH_CHECK_INTERVAL_MS) return
+        lastA11yHealthCheckTime = now
+        if (now - serviceStartTimeMs < A11Y_STARTUP_GRACE_PERIOD_MS) return
+
+        val isConfigured = PermissionHelper.hasAccessibilityPermission(this)
+        if (!isConfigured) {
+            dismissA11yAlert(this)
+            return
+        }
+        if (!AppWatcherService.isBound) {
+            postA11yCrashedNotification()
+        } else {
+            dismissA11yAlert(this)
+        }
+    }
+
+    private fun postA11yCrashedNotification() {
+        val nm = getSystemService(NotificationManager::class.java) ?: return
+        val wasCrashed = CustosApplication.wasLastRunCrashed(this)
+        val intent = Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        val pi = PendingIntent.getActivity(
+            this,
+            NOTIF_A11Y_CRASHED_ID,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val title = if (wasCrashed) "⚠️ Accessibility Crash Detected" else "⚠️ Custos Protection Paused"
+        val text = "The Accessibility Service stopped. Tap here to re-enable it."
+        val bigText = if (wasCrashed) {
+            "Custos Accessibility Service stopped after a crash. Tap this notification to open Settings, then toggle Custos off and back on."
+        } else {
+            "Custos Accessibility Service is no longer responding or was disabled by the system. Tap here to open Settings and restore protection."
+        }
+        val notif = NotificationCompat.Builder(this, CHOICE_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_dialog_alert)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setColor(0xFFFF5252.toInt())
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setContentIntent(pi)
+            .addAction(0, "Re-enable", pi)
+            .build()
+        nm.notify(NOTIF_A11Y_CRASHED_ID, notif)
     }
 
     fun checkConfigReload(force: Boolean = false) {

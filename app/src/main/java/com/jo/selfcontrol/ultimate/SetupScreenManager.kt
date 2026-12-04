@@ -95,12 +95,7 @@ class SetupScreenManager(
         // 3. Permissions Checklist
         buildPermissionsChecklist()
 
-        // 4. Device Owner Banner (if DO active)
-        if (DeviceOwnerHelper.isDeviceOwner(activity)) {
-            buildDeviceOwnerBadge()
-        }
-
-        // 5. Footer & Unlock Action
+        // 4. Footer & Unlock Action
         buildFooterAction()
 
         // Initial refresh
@@ -394,9 +389,30 @@ class SetupScreenManager(
             badgeColor = Color.parseColor("#FF5252"),
             subtitle = "Bloque l'accès aux apps non-autorisées, applique le couvre-feu et protège les réglages.",
             actionLabel = "Activer",
-            onAction = { PermissionHelper.requestAccessibilityPermission(activity) }
+            onAction = { showAccessibilityDisclosureDialog() }
         )
         contentContainer.addView(a11yRow.container)
+    }
+
+    /**
+     * Prominent in-app AccessibilityService disclosure required by Google Play policy
+     * before redirecting the user to Android's Accessibility Settings.
+     */
+    private fun showAccessibilityDisclosureDialog() {
+        android.app.AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
+            .setTitle("Accessibility Service Disclosure")
+            .setMessage(
+                "Custos uses the Android AccessibilityService API solely to power its core self-control features:\n\n" +
+                "• Detect when a limited, curfewed, or nuclear-blocked app opens so Custos can enforce your self-configured limits.\n" +
+                "• Detect specific in-app sections (such as Reels, Shorts, or Discover feeds) when you configure Partial Access rules.\n" +
+                "• Protect your chosen Delay/Lock settings from impulsive bypass.\n\n" +
+                "Privacy guarantee: All inspection runs 100% locally on your device. Custos never reads passwords, private messages, or personal content, and never transmits Accessibility data off your device."
+            )
+            .setPositiveButton("I Understand & Continue") { _, _ ->
+                PermissionHelper.requestAccessibilityPermission(activity)
+            }
+            .setNegativeButton("Decline", null)
+            .show()
     }
 
     private fun createPermissionRow(

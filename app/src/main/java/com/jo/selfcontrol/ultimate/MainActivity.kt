@@ -48,7 +48,6 @@ class MainActivity : Activity() {
     private lateinit var nuclearCountdownText: TextView
     private lateinit var nuclearBlockedListText: TextView
     private lateinit var serviceStatusText: TextView
-    private lateinit var deviceOwnerStatusText: TextView
     private lateinit var periodBlocksContainer: LinearLayout
     private lateinit var installBlocksContainer: LinearLayout
     private lateinit var requestWhitelistAppButton: Button
@@ -157,6 +156,11 @@ class MainActivity : Activity() {
         super.onResume()
         cachedLaunchableApps = null
         refreshPermissions()
+        MonetizationManager.init(this) {
+            runOnUiThread {
+                if (::delayContainer.isInitialized) refreshDelayUI()
+            }
+        }
         if (::zoomCanvas.isInitialized) {
             zoomCanvas.startFloatingAnimation()
         }
@@ -461,14 +465,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             visibility = View.GONE
         }
-        deviceOwnerStatusText = TextView(this).apply {
-            textSize = 13f
-            gravity = Gravity.CENTER
-            visibility = View.GONE
-            setOnClickListener { showDeviceOwnerInfoDialog() }
-        }
         zoomCanvas.addView(serviceStatusText)
-        zoomCanvas.addView(deviceOwnerStatusText)
 
         rootContainer.addView(zoomCanvas)
 
@@ -600,6 +597,79 @@ class MainActivity : Activity() {
                 isManualGuideOpen = true
             }
         })
+
+        // ── Custos Pro & Ads (Play Store Freemium) ────────────────
+        val isPro = MonetizationManager.isPro(this)
+        val priceLabel = MonetizationManager.getFormattedPrice()
+        val proCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = roundedBackground(Color.parseColor(if (isPro) "#152C22" else "#1E2230"))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, dp(10), 0, dp(4)) }
+        }
+        proCard.addView(TextView(this).apply {
+            text = if (isPro) "✅ Custos Pro Active — Ads Removed" else "✨ Custos Free Edition"
+            setTextColor(Color.parseColor(if (isPro) "#69F0AE" else "#FFFFFF"))
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+        })
+        if (!isPro) {
+            proCard.addView(TextView(this).apply {
+                text = "One-time purchase (${BuildConfig.PRO_PRODUCT_ID}) removes all banners permanently."
+                setTextColor(Color.parseColor("#B0BEC5"))
+                textSize = 12f
+                setPadding(0, dp(2), 0, dp(6))
+            })
+            proCard.addView(Button(this).apply {
+                text = if (priceLabel != null) "Upgrade to Pro ($priceLabel)" else "Upgrade to Pro"
+                background = roundedBackground(Color.parseColor("#6C63FF"))
+                setTextColor(Color.WHITE)
+                setOnClickListener { MonetizationManager.launchProPurchase(this@MainActivity) }
+            })
+            if (MonetizationManager.isPrivacyOptionsRequired()) {
+                proCard.addView(Button(this).apply {
+                    text = "Ad Privacy Choices (GDPR)"
+                    background = roundedBackground(Color.parseColor("#2A2F3D"))
+                    setTextColor(Color.parseColor("#B0BEC5"))
+                    val lp = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { setMargins(0, dp(6), 0, 0) }
+                    layoutParams = lp
+                    setOnClickListener { MonetizationManager.showPrivacyOptionsForm(this@MainActivity) }
+                })
+            }
+        }
+        if (BuildConfig.DEBUG) {
+            proCard.addView(Button(this).apply {
+                text = if (isPro) "[DEBUG] Switch to Free (Test Ads)" else "[DEBUG] Simulate Pro Unlock"
+                background = roundedBackground(Color.parseColor("#263238"))
+                setTextColor(Color.parseColor("#80CBC4"))
+                val lp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { setMargins(0, dp(6), 0, 0) }
+                layoutParams = lp
+                setOnClickListener {
+                    MonetizationManager.toggleDebugProOverride(this@MainActivity)
+                    refreshDelayUI()
+                }
+            })
+        }
+        delayContainer.addView(proCard)
+
+        val bannerHost = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, dp(6), 0, dp(6)) }
+        }
+        delayContainer.addView(bannerHost)
+        MonetizationManager.syncBannerInto(this, bannerHost)
 
         if (delayState.delaySchedule.isNotEmpty()) {
             delayContainer.addView(TextView(this).apply {
@@ -1354,6 +1424,50 @@ class MainActivity : Activity() {
             sessionFields.visibility = if (checked) View.VISIBLE else View.GONE
         }
 
+        // ── Allowed hours window ────────────────
+        val hasCustomHours = existingLimit != null && !existingLimit.allDay
+        val hoursToggle = CheckBox(this).apply {
+            text = "Restrict allowed hours"
+            setTextColor(Color.WHITE)
+            isChecked = hasCustomHours
+            setPadding(0, dp(8), 0, dp(4))
+        }
+        root.addView(hoursToggle)
+
+        val initStartMin = existingLimit?.allowedHoursStart ?: 8 * 60
+        val initEndMin = existingLimit?.allowedHoursEnd ?: 22 * 60
+        val allowStartH = NumberPicker(this).apply { minValue = 0; maxValue = 23; value = (initStartMin / 60).coerceIn(0, 23); wrapSelectorWheel = true }
+        val allowStartM = NumberPicker(this).apply { minValue = 0; maxValue = 59; value = (initStartMin % 60).coerceIn(0, 59); wrapSelectorWheel = true }
+        val allowEndH = NumberPicker(this).apply { minValue = 0; maxValue = 23; value = (initEndMin / 60).coerceIn(0, 23); wrapSelectorWheel = true }
+        val allowEndM = NumberPicker(this).apply { minValue = 0; maxValue = 59; value = (initEndMin % 60).coerceIn(0, 59); wrapSelectorWheel = true }
+
+        val hoursFields = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = if (hasCustomHours) View.VISIBLE else View.GONE
+            addView(TextView(this@MainActivity).apply {
+                text = "App is only usable during this window:"
+                textSize = 12f
+                setTextColor(Color.parseColor("#888888"))
+                setPadding(0, dp(2), 0, dp(4))
+            })
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(TextView(this@MainActivity).apply { text = "From "; setTextColor(Color.WHITE) })
+                addView(allowStartH)
+                addView(TextView(this@MainActivity).apply { text = ":"; setTextColor(Color.WHITE); setPadding(dp(2), 0, dp(2), 0) })
+                addView(allowStartM)
+                addView(TextView(this@MainActivity).apply { text = "  To "; setTextColor(Color.WHITE) })
+                addView(allowEndH)
+                addView(TextView(this@MainActivity).apply { text = ":"; setTextColor(Color.WHITE); setPadding(dp(2), 0, dp(2), 0) })
+                addView(allowEndM)
+            })
+        }
+        root.addView(hoursFields)
+        hoursToggle.setOnCheckedChangeListener { _, checked ->
+            hoursFields.visibility = if (checked) View.VISIBLE else View.GONE
+        }
+
         // ── Per-rule protection timer ────────────────
         var protectionDelaySec = existingLimit?.protectionDelaySec
         root.addView(buildProtectionTimerRow(protectionDelaySec, activeLimit?.protectionDelaySec) { protectionDelaySec = it })
@@ -1422,15 +1536,18 @@ class MainActivity : Activity() {
                     }
                 }
 
+                val useAllDay = !hoursToggle.isChecked
+                val startMinutes = if (useAllDay) 0 else allowStartH.value * 60 + allowStartM.value
+                val endMinutes = if (useAllDay) 24 * 60 else allowEndH.value * 60 + allowEndM.value
+
                 val newLimit = ConfigManager.AppLimit(
                     packageName = pkg,
                     maxMinutesPerDay = newMins,
                     maxSecondsPerDay = newMins * 60,
-                    // Preserve existing day/hour restrictions if any (UI doesn't expose them yet).
                     allowedDays = existingLimit?.allowedDays ?: listOf(0,1,2,3,4,5,6),
-                    allowedHoursStart = existingLimit?.allowedHoursStart ?: 0,
-                    allowedHoursEnd = existingLimit?.allowedHoursEnd ?: 24 * 60,
-                    allDay = existingLimit?.allDay ?: true,
+                    allowedHoursStart = startMinutes,
+                    allowedHoursEnd = endMinutes,
+                    allDay = useAllDay,
                     session = session,
                     protectionDelaySec = protectionDelaySec,
                     channelBlocks = existingLimit?.channelBlocks ?: emptyList()
@@ -1583,7 +1700,30 @@ class MainActivity : Activity() {
     private fun refreshPeriodBlocksUI() {
         periodBlocksContainer.removeAllViews()
         val cfg = ConfigManager.loadConfig(this)
-        if (cfg.periodBlocks.isEmpty()) {
+        val activeSigs = cfg.periodBlocks.map { it.scheduleSignature() }.toSet()
+
+        val pendingUpdates = DelayManager.loadState(this).requestedConfigUpdates
+            .filter { it.executeAt > System.currentTimeMillis() }
+
+        val pendingNewRules = mutableListOf<Pair<ConfigManager.PeriodBlockRule, DelayManager.PendingConfigUpdate>>()
+        for (update in pendingUpdates) {
+            if (update.targetType == "CURFEW" && !update.isDelete && update.payloadJson.isNotEmpty()) {
+                val rule = runCatching { ConfigManager.parsePeriodBlockRule(JSONObject(update.payloadJson)) }.getOrNull()
+                if (rule != null && rule.scheduleSignature() !in activeSigs && pendingNewRules.none { it.first.scheduleSignature() == rule.scheduleSignature() }) {
+                    pendingNewRules.add(rule to update)
+                }
+            } else if (update.targetType == "FULL_CONFIG" && update.newLimitsJson.isNotEmpty()) {
+                val fullCfg = ConfigManager.fromJsonString(update.newLimitsJson)
+                fullCfg?.periodBlocks?.forEach { pendingRule ->
+                    if (pendingRule.scheduleSignature() !in activeSigs && pendingNewRules.none { it.first.scheduleSignature() == pendingRule.scheduleSignature() }) {
+                        pendingNewRules.add(pendingRule to update)
+                    }
+                }
+            }
+        }
+
+        val totalRules = cfg.periodBlocks.size + pendingNewRules.size
+        if (totalRules == 0) {
             curfewCircle.setSummaryText("No curfew")
             periodBlocksContainer.addView(TextView(this).apply {
                 text = "No curfew rules."
@@ -1603,6 +1743,8 @@ class MainActivity : Activity() {
 
         if (isNowActive) {
             curfewCircle.setSummaryText("Active now", Color.parseColor("#E53935"))
+        } else if (pendingNewRules.isNotEmpty()) {
+            curfewCircle.setSummaryText("${cfg.periodBlocks.size} active · ${pendingNewRules.size} pending", Color.parseColor("#E65100"))
         } else {
             val r = cfg.periodBlocks[0]
             val start = "%02d:%02d".format(r.blockedStartMinutes / 60, r.blockedStartMinutes % 60)
@@ -1616,6 +1758,83 @@ class MainActivity : Activity() {
 
         cfg.periodBlocks.forEachIndexed { index, rule ->
             periodBlocksContainer.addView(buildPeriodRuleRow(rule, index))
+        }
+
+        pendingNewRules.forEach { (rule, update) ->
+            periodBlocksContainer.addView(buildPendingNewPeriodRuleRow(rule, update))
+        }
+    }
+
+    private fun buildPendingNewPeriodRuleRow(
+        rule: ConfigManager.PeriodBlockRule,
+        update: DelayManager.PendingConfigUpdate
+    ): LinearLayout {
+        val start = "%02d:%02d".format(
+            rule.blockedStartMinutes / 60,
+            rule.blockedStartMinutes % 60
+        )
+        val end = "%02d:%02d".format(
+            rule.blockedEndMinutes / 60,
+            rule.blockedEndMinutes % 60
+        )
+        val names = rule.packages.joinToString(", ") { getAppName(it) }
+        val days = formatDays(rule.allowedDays)
+        val rem = ((update.executeAt - System.currentTimeMillis()) / 1000).toInt().coerceAtLeast(0)
+
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = roundedBackground(Color.parseColor("#FFF3E0"))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(8) }
+
+            addView(TextView(this@MainActivity).apply {
+                text = "⏳ Pending curfew addition (${formatTime(rem)})"
+                setTextColor(Color.parseColor("#E65100"))
+                textSize = 12f
+                typeface = Typeface.DEFAULT_BOLD
+                setPadding(0, 0, 0, dp(4))
+            })
+
+            addView(TextView(this@MainActivity).apply {
+                text = "$days\n$start -> $end\n$names"
+                textSize = 14f
+                setTextColor(Color.BLACK)
+            })
+
+            rule.protectionDelaySec?.let { sec ->
+                addView(TextView(this@MainActivity).apply {
+                    text = "🔒 Protection configured: ${formatLongDuration(sec)}"
+                    textSize = 12f
+                    setTextColor(Color.parseColor("#555555"))
+                    setPadding(0, dp(2), 0, 0)
+                })
+            }
+
+            val buttonRow = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(6) }
+            }
+
+            buttonRow.addView(Button(this@MainActivity).apply {
+                text = "Cancel addition"
+                setTextColor(Color.WHITE)
+                background = roundedBackground(Color.parseColor("#D32F2F"))
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                setOnClickListener {
+                    DelayManager.cancelConfigUpdate(this@MainActivity, update.id)
+                    Toast.makeText(this@MainActivity, "Pending curfew addition cancelled.", Toast.LENGTH_SHORT).show()
+                    refreshPeriodBlocksUI()
+                    refreshDashboard()
+                }
+            })
+            addView(buttonRow)
         }
     }
 
@@ -2913,15 +3132,6 @@ class MainActivity : Activity() {
         else
             "Service starting..."
 
-        deviceOwnerStatusText.text = DeviceOwnerHelper.statusLabel(this)
-        val isDO = DeviceOwnerHelper.isDeviceOwner(this)
-        deviceOwnerStatusText.setBackgroundColor(
-            Color.parseColor(if (isDO) "#1B3D1B" else "#3D2F1B")
-        )
-        deviceOwnerStatusText.setTextColor(
-            Color.parseColor(if (isDO) "#A5D6A7" else "#FFCC80")
-        )
-
         val blockedCount = limits.keys.count { it in blocked }
         if (limits.isEmpty()) {
             appLimitsCircle.setSummaryText("No limits")
@@ -3951,38 +4161,6 @@ class MainActivity : Activity() {
             .create()
         styleDialogForDarkTheme(dialog)
         dialog.show()
-    }
-
-    private fun showDeviceOwnerInfoDialog() {
-        val isDO = DeviceOwnerHelper.isDeviceOwner(this)
-        val title = if (isDO) "Device Owner — Actif" else "Device Owner — Inactif"
-        val pkg = packageName
-        val message = if (isDO) buildString {
-            appendLine("L'app est Device Owner. Protections actives :")
-            appendLine()
-            appendLine("• setUninstallBlocked → désinstaller via Settings impossible")
-            appendLine("• setPackagesSuspended → blocage OS-level (vs HOME spam A11Y)")
-            appendLine("• ENABLED_ACCESSIBILITY_SERVICES forcé toutes les 30s")
-            appendLine("• Installation depuis sources inconnues bloquée")
-            appendLine()
-            appendLine("Pour désactiver (urgence) :")
-            appendLine("adb shell am broadcast \\")
-            appendLine("  -a $pkg.REMOVE_OWNER")
-        } else buildString {
-            appendLine("L'app n'est PAS Device Owner. Mode actuel : AccessibilityService.")
-            appendLine()
-            appendLine("Pour activer la protection maximale, exécute (Magisk root requis) :")
-            appendLine()
-            appendLine("adb shell \"su -c 'dpm set-device-owner \\")
-            appendLine("  $pkg/.AdminReceiver'\"")
-            appendLine()
-            appendLine("Prérequis : aucun compte Google / Samsung sur l'appareil.")
-        }
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-            .setTitle(title)
-            .setMessage(message)
-            .setPositiveButton("OK", null)
-            .show()
     }
 
     private fun showFullWalkthroughDialog() {

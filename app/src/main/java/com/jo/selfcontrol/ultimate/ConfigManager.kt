@@ -273,8 +273,31 @@ class ConfigManager {
         /** True si maintenant (minutes depuis minuit) est dans la plage bloquée [start, end) avec passage minuit si start > end. */
         fun isInBlockedWindow(nowMinutes: Int, start: Int, end: Int): Boolean {
             if (start == end) return false
-            if (start < end) return nowMinutes >= start && nowMinutes < end
-            return nowMinutes >= start || nowMinutes < end
+            val effectiveEnd = if (end >= 1439) 1440 else end
+            if (start < effectiveEnd) return nowMinutes in start until effectiveEnd
+            return nowMinutes >= start || nowMinutes < effectiveEnd
+        }
+
+        /** True si maintenant (minutes depuis minuit) est dans la plage autorisée avec passage minuit si start > end. */
+        fun isInAllowedWindow(nowMinutes: Int, start: Int, end: Int): Boolean {
+            if (start == end) return true
+            val effectiveEnd = if (end >= 1439) 1440 else end
+            if (start < effectiveEnd) return nowMinutes in start until effectiveEnd
+            return nowMinutes >= start || nowMinutes < effectiveEnd
+        }
+
+        private fun isAllowedScheduleRelaxed(oldLimit: AppLimit, newLimit: AppLimit): Boolean {
+            if ((newLimit.allowedDays.toSet() - oldLimit.allowedDays.toSet()).isNotEmpty()) {
+                return true
+            }
+            if (oldLimit.allDay) return false
+            if (newLimit.allDay) return true
+            for (m in 0 until 1440) {
+                val wasAllowed = isInAllowedWindow(m, oldLimit.allowedHoursStart, oldLimit.allowedHoursEnd)
+                val nowAllowed = isInAllowedWindow(m, newLimit.allowedHoursStart, newLimit.allowedHoursEnd)
+                if (nowAllowed && !wasAllowed) return true
+            }
+            return false
         }
 
         /**
@@ -297,6 +320,9 @@ class ConfigManager {
             } else {
                 if (newLimit.maxSecondsPerDay > oldLimit.maxSecondsPerDay) {
                     add(oldLimit.protectionDelaySec, "Quota raised: ${oldLimit.packageName}")
+                }
+                if (isAllowedScheduleRelaxed(oldLimit, newLimit)) {
+                    add(oldLimit.protectionDelaySec, "Allowed schedule relaxed: ${oldLimit.packageName}")
                 }
                 if (isSessionRelaxation(oldLimit.session, newLimit.session)) {
                     add(oldLimit.protectionDelaySec, "Session relaxed: ${oldLimit.packageName}")
@@ -345,6 +371,9 @@ class ConfigManager {
                 }
                 if (newLimit.maxSecondsPerDay > oldLimit.maxSecondsPerDay) {
                     add(oldLimit.protectionDelaySec, "Quota raised: $pkg")
+                }
+                if (isAllowedScheduleRelaxed(oldLimit, newLimit)) {
+                    add(oldLimit.protectionDelaySec, "Allowed schedule relaxed: $pkg")
                 }
                 if (isSessionRelaxation(oldLimit.session, newLimit.session)) {
                     add(oldLimit.protectionDelaySec, "Session relaxed: $pkg")
