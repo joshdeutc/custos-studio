@@ -59,3 +59,24 @@ jobs:
             dist/custos-studio-${{ github.ref_name }}.aab
           name: Custos Studio ${{ github.ref_name }}
           generate_release_notes: true
+
+      - name: Prune older GitHub Releases (Single-Release Security Policy)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            keep_tag="${{ github.ref_name }}"
+          else
+            keep_tag="$(gh release list --limit 50 --json tagName,isLatest --jq '([.[] | select(.isLatest) | .tagName][0]) // (.[0].tagName // "")')"
+          fi
+          if [ -z "$keep_tag" ]; then
+            echo "No active release found to preserve; skipping prune."
+            exit 0
+          fi
+          echo "Preserving active release tag: $keep_tag"
+          gh release list --limit 50 --json tagName --jq '.[].tagName' | while read -r tag; do
+            if [ -n "$tag" ] && [ "$tag" != "$keep_tag" ] && [[ "$tag" == v* ]]; then
+              echo "Pruning older release: $tag"
+              gh release delete "$tag" --yes --cleanup-tag || true
+            fi
+          done
