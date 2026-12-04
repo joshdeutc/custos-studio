@@ -62,6 +62,64 @@ object ScreenRuleManager {
         "coordinator", "host", "window", "size", "calculator", "background", "placeholder"
     )
 
+    /** Common text markers that appear across many tabs/carousels (ads, recommendations, navigation). */
+    private val GENERIC_TEXT_PHRASES = setOf(
+        "sponsorisé", "sponsorise", "sponsored",
+        "recommandé pour vous", "recommande pour vous", "recommended for you",
+        "recommandations", "recommendations",
+        "outils et utilitaires", "suggestions", "suggestions pour vous",
+        "nouveautés", "nouveautes", "nouveautés et mises à jour", "news",
+        "en savoir plus", "learn more", "plus d'infos", "plus", "more",
+        "voir plus", "see more", "afficher plus",
+        "ok", "annuler", "cancel", "suivant", "next", "terminer", "finish",
+        "retour", "back", "oui", "non", "yes", "no",
+        "accueil", "home", "recherche", "rechercher", "recherchez", "search", "searching",
+        "recherche et découverte", "explorer", "explore",
+        "chargement", "loading", "filtre", "filtres", "filter", "filters",
+        // Personal pronouns & references that appear in avatars, headers, or member lists
+        "vous", "moi", "toi", "lui", "elle", "nous", "eux",
+        "you", "me", "us", "him", "her", "them",
+        // Generic status & dynamic chat markers
+        "statut", "statuts", "status",
+        "en ligne", "online", "vu à", "last seen",
+        "message", "messages", "chat", "chats", "nouveau message", "new message", "direct",
+        "photo", "photos", "vidéo", "video", "vidéos", "videos",
+        "audio", "vocal", "document", "documents",
+        "contact", "contacts", "profil", "profile", "compte", "account",
+        "options", "plus d'options", "more options", "menu", "paramètres", "settings",
+        "fermer", "close", "recharger", "refresh", "actualiser"
+    )
+
+    /** Patterns matching ephemeral or dynamic content (message counts, unread counters, timestamps). */
+    private val EPHEMERAL_PATTERNS = listOf(
+        Regex("""\b\d+\s*(statut|message|notification|appel|vue|abonné|like|commentaire|membre)s?\b""", RegexOption.IGNORE_CASE),
+        Regex("""\b(non lu|non lus|unread)\b""", RegexOption.IGNORE_CASE),
+        Regex("""\b(il y a|ago)\s+\d+""", RegexOption.IGNORE_CASE),
+        Regex("""\b\d{1,2}:\d{2}\b"""),
+        Regex("""\b(hier|aujourd'hui|demain|yesterday|today|tomorrow)\b""", RegexOption.IGNORE_CASE)
+    )
+
+    fun normalizeText(s: CharSequence?): String {
+        if (s == null) return ""
+        return s.toString()
+            .replace('\u00A0', ' ')
+            .replace('\u202F', ' ')
+            .replace('\u200E', ' ')
+            .replace('\u200F', ' ')
+            .replace('\u202A', ' ')
+            .replace('\u202B', ' ')
+            .replace('\u202C', ' ')
+            .replace('\u202D', ' ')
+            .replace('\u202E', ' ')
+            .replace('\uFEFF', ' ')
+            .replace('«', '"')
+            .replace('»', '"')
+            .replace('“', '"')
+            .replace('”', '"')
+            .replace('’', '\'')
+            .trim()
+    }
+
     /**
      * Specific IDs from known apps that appear across multiple or all tabs,
      * such as global top headers or bottom navigation bar containers.
@@ -76,18 +134,43 @@ object ScreenRuleManager {
         "com.snapchat.android:id/ngs_chat_icon_container",
         "com.snapchat.android:id/ngs_camera_icon_container",
         "com.snapchat.android:id/ngs_community_icon_container",
-        "com.snapchat.android:id/ngs_spotlight_icon_container"
+        "com.snapchat.android:id/ngs_spotlight_icon_container",
+        "com.snapchat.android:id/opera_viewer",
+        "com.snapchat.android:id/base_image_layer_container"
     )
 
     /**
      * How many words of an id carry screen-specific meaning — `updates_list` scores 1 ("updates"),
      * `button_view` scores 0. Zero means the id is pure furniture and must not become a marker.
      */
-    private fun specificity(id: String): Int {
-        if (id.startsWith("text:")) return 10
+    fun specificity(id: String): Int {
+        if (id.startsWith("text:") || id.startsWith("desc:")) {
+            val raw = normalizeText(id.substringAfter(':')).lowercase()
+            if (raw.length < 3) return 0
+            if (raw in GENERIC_TEXT_PHRASES) return 0
+            if (raw.contains("meta ai") || raw.contains("recherch") || raw.contains("search")) return 0
+            if (raw.split(' ', '_', '-').all { it.lowercase() in GENERIC_WORDS }) return 0
+            if (EPHEMERAL_PATTERNS.any { it.containsMatchIn(raw) }) return 0
+            return 1
+        }
         return id.substringAfter(":id/")
             .split('_')
-            .count { it.isNotBlank() && it.lowercase() !in GENERIC_WORDS }
+            .count { it.isNotBlank() && it.lowercase() !in GENERIC_WORDS } * 10
+    }
+
+    /**
+     * True when a text/desc marker is a known generic label (e.g. bare "text:Statut", "desc:Vous")
+     * that causes false positives in Settings, media viewers, or overlays, and must be pruned from
+     * existing rules whenever more specific markers exist alongside it.
+     */
+    fun isAmbiguousBlockedMarker(id: String): Boolean {
+        if (!id.startsWith("text:") && !id.startsWith("desc:")) return false
+        val raw = normalizeText(id.substringAfter(':')).lowercase()
+        if (raw.length < 3) return true
+        if (raw in GENERIC_TEXT_PHRASES) return true
+        if (raw.split(' ', '_', '-').all { it.lowercase() in GENERIC_WORDS }) return true
+        if (EPHEMERAL_PATTERNS.any { it.containsMatchIn(raw) }) return true
+        return false
     }
 
     // ──────────────────────────────────────
@@ -537,13 +620,16 @@ object ScreenRuleManager {
             Log.w(TAG, "Ignoring rule '${o.optString("name")}' — no blocked ids")
             null
         } else {
+            val cleanedBlocked = blocked.filterNot { isAmbiguousBlockedMarker(it) }.ifEmpty { blocked }
+            val rawAllowed = o.optJSONArray("allowed_ids")?.let { a ->
+                (0 until a.length()).map { a.getString(it) }
+            } ?: emptyList()
+            val cleanedAllowed = rawAllowed.filter { specificity(it) > 0 }
             ScreenRule(
                 name = o.getString("name"),
                 packageName = o.getString("package"),
-                blockedIds = blocked,
-                allowedIds = o.optJSONArray("allowed_ids")?.let { a ->
-                    (0 until a.length()).map { a.getString(it) }
-                } ?: emptyList(),
+                blockedIds = cleanedBlocked,
+                allowedIds = cleanedAllowed,
                 escapeTapId = o.optString("escape_tap_id").ifBlank { null },
                 escapeTapIndex = o.optInt("escape_tap_index", 0),
                 escapeDeeplink = o.optString("escape_deeplink").ifBlank { null },

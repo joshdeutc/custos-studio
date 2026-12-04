@@ -124,6 +124,90 @@ class AppWatcherService : AccessibilityService() {
         private const val INSTAGRAM_INBOX_URI = "https://www.instagram.com/direct/inbox/"
         private const val INSTAGRAM_REDIRECT_COOLDOWN_MS = 500L
 
+        const val SNAPCHAT_PACKAGE = "com.snapchat.android"
+        private const val SNAPCHAT_CHAT_TAB_ID = "com.snapchat.android:id/ngs_chat_icon_container"
+        private const val SNAPCHAT_OPERA_VIEWER_ID = "com.snapchat.android:id/opera_viewer"
+        private const val SNAPCHAT_OPERA_SCAN_INTERVAL_MS = 120L
+
+        private val SNAPCHAT_SHARED_OPERA_IDS = setOf(
+            SNAPCHAT_OPERA_VIEWER_ID,
+            "com.snapchat.android:id/base_image_layer_container"
+        )
+
+        private val SNAPCHAT_STORY_OR_SPOTLIGHT_RULE_IDS = setOf(
+            "com.snapchat.android:id/df_large_story",
+            SNAPCHAT_OPERA_VIEWER_ID,
+            "com.snapchat.android:id/base_image_layer_container",
+            "com.snapchat.android:id/spotlight_container",
+            "com.snapchat.android:id/favorite",
+            "com.snapchat.android:id/discover_feed_recycler_view"
+        )
+
+        private val SNAPCHAT_PUBLIC_OPERA_EXACT_IDS = setOf(
+            "com.snapchat.android:id/spotlight_container",
+            "com.snapchat.android:id/spotlight_view_count",
+            "com.snapchat.android:id/spotlight_snap_map_container",
+            "com.snapchat.android:id/spotlight_comments_button",
+            "com.snapchat.android:id/favorite",
+            "com.snapchat.android:id/subscribe_button",
+            "com.snapchat.android:id/subscribe_button_container",
+            "com.snapchat.android:id/subscribed_button",
+            "com.snapchat.android:id/public_profile_subscribe_button",
+            "com.snapchat.android:id/story_subscribe_button",
+            "com.snapchat.android:id/chrome_subscribe_button",
+            "com.snapchat.android:id/action_menu_subscribe_button",
+            "com.snapchat.android:id/context_tray_subscribe_button",
+            "com.snapchat.android:id/discover_chrome_view",
+            "com.snapchat.android:id/publisher_footer",
+            "com.snapchat.android:id/edition_chrome_view",
+            "com.snapchat.android:id/ad_slug",
+            "com.snapchat.android:id/ad_badge",
+            "com.snapchat.android:id/ad_info_icon",
+            "com.snapchat.android:id/sponsored_slug",
+            "com.snapchat.android:id/boost_button",
+            "com.snapchat.android:id/boost_count",
+            "com.snapchat.android:id/df_large_story"
+        )
+
+        private val SNAPCHAT_PUBLIC_OPERA_ID_SUBSTRINGS = listOf(
+            "spotlight",
+            "subscribe",
+            "publisher",
+            "public_story",
+            "public_profile",
+            "sponsored",
+            "ad_slug",
+            "ad_badge",
+            "up_next",
+            "boost_"
+        )
+
+        private val SNAPCHAT_PUBLIC_OPERA_LABELS = setOf(
+            "s'abonner", "+ s'abonner", "abonné", "abonnée", "abonné·e", "abonné(e)", "abonnés", "se désabonner",
+            "subscribe", "+ subscribe", "subscribed", "unsubscribe",
+            "suivre", "+ suivre", "suivi", "suivie", "follow", "+ follow", "following",
+            "+ ajouter", "+ add", "ajouter en ami", "add friend",
+            "sponsorisé", "sponsorise", "sponsored", "publicité", "publicite", "annonce",
+            "spotlight", "discover", "découvrir", "decouvrir",
+            "story publique", "public story", "profil public", "public profile",
+            "stories populaires", "popular stories",
+            "à suivre", "a suivre", "up next",
+            "pour vous", "for you",
+            "abonnements", "subscriptions",
+            "voir les commentaires", "view comments", "commentaires", "comments"
+        )
+
+        private val SNAPCHAT_PUBLIC_OPERA_LABEL_PREFIXES = listOf(
+            "s'abonner ", "abonné à ", "abonnée à ", "abonné·e à ",
+            "subscribe ", "subscribed to ", "bouton s'abonner", "subscribe button",
+            "suivre ", "follow ", "following ",
+            "ajouter en ami", "add friend",
+            "sponsorisé", "sponsorise", "sponsored", "publicité", "publicite",
+            "story publique", "public story", "profil public", "public profile",
+            "stories populaires", "popular stories",
+            "à suivre", "a suivre", "up next"
+        )
+
         @Volatile
         var currentForegroundApp: String = "unknown"
 
@@ -534,6 +618,9 @@ class AppWatcherService : AccessibilityService() {
     private var screenRulesCheckedAt = 0L
     private var lastScreenRuleActionAt = 0L
     private var lastScreenRuleScanAt = 0L
+    private var lastSnapchatOperaScanAt = 0L
+    private var lastSnapchatOperaBackAt = 0L
+    private var snapchatConsecutiveOperaBacks = 0
 
     /**
      * Apply the rules taught by [ScreenLearnSession] to [pkg], returning true if the user was moved.
@@ -566,6 +653,14 @@ class AppWatcherService : AccessibilityService() {
             return false
         }
 
+        if (pkg == SNAPCHAT_PACKAGE) {
+            val activeSnapRules = rules.filter { isRuleActiveNow(it) }
+            if (activeSnapRules.isNotEmpty()) {
+                return enforceSnapchatRestrictions(activeSnapRules, now)
+            }
+            return false
+        }
+
         for (rule in rules) {
             // Check active hours schedule if defined
             if (!isRuleActiveNow(rule)) continue
@@ -578,6 +673,152 @@ class AppWatcherService : AccessibilityService() {
             return true
         }
         return false
+    }
+
+    private fun enforceSnapchatRestrictions(rules: List<ScreenRuleManager.ScreenRule>, now: Long): Boolean {
+        val inOperaViewer = SNAPCHAT_SHARED_OPERA_IDS.any { visibleIdPresent(SNAPCHAT_PACKAGE, it) }
+        val protectPublicStories = rules.any { r ->
+            r.blockedIds.any { it in SNAPCHAT_STORY_OR_SPOTLIGHT_RULE_IDS }
+        }
+
+        if (inOperaViewer) {
+            if (!protectPublicStories) return false
+            if (now - lastSnapchatOperaScanAt < SNAPCHAT_OPERA_SCAN_INTERVAL_MS) return false
+            lastSnapchatOperaScanAt = now
+            val publicHit = findSnapchatPublicStoryMarker() ?: return false
+            val rule = rules.firstOrNull { r ->
+                r.blockedIds.any { it in SNAPCHAT_STORY_OR_SPOTLIGHT_RULE_IDS }
+            } ?: rules.first()
+            lastScreenRuleActionAt = now
+            escapeSnapchatOpera(rule, publicHit)
+            return true
+        }
+
+        snapchatConsecutiveOperaBacks = 0
+        for (rule in rules) {
+            if (rule.allowedIds.isNotEmpty() && rule.allowedIds.any { visibleIdPresent(SNAPCHAT_PACKAGE, it) }) {
+                continue
+            }
+            val effectiveBlocked = rule.blockedIds.filterNot { it in SNAPCHAT_SHARED_OPERA_IDS }
+            val hit = effectiveBlocked.firstOrNull { visibleIdPresent(SNAPCHAT_PACKAGE, it) } ?: continue
+            lastScreenRuleActionAt = now
+            performScreenEscape(rule, hit)
+            return true
+        }
+        return false
+    }
+
+    private fun isSnapchatPublicLabel(raw: CharSequence?): String? {
+        val norm = ScreenRuleManager.normalizeText(raw).lowercase()
+        if (norm.length < 3 || norm.length > 56) return null
+        if (norm in SNAPCHAT_PUBLIC_OPERA_LABELS) return norm
+        if (SNAPCHAT_PUBLIC_OPERA_LABEL_PREFIXES.any { norm.startsWith(it) }) return norm
+        return null
+    }
+
+    private fun findSnapchatPublicStoryMarker(): String? {
+        var budget = 800
+        fun walk(node: AccessibilityNodeInfo?): String? {
+            if (node == null || budget <= 0) return null
+            budget--
+            if (node.isVisibleToUser) {
+                val id = node.viewIdResourceName
+                if (id != null && id.startsWith("$SNAPCHAT_PACKAGE:id/")) {
+                    if (id in SNAPCHAT_PUBLIC_OPERA_EXACT_IDS) {
+                        return "opera:$id"
+                    }
+                    val shortId = id.substringAfter(":id/").lowercase()
+                    if (SNAPCHAT_PUBLIC_OPERA_ID_SUBSTRINGS.any { shortId.contains(it) }) {
+                        return "opera:$id"
+                    }
+                }
+                isSnapchatPublicLabel(node.text)?.let { return "opera:text:$it" }
+                isSnapchatPublicLabel(node.contentDescription)?.let { return "opera:desc:$it" }
+            }
+            for (i in 0 until node.childCount) {
+                if (budget <= 0) break
+                val child = try { node.getChild(i) } catch (_: Exception) { null } ?: continue
+                try {
+                    val found = walk(child)
+                    if (found != null) return found
+                } finally {
+                    try { child.recycle() } catch (_: Exception) {}
+                }
+            }
+            return null
+        }
+
+        try {
+            var checkedWindow = false
+            val currentWindows = windows ?: emptyList()
+            for (window in currentWindows) {
+                val root = window.root ?: continue
+                if (root.packageName?.toString() != SNAPCHAT_PACKAGE) {
+                    try { root.recycle() } catch (_: Exception) {}
+                    continue
+                }
+                checkedWindow = true
+                try {
+                    val hit = walk(root)
+                    if (hit != null) return hit
+                } finally {
+                    try { root.recycle() } catch (_: Exception) {}
+                }
+            }
+            if (checkedWindow) return null
+        } catch (_: Exception) {}
+
+        return try {
+            val root = rootInActiveWindow ?: return null
+            if (root.packageName?.toString() != SNAPCHAT_PACKAGE) {
+                try { root.recycle() } catch (_: Exception) {}
+                return null
+            }
+            try {
+                walk(root)
+            } finally {
+                try { root.recycle() } catch (_: Exception) {}
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun escapeSnapchatOpera(rule: ScreenRuleManager.ScreenRule, hit: String) {
+        val escapeTapId = rule.escapeTapId ?: SNAPCHAT_CHAT_TAB_ID
+        val now = System.currentTimeMillis()
+        val how = when {
+            tapNavItem(SNAPCHAT_PACKAGE, escapeTapId, rule.escapeTapIndex) -> {
+                snapchatConsecutiveOperaBacks = 0
+                "tap"
+            }
+            else -> {
+                if (now - lastSnapchatOperaBackAt < 2_500L) {
+                    snapchatConsecutiveOperaBacks++
+                } else {
+                    snapchatConsecutiveOperaBacks = 1
+                }
+                lastSnapchatOperaBackAt = now
+                if (snapchatConsecutiveOperaBacks >= 3) {
+                    snapchatConsecutiveOperaBacks = 0
+                    goHome("snapchat_public_story_fallback")
+                    "home"
+                } else {
+                    performGlobalAction(GLOBAL_ACTION_BACK)
+                    "back"
+                }
+            }
+        }
+        val shortHit = hit.substringAfter(":id/")
+        Log.w(TAG, "🛡️ ${rule.name} (Snapchat public/opera): $shortHit → escape ($how)")
+
+        overlayHandler.postDelayed({
+            val stillInPublic = SNAPCHAT_SHARED_OPERA_IDS.any { visibleIdPresent(SNAPCHAT_PACKAGE, it) } &&
+                findSnapchatPublicStoryMarker() != null
+            val reached = !stillInPublic
+            ScreenRuleManager.recordOutcome(this, rule.name, reached)
+            EventLog.log(this, "SCREEN_RULE", "${rule.name} $shortHit → $how, reached=$reached")
+        }, 900L)
     }
 
     /**
@@ -824,16 +1065,20 @@ class AppWatcherService : AccessibilityService() {
     private fun checkNodeMatch(root: AccessibilityNodeInfo, viewId: String): Boolean {
         return when {
             viewId.startsWith("text:") -> {
-                val txt = viewId.removePrefix("text:")
+                val txt = ScreenRuleManager.normalizeText(viewId.removePrefix("text:"))
                 val nodes = root.findAccessibilityNodeInfosByText(txt) ?: return false
-                val match = nodes.any { it.isVisibleToUser && it.text?.toString().equals(txt, ignoreCase = true) }
+                val match = nodes.any {
+                    it.isVisibleToUser && ScreenRuleManager.normalizeText(it.text).equals(txt, ignoreCase = true)
+                }
                 nodes.forEach { it.recycle() }
                 match
             }
             viewId.startsWith("desc:") -> {
-                val desc = viewId.removePrefix("desc:")
+                val desc = ScreenRuleManager.normalizeText(viewId.removePrefix("desc:"))
                 val nodes = root.findAccessibilityNodeInfosByText(desc) ?: return false
-                val match = nodes.any { it.isVisibleToUser && it.contentDescription?.toString().equals(desc, ignoreCase = true) }
+                val match = nodes.any {
+                    it.isVisibleToUser && ScreenRuleManager.normalizeText(it.contentDescription).equals(desc, ignoreCase = true)
+                }
                 nodes.forEach { it.recycle() }
                 match
             }
