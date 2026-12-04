@@ -28,3 +28,8 @@ Ce dépôt (**custos-studio**) contient exclusivement la version commerciale gra
 ## 3. Séparation Stricte avec Custos Supremus
 * Ce dépôt ne contient **ni Guardian (:guardian)**, **ni Device Owner**, **ni scripts ADB personnels**.
 * Toute évolution de la forteresse personnelle Device Owner se fait uniquement dans le dépôt frère **custos** (Custos Supremus).
+
+---
+
+## 4. Politique Zéro-Trace (Releases, Artefacts CI & PC local)
+* **RÈGLE OBLIGATOIRE** : Voir [docs/POLITIQUE_ZERO_TRACE_APK_ET_RELEASES.md](docs/POLITIQUE_ZERO_TRACE_APK_ET_RELEASES.md). Single-Release Policy active, interdiction d'`actions/upload-artifact` pour les APK signés, purge automatique des anciennes releases/tags/artefacts CI, et suppression immédiate sur le PC de tout APK release téléchargé ou généré.

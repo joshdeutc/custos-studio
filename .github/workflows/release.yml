@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   build-release:
@@ -60,7 +61,7 @@ jobs:
           name: Custos Studio ${{ github.ref_name }}
           generate_release_notes: true
 
-      - name: Prune older GitHub Releases (Single-Release Security Policy)
+      - name: Prune older GitHub Releases & Actions Artifacts (Zero-Trace Policy)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -69,14 +70,19 @@ jobs:
           else
             keep_tag="$(gh release list --limit 50 --json tagName,isLatest --jq '([.[] | select(.isLatest) | .tagName][0]) // (.[0].tagName // "")')"
           fi
-          if [ -z "$keep_tag" ]; then
-            echo "No active release found to preserve; skipping prune."
-            exit 0
+          if [ -n "$keep_tag" ]; then
+            echo "Preserving active release tag: $keep_tag"
+            gh release list --limit 50 --json tagName --jq '.[].tagName' | while read -r tag; do
+              if [ -n "$tag" ] && [ "$tag" != "$keep_tag" ] && [[ "$tag" == v* ]]; then
+                echo "Pruning older release: $tag"
+                gh release delete "$tag" --yes --cleanup-tag || true
+              fi
+            done
           fi
-          echo "Preserving active release tag: $keep_tag"
-          gh release list --limit 50 --json tagName --jq '.[].tagName' | while read -r tag; do
-            if [ -n "$tag" ] && [ "$tag" != "$keep_tag" ] && [[ "$tag" == v* ]]; then
-              echo "Pruning older release: $tag"
-              gh release delete "$tag" --yes --cleanup-tag || true
+          echo "Pruning any residual GitHub Actions artifacts..."
+          gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --jq '.artifacts[].id' | while read -r id; do
+            if [ -n "$id" ]; then
+              echo "Deleting Actions artifact id=$id"
+              gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
             fi
           done
