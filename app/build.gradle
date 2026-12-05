@@ -21,14 +21,14 @@ def hasReleaseSigning = releaseKeystoreFile != null && releaseKeystoreFile.exist
 
 android {
     namespace 'com.jo.selfcontrol.ultimate'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.custos.studio.app"
         minSdk 26
-        targetSdk 34
-        versionCode 6
-        versionName "1.5"
+        targetSdk 36
+        versionCode 7
+        versionName "1.6"
         // Privacy: the persistent on-device event log (records foreground-app history) is OFF by
         // default for public Play Store releases.
         buildConfigField "int", "LEVEL", "0"
@@ -95,5 +95,5 @@ dependencies {
     implementation 'androidx.core:core-ktx:1.12.0'
     implementation 'com.google.android.gms:play-services-ads:23.0.0'
     implementation 'com.google.android.ump:user-messaging-platform:2.2.0'
-    implementation 'com.android.billingclient:billing-ktx:6.2.1'
+    implementation 'com.android.billingclient:billing:8.0.0'
 }
