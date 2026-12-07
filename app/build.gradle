@@ -23,15 +23,17 @@ def hasReleaseSigning = releaseKeystoreFile != null && releaseKeystoreFile.exist
 def testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
 def testAdmobBannerUnitId = "ca-app-pub-3940256099942544/6300978111"
 
-// Production AdMob IDs for release builds (can be supplied via env vars / Gradle properties / CI secrets;
-// falls back to Google test IDs until real AdMob IDs are configured).
+// Production AdMob IDs for release builds (can be overridden via env vars / Gradle properties / CI secrets).
+def prodAdmobAppId = "ca-app-pub-4062590200787322~6093015374"
+def prodAdmobBannerUnitId = "ca-app-pub-4062590200787322/5194866678"
+
 def releaseAdmobAppId = (System.getenv("ADMOB_APP_ID") ?: (project.findProperty("ADMOB_APP_ID") as String))?.trim()
 if (!releaseAdmobAppId) {
-    releaseAdmobAppId = testAdmobAppId
+    releaseAdmobAppId = prodAdmobAppId
 }
 def releaseAdmobBannerUnitId = (System.getenv("ADMOB_BANNER_UNIT_ID") ?: (project.findProperty("ADMOB_BANNER_UNIT_ID") as String))?.trim()
 if (!releaseAdmobBannerUnitId) {
-    releaseAdmobBannerUnitId = testAdmobBannerUnitId
+    releaseAdmobBannerUnitId = prodAdmobBannerUnitId
 }
 
 android {
@@ -42,8 +44,8 @@ android {
         applicationId "com.custos.studio.app"
         minSdk 26
         targetSdk 36
-        versionCode 7
-        versionName "1.6"
+        versionCode 8
+        versionName "1.7"
         // Privacy: the persistent on-device event log (records foreground-app history) is OFF by
         // default for public Play Store releases.
         buildConfigField "int", "LEVEL", "0"
