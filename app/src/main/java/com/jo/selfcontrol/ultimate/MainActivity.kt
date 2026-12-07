@@ -302,21 +302,21 @@ class MainActivity : Activity() {
         }
         requestWhitelistAppButton = android.widget.Button(this@MainActivity).apply {
             if (BuildConfig.WHITELIST_ADB_ONLY) {
-                text = "🔒 Whitelist gérée via ADB"
+                text = "🔒 Whitelist managed via ADB"
                 setTextColor(Color.parseColor("#B0BEC5"))
                 background = roundedBackground(Color.parseColor("#263238"))
                 setOnClickListener {
                     AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog)
-                        .setTitle("Whitelist gérée via ADB")
-                        .setMessage("Sur cette version, les applications autorisées sont configurées exclusivement par l'administrateur depuis un ordinateur via ADB.")
-                        .setPositiveButton("Compris", null)
+                        .setTitle("Whitelist managed via ADB")
+                        .setMessage("On this build, allowed apps are configured exclusively by the administrator from a computer via ADB.")
+                        .setPositiveButton("Got it", null)
                         .show()
                 }
             } else {
                 val sec = WhitelistManager.getEffectiveQuarantineDelaySeconds(this@MainActivity)
                 val hours = WhitelistManager.getEffectiveQuarantineDelayHours(this@MainActivity)
                 val tag = if (sec >= 3600) "${hours}h" else "${sec / 60}m"
-                text = "+ Demander une app ($tag)"
+                text = "+ Request an app ($tag)"
                 setTextColor(Color.WHITE)
                 background = roundedBackground(Color.BLACK)
                 setOnClickListener { showRequestWhitelistAppDialog() }
@@ -579,7 +579,7 @@ class MainActivity : Activity() {
         })
 
         delayContainer.addView(Button(this).apply {
-            text = "📋 Guide Paramètres & Permissions"
+            text = "📋 Settings & Permissions Guide"
             background = roundedBackground(Color.parseColor("#1C202A"))
             setTextColor(Color.parseColor("#8E92A4"))
             val lp = LinearLayout.LayoutParams(
@@ -618,7 +618,7 @@ class MainActivity : Activity() {
         })
         if (!isPro) {
             proCard.addView(TextView(this).apply {
-                text = "One-time purchase (${BuildConfig.PRO_PRODUCT_ID}) removes all banners permanently."
+                text = "One-time purchase — removes all banners permanently."
                 setTextColor(Color.parseColor("#B0BEC5"))
                 textSize = 12f
                 setPadding(0, dp(2), 0, dp(6))
@@ -736,13 +736,13 @@ class MainActivity : Activity() {
                             val pkg = update.targetKey
                             val appName = getAppName(pkg)
                             if (update.isDelete) {
-                                cardTitle = "Suppr. limite : $appName"
-                                diffLines = listOf("  • [SUPPRIMÉ] $appName")
+                                cardTitle = "Delete limit: $appName"
+                                diffLines = listOf("  • [DELETED] $appName")
                             } else {
-                                cardTitle = update.description.ifBlank { "Modifier limite : $appName" }
+                                cardTitle = update.description.ifBlank { "Edit limit: $appName" }
                                 val activeLimit = currentConfig.limits.find { it.packageName == pkg }
                                 val pendingLimit = runCatching { ConfigManager.parseAppLimit(JSONObject(update.payloadJson)) }.getOrNull()
-                                diffLines = if (pendingLimit != null) describeSingleAppDiff(activeLimit, pendingLimit) else listOf("  • $appName modifié")
+                                diffLines = if (pendingLimit != null) describeSingleAppDiff(activeLimit, pendingLimit) else listOf("  • $appName modified")
                             }
                         } else {
                             // Show detailed diff and descriptive title for legacy or full config updates
@@ -750,7 +750,7 @@ class MainActivity : Activity() {
                             diffLines = if (pendingConfig != null) describeConfigDiff(currentConfig, pendingConfig) else emptyList()
 
                             cardTitle = when {
-                                update.description.isNotBlank() && update.description != "Update config" && update.description != "Mise à jour configuration" -> update.description
+                                update.description.isNotBlank() && update.description != "Update config" && update.description != "Mise à jour configuration" && update.description != "Config update" -> update.description
                                 diffLines.isNotEmpty() -> {
                                     val firstItem = diffLines.firstOrNull { it.trim().startsWith("•") || it.trim().startsWith("[") }
                                         ?: diffLines.first()
@@ -758,11 +758,11 @@ class MainActivity : Activity() {
                                 }
                                 pendingConfig?.limits?.isNotEmpty() == true -> {
                                     val appNames = pendingConfig.limits.joinToString(", ") { getAppName(it.packageName) }
-                                    "Limite : $appNames"
+                                    "Limit: $appNames"
                                 }
-                                pendingConfig?.periodBlocks?.isNotEmpty() == true -> "Couvre-feu"
-                                pendingConfig?.installBlocks?.isNotEmpty() == true -> "Bloqueur d'installation"
-                                else -> "Modification en attente"
+                                pendingConfig?.periodBlocks?.isNotEmpty() == true -> "Curfew"
+                                pendingConfig?.installBlocks?.isNotEmpty() == true -> "Install blocker"
+                                else -> "Pending change"
                             }
                         }
 
@@ -831,7 +831,7 @@ class MainActivity : Activity() {
         val whitelistState = WhitelistManager.loadState(this)
         if (whitelistState.pendingRequests.isNotEmpty()) {
             delayContainer.addView(TextView(this).apply {
-                text = "⏳ Quarantaine Whitelist (${whitelistState.pendingRequests.size})"
+                text = "⏳ Whitelist Quarantine (${whitelistState.pendingRequests.size})"
                 setTextColor(Color.parseColor("#FF9800"))
                 textSize = 14f
                 typeface = Typeface.DEFAULT_BOLD
@@ -871,7 +871,7 @@ class MainActivity : Activity() {
                                 setTextColor(Color.BLACK)
                             })
                             addView(TextView(this@MainActivity).apply {
-                                text = "Déblocage dans ${formatTime(remainingSec)}"
+                                text = "Unlocks in ${formatTime(remainingSec)}"
                                 textSize = 12f
                                 setTextColor(Color.parseColor("#E65100"))
                             })
@@ -881,7 +881,7 @@ class MainActivity : Activity() {
                     addView(row)
 
                     val cancelBtn = Button(this@MainActivity).apply {
-                        text = "Annuler la demande"
+                        text = "Cancel request"
                         setTextColor(Color.WHITE)
                         background = roundedBackground(Color.parseColor("#D32F2F"))
                         val lp = LinearLayout.LayoutParams(
@@ -891,7 +891,7 @@ class MainActivity : Activity() {
                         layoutParams = lp
                         setOnClickListener {
                             WhitelistManager.cancelPendingRequest(this@MainActivity, req.packageName)
-                            Toast.makeText(this@MainActivity, "Demande annulée", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@MainActivity, "Request cancelled", Toast.LENGTH_SHORT).show()
                             refreshDelayUI()
                             refreshInstallBlocksUI(force = true)
                         }
@@ -907,20 +907,20 @@ class MainActivity : Activity() {
             val nowPending = System.currentTimeMillis()
             if (whitelistState.pendingDelayExecuteAt > nowPending) {
                 val remainingSec = ((whitelistState.pendingDelayExecuteAt - nowPending) / 1000).toInt()
-                val targetText = if (whitelistState.pendingDelayUseGlobal) "Aligné sur délai général" else "${whitelistState.pendingDelayHours}h"
+                val targetText = if (whitelistState.pendingDelayUseGlobal) "Aligned with global delay" else "${whitelistState.pendingDelayHours}h"
                 delayContainer.addView(TextView(this).apply {
-                    text = "⏳ Modification délai Whitelist en attente : ${formatTime(remainingSec)} (→ $targetText)"
+                    text = "⏳ Whitelist delay change pending: ${formatTime(remainingSec)} (→ $targetText)"
                     setTextColor(Color.parseColor("#FFCA28"))
                     textSize = 14f
                     setPadding(0, dp(12), 0, dp(8))
                 })
                 delayContainer.addView(Button(this).apply {
-                    text = "Annuler le changement de délai Whitelist"
+                    text = "Cancel Whitelist delay change"
                     setTextColor(Color.WHITE)
                     background = roundedBackground(Color.parseColor("#D32F2F"))
                     setOnClickListener {
                         WhitelistManager.cancelPendingDelayChange(this@MainActivity)
-                        Toast.makeText(this@MainActivity, "Modification annulée", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@MainActivity, "Change cancelled", Toast.LENGTH_SHORT).show()
                         refreshDelayUI()
                         refreshInstallBlocksUI(force = true)
                     }
@@ -928,16 +928,16 @@ class MainActivity : Activity() {
             }
         }
 
-        // ── Bouton vers la Vue d'ensemble des délais ──
+        // ── Button to Delays Overview ──
         val configuredDelays = DelayManager.getConfiguredDelays(this)
         val dedicatedCount = configuredDelays.count { !it.isGlobal }
         val eligibility = DelayManager.checkUninstallEligibility(this)
 
         val overviewBtn = Button(this).apply {
             text = if (dedicatedCount > 0) {
-                "📊 Vue d'ensemble des délais ($dedicatedCount dédié${if (dedicatedCount > 1) "s" else ""})"
+                "📊 Delays Overview ($dedicatedCount dedicated)"
             } else {
-                "📊 Vue d'ensemble des délais (Tous alignés)"
+                "📊 Delays Overview (All aligned)"
             }
             textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
@@ -997,25 +997,25 @@ class MainActivity : Activity() {
                     setOnClickListener {
                         val res = DelayManager.requestSettingsUnlock(this@MainActivity)
                         if (!res.first) {
-                            Toast.makeText(this@MainActivity, res.second ?: "Déverrouillage refusé", Toast.LENGTH_LONG).show()
+                            Toast.makeText(this@MainActivity, res.second ?: "Unlock denied", Toast.LENGTH_LONG).show()
                         }
                         refreshDelayUI()
                     }
                 } else {
-                    text = "🔒 Request Settings Unlock (Verrouillé)"
+                    text = "🔒 Request Settings Unlock (Locked)"
                     background = roundedBackground(Color.parseColor("#261B1B"))
                     setTextColor(Color.parseColor("#9E7A7A"))
                     setOnClickListener {
                         AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog)
-                            .setTitle("Désinstallation verrouillée")
+                            .setTitle("Uninstall locked")
                             .setMessage(
-                                "Pour demander le déverrouillage des paramètres et désinstaller l'application, les conditions suivantes doivent être respectées :\n\n" +
-                                "1. Tous les modules doivent être sur \"Aligné sur le délai général\".\n" +
-                                "2. Le délai général doit être réglé sur 0 minute.\n" +
-                                "3. Aucune modification de délai ne doit être en cours d'attente.\n\n" +
-                                "Détail actuel :\n${eligibility.second}"
+                                "To request a settings unlock and uninstall the app, the following conditions must be met:\n\n" +
+                                "1. All modules must be set to \"Aligned with global delay\".\n" +
+                                "2. The global delay must be set to 0 minutes.\n" +
+                                "3. No delay change may be pending.\n\n" +
+                                "Current status:\n${eligibility.second}"
                             )
-                            .setPositiveButton("Compris", null)
+                            .setPositiveButton("Got it", null)
                             .show()
                     }
                 }
@@ -1037,7 +1037,7 @@ class MainActivity : Activity() {
 
         // Subtitle explanation
         content.addView(TextView(this).apply {
-            text = "Vue d'ensemble de tous les délais actifs et configurés sur l'appareil (ordre décroissant) :"
+            text = "Overview of all active and configured protection delays on this device (longest first):"
             textSize = 13f
             setTextColor(Color.parseColor("#AAAAAA"))
             setPadding(0, 0, 0, dp(14))
@@ -1077,7 +1077,7 @@ class MainActivity : Activity() {
                     val durationStr = if (item.description.isNotBlank()) {
                         item.description
                     } else if (item.delaySeconds <= 0L) {
-                        "0m (Aucun)"
+                        "0m (None)"
                     } else {
                         DelayManager.formatDuration(item.delaySeconds)
                     }
@@ -1143,7 +1143,7 @@ class MainActivity : Activity() {
             layoutParams = lp
 
             addView(TextView(this@MainActivity).apply {
-                text = if (eligibility.first) "🟢 Statut Désinstallation : Éligible" else "🔒 Statut Désinstallation : Verrouillé"
+                text = if (eligibility.first) "🟢 Uninstall Status: Eligible" else "🔒 Uninstall Status: Locked"
                 textSize = 14f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(if (eligibility.first) Color.parseColor("#81C784") else Color.parseColor("#FFB74D"))
@@ -1151,9 +1151,9 @@ class MainActivity : Activity() {
 
             addView(TextView(this@MainActivity).apply {
                 text = if (eligibility.first) {
-                    "Tous les modules sont alignés sur le délai général et le délai général est réglé à 0. Vous pouvez demander le déverrouillage pour désinstaller l'application."
+                    "All modules are aligned with the global delay and the global delay is set to 0. You can now request a settings unlock to uninstall the app."
                 } else {
-                    eligibility.second ?: "Conditions non remplies."
+                    eligibility.second ?: "Conditions not met."
                 }
                 textSize = 12f
                 setTextColor(Color.parseColor("#E0E0E0"))
@@ -1163,9 +1163,9 @@ class MainActivity : Activity() {
         content.addView(statusCard)
 
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-            .setTitle("📊 Vue d'ensemble des délais")
+            .setTitle("📊 Delays Overview")
             .setView(scroll)
-            .setPositiveButton("Fermer", null)
+            .setPositiveButton("Close", null)
             .show()
     }
 
@@ -1329,7 +1329,7 @@ class MainActivity : Activity() {
     private fun showAddAppDialog() {
         val apps = getInstalledLaunchableApps(forceRefresh = true)
         if (apps.isEmpty()) {
-            Toast.makeText(this, "Aucune application détectée.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "No apps detected.", Toast.LENGTH_SHORT).show()
             return
         }
         var selectedIdx = 0
@@ -1497,10 +1497,10 @@ class MainActivity : Activity() {
                 if (BuildConfig.PERMANENT_APP_LIMITS && activeLimit != null) {
                     if (newMins > activeLimit.maxMinutesPerDay) {
                         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-                            .setTitle("Augmentation restreinte")
+                            .setTitle("Increase restricted")
                             .setMessage(
-                                "Sur cette version, les limites d'applications sont permanentes. Seule la réduction du quota est autorisée depuis l'appareil.\n\n" +
-                                "Pour augmenter le quota, utilisez la commande ADB :\n" +
+                                "On this build, app limits are permanent. Only reducing the daily quota is allowed from the device.\n\n" +
+                                "To increase the quota, use this ADB command:\n" +
                                 "adb shell am broadcast -p com.custos.studio.app -a com.custos.studio.app.SET_APP_LIMIT --es pkg \"$pkg\" --ei minutes $newMins"
                             )
                             .setPositiveButton("OK", null)
@@ -1509,10 +1509,10 @@ class MainActivity : Activity() {
                     }
                     if (activeLimit.session != null && session == null) {
                         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-                            .setTitle("Session restreinte")
+                            .setTitle("Session restricted")
                             .setMessage(
-                                "Sur cette version, vous ne pouvez pas désactiver une limite de session active depuis l'appareil.\n\n" +
-                                "Pour modifier ou retirer cette règle, utilisez ADB."
+                                "On this build, you cannot disable an active session limit from the device.\n\n" +
+                                "To modify or remove this rule, use ADB."
                             )
                             .setPositiveButton("OK", null)
                             .create().also { styleDialogForDarkTheme(it); it.show() }
@@ -1524,10 +1524,10 @@ class MainActivity : Activity() {
                                 session.maxSessionsPerDay > activeLimit.session.maxSessionsPerDay
                         if (relaxed) {
                             AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-                                .setTitle("Assouplissement restreint")
+                                .setTitle("Relaxation restricted")
                                 .setMessage(
-                                    "Sur cette version, vous ne pouvez pas assouplir la session (durée plus longue, cooldown plus court ou plus de sessions) depuis l'appareil.\n\n" +
-                                    "Pour assouplir cette règle, utilisez ADB."
+                                    "On this build, you cannot relax the session limit (longer duration, shorter cooldown, or more sessions) from the device.\n\n" +
+                                    "To relax this rule, use ADB."
                                 )
                                 .setPositiveButton("OK", null)
                                 .create().also { styleDialogForDarkTheme(it); it.show() }
@@ -1586,12 +1586,12 @@ class MainActivity : Activity() {
 
         if (existingLimit != null || activeLimit != null) {
             if (BuildConfig.PERMANENT_APP_LIMITS) {
-                builder.setNeutralButton("🔒 Suppr. via ADB") { _, _ ->
+                builder.setNeutralButton("🔒 Delete via ADB") { _, _ ->
                     AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-                        .setTitle("Suppression protégée")
+                        .setTitle("Protected deletion")
                         .setMessage(
-                            "Sur cette version, les limites d'applications sont permanentes et ne peuvent pas être supprimées depuis l'appareil.\n\n" +
-                            "Pour supprimer cette limite, connectez le téléphone en ADB et exécutez :\n\n" +
+                            "On this build, app limits are permanent and cannot be deleted from the device.\n\n" +
+                            "To delete this limit, connect the phone via ADB and run:\n\n" +
                             "adb shell am broadcast -p com.custos.studio.app -a com.custos.studio.app.REMOVE_APP_LIMIT --es pkg \"$pkg\""
                         )
                         .setPositiveButton("OK", null)
@@ -1615,7 +1615,7 @@ class MainActivity : Activity() {
                         DelayManager.requestAppLimitDelete(
                             this,
                             pkg,
-                            "Suppr. limite : ${getAppName(pkg)}",
+                            "Delete limit: ${getAppName(pkg)}",
                             overrideDelaySeconds = requirement.seconds
                         )
                         val scope = if (requirement.fromExplicitTimer) "rule timer" else "global delay"
@@ -1661,7 +1661,7 @@ class MainActivity : Activity() {
         val old = loadEditableConfig()
 
         if (BuildConfig.PERMANENT_CURFEW && newConfig.periodBlocks.size < old.periodBlocks.size) {
-            Toast.makeText(this, "Suppression de couvre-feu restreinte sur cette version.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Curfew deletion is restricted on this build.", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -1867,7 +1867,7 @@ class MainActivity : Activity() {
             })
             if (BuildConfig.PERMANENT_CURFEW) {
                 addView(TextView(this@MainActivity).apply {
-                    text = "🔒 Permanente (Suppression via ADB)"
+                    text = "🔒 Permanent (ADB removal only)"
                     textSize = 12f
                     typeface = Typeface.DEFAULT_BOLD
                     setTextColor(Color.parseColor("#7B1FA2"))
@@ -1890,7 +1890,7 @@ class MainActivity : Activity() {
                 if (pendingCurfewUpdate.isDelete) {
                     val rem = ((pendingCurfewUpdate.executeAt - System.currentTimeMillis()) / 1000).toInt().coerceAtLeast(0)
                     addView(TextView(this@MainActivity).apply {
-                        text = "⏳ Suppression du couvre-feu en attente (${formatTime(rem)})"
+                        text = "⏳ Pending curfew deletion (${formatTime(rem)})"
                         setTextColor(Color.parseColor("#D32F2F"))
                         textSize = 12f
                         typeface = Typeface.DEFAULT_BOLD
@@ -1908,11 +1908,11 @@ class MainActivity : Activity() {
                         if (pDays != days) changes.add(pDays)
                         if (pendingRule.protectionDelaySec != rule.protectionDelaySec) {
                             val pSec = pendingRule.protectionDelaySec?.let { formatLongDuration(it) } ?: "Global"
-                            changes.add("délai: $pSec")
+                            changes.add("delay: $pSec")
                         }
                         if (changes.isNotEmpty()) {
                             addView(TextView(this@MainActivity).apply {
-                                text = "⏳ En attente : ${changes.joinToString(" · ")} (${formatTime(rem)})"
+                                text = "⏳ Pending: ${changes.joinToString(" · ")} (${formatTime(rem)})"
                                 setTextColor(Color.parseColor("#E65100"))
                                 textSize = 12f
                                 typeface = Typeface.DEFAULT_BOLD
@@ -1932,18 +1932,18 @@ class MainActivity : Activity() {
             }
             if (BuildConfig.PERMANENT_CURFEW) {
                 buttonRow.addView(Button(this@MainActivity).apply {
-                    text = "🔒 Suppr. via ADB"
+                    text = "🔒 Delete via ADB"
                     setTextColor(Color.WHITE)
                     background = roundedBackground(Color.parseColor("#7B1FA2"))
                     layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                     setOnClickListener {
                         val apps = rule.packages.joinToString(", ") { getAppName(it) }
                         AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog)
-                            .setTitle("Couvre-feu permanent")
+                            .setTitle("Permanent curfew")
                             .setMessage(
-                                "Sur cette version, les règles de couvre-feu sont permanentes et ne peuvent pas être supprimées ou modifiées depuis l'appareil.\n\n" +
-                                "Règle : $apps ($start -> $end)\n\n" +
-                                "Pour la supprimer via ADB, connectez le téléphone au PC et exécutez :\n\n" +
+                                "On this build, curfew rules are permanent and cannot be deleted or modified from the device.\n\n" +
+                                "Rule: $apps ($start -> $end)\n\n" +
+                                "To delete it via ADB, connect your phone to a PC and run:\n\n" +
                                 "adb shell am broadcast -p com.custos.studio.app -a com.custos.studio.app.REMOVE_CURFEW --ei index $index"
                             )
                             .setPositiveButton("OK", null)
@@ -2131,7 +2131,7 @@ class MainActivity : Activity() {
                     return@setPositiveButton
                 }
                 if (BuildConfig.PERMANENT_CURFEW && editIndex >= 0) {
-                    Toast.makeText(this, "Modification de couvre-feu restreinte sur cette version.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Curfew editing is restricted on this build.", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
                 val cur = loadEditableConfig()
@@ -2168,21 +2168,21 @@ class MainActivity : Activity() {
         val isPendingDisable = state.enabled && state.pendingDisableExecuteAt > now
 
         if (!state.enabled) {
-            installBlocklistCircle.setSummaryText("Désactivée · Accès libre")
+            installBlocklistCircle.setSummaryText("Disabled · Free access")
         } else if (isPendingDisable) {
             val remainSec = ((state.pendingDisableExecuteAt - now) / 1000).toInt().coerceAtLeast(0)
-            installBlocklistCircle.setSummaryText("Désactivation dans ${formatTime(remainSec)}")
+            installBlocklistCircle.setSummaryText("Disabling in ${formatTime(remainSec)}")
         } else if (pendingCount > 0) {
-            installBlocklistCircle.setSummaryText("$allowedCount autorisées · $pendingCount en attente")
+            installBlocklistCircle.setSummaryText("$allowedCount allowed · $pendingCount pending")
         } else {
-            installBlocklistCircle.setSummaryText("$allowedCount apps autorisées")
+            installBlocklistCircle.setSummaryText("$allowedCount allowed apps")
         }
 
         if (::requestWhitelistAppButton.isInitialized) {
             val reqSec = WhitelistManager.getEffectiveQuarantineDelaySeconds(this)
             val reqHours = WhitelistManager.getEffectiveQuarantineDelayHours(this)
             val reqTag = if (reqSec >= 3600) "${reqHours}h" else "${reqSec / 60}m"
-            requestWhitelistAppButton.text = "+ Demander une app ($reqTag)"
+            requestWhitelistAppButton.text = "+ Request an app ($reqTag)"
         }
 
         // Performance critical: do NOT build 400+ UI views if user is not looking inside this circle
@@ -2246,7 +2246,7 @@ class MainActivity : Activity() {
 
                 addView(TextView(this@MainActivity).apply {
                     text = when {
-                        isPendingDisable -> "⏳ Whitelist (Désactivation programmée)"
+                        isPendingDisable -> "⏳ Whitelist (Deactivation scheduled)"
                         state.enabled -> "🛡️ Whitelist ACTIVE (Zero-Trust)"
                         else -> "🔓 Whitelist INACTIVE"
                     }
@@ -2262,10 +2262,10 @@ class MainActivity : Activity() {
                     text = when {
                         isPendingDisable -> {
                             val remainSec = ((state.pendingDisableExecuteAt - now) / 1000).toInt().coerceAtLeast(0)
-                            "Désactivation dans ${formatTime(remainSec)}. Protection active jusqu'au terme."
+                            "Disabling in ${formatTime(remainSec)}. Protection stays active until then."
                         }
-                        state.enabled -> "Seules les applications autorisées peuvent s'ouvrir."
-                        else -> "Toutes les applications sont accessibles librement (mode permissif)."
+                        state.enabled -> "Only approved apps can be opened."
+                        else -> "All apps are freely accessible (permissive mode)."
                     }
                     setTextColor(if (isPendingDisable) Color.parseColor("#FFE082") else Color.parseColor("#90A4AE"))
                     textSize = 12f
@@ -2277,9 +2277,9 @@ class MainActivity : Activity() {
             if (!BuildConfig.WHITELIST_ADB_ONLY) {
                 val toggleBtn = Button(this@MainActivity).apply {
                     text = when {
-                        isPendingDisable -> "Annuler"
-                        state.enabled -> "Désactiver"
-                        else -> "Activer"
+                        isPendingDisable -> "Cancel"
+                        state.enabled -> "Disable"
+                        else -> "Enable"
                     }
                     textSize = 12f
                     setTextColor(Color.WHITE)
@@ -2292,44 +2292,44 @@ class MainActivity : Activity() {
                     setOnClickListener {
                         if (isPendingDisable) {
                             WhitelistManager.cancelPendingDisable(this@MainActivity)
-                            Toast.makeText(this@MainActivity, "Désactivation annulée : la Whitelist reste active", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@MainActivity, "Deactivation cancelled: Whitelist remains active", Toast.LENGTH_SHORT).show()
                             refreshInstallBlocksUI(force = true)
                             refreshDelayUI()
                         } else if (state.enabled) {
                             val delaySec = WhitelistManager.getEffectiveQuarantineDelaySeconds(this@MainActivity)
                             if (DelayManager.isSettingsUnlocked(this@MainActivity) || delaySec <= 0L) {
                                 AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog)
-                                    .setTitle("Désactiver la Whitelist ?")
-                                    .setMessage("Toutes les applications seront accessibles librement et démasquées sur l'appareil.")
-                                    .setPositiveButton("Désactiver immédiatement") { _, _ ->
+                                    .setTitle("Disable Whitelist?")
+                                    .setMessage("All apps will become freely accessible and visible again on this device.")
+                                    .setPositiveButton("Disable immediately") { _, _ ->
                                         WhitelistManager.setWhitelistEnabled(this@MainActivity, false)
-                                        Toast.makeText(this@MainActivity, "Whitelist désactivée", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(this@MainActivity, "Whitelist disabled", Toast.LENGTH_SHORT).show()
                                         refreshInstallBlocksUI(force = true)
                                         refreshDelayUI()
                                     }
-                                    .setNegativeButton("Annuler", null)
+                                    .setNegativeButton("Cancel", null)
                                     .show()
                             } else {
                                 val delayText = DelayManager.formatDuration(delaySec)
                                 AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog)
-                                    .setTitle("Demander la désactivation ?")
+                                    .setTitle("Request deactivation?")
                                     .setMessage(
-                                        "La désactivation est protégée par votre délai anti-impulsion ($delayText).\n\n" +
-                                        "Pendant ce délai, la Whitelist reste ACTIVE et continue de bloquer les applications non autorisées.\n\n" +
-                                        "À la fin du délai, la Whitelist sera automatiquement désactivée. Vous pourrez annuler à tout moment."
+                                        "Deactivation is protected by your anti-impulse delay ($delayText).\n\n" +
+                                        "During this period, the Whitelist remains ACTIVE and continues blocking unauthorized apps.\n\n" +
+                                        "Once the delay expires, the Whitelist will automatically be disabled. You can cancel anytime."
                                     )
-                                    .setPositiveButton("Confirmer ($delayText)") { _, _ ->
+                                    .setPositiveButton("Confirm ($delayText)") { _, _ ->
                                         val (_, msg) = WhitelistManager.requestDisableWhitelist(this@MainActivity)
                                         Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
                                         refreshInstallBlocksUI(force = true)
                                         refreshDelayUI()
                                     }
-                                    .setNegativeButton("Annuler", null)
+                                    .setNegativeButton("Cancel", null)
                                     .show()
                             }
                         } else {
                             WhitelistManager.setWhitelistEnabled(this@MainActivity, true)
-                            Toast.makeText(this@MainActivity, "Whitelist activée (Zero-Trust)", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@MainActivity, "Whitelist enabled (Zero-Trust)", Toast.LENGTH_SHORT).show()
                             refreshInstallBlocksUI(force = true)
                             refreshDelayUI()
                         }
@@ -2340,10 +2340,10 @@ class MainActivity : Activity() {
         }
         installBlocksContainer.addView(toggleCard)
 
-        // 0. Configuration du Délai de Quarantaine
+        // 0. Quarantine Delay Configuration
         val effectiveHours = WhitelistManager.getEffectiveQuarantineDelayHours(this)
         val delayDesc = if (state.useGlobalDelay) {
-            "${effectiveHours}h (Aligné sur délai général)"
+            "${effectiveHours}h (Aligned with global delay)"
         } else {
             "${effectiveHours}h"
         }
@@ -2366,7 +2366,7 @@ class MainActivity : Activity() {
                 )
 
                 val txt = TextView(this@MainActivity).apply {
-                    text = "⏱️ Délai de quarantaine : $delayDesc"
+                    text = "⏱️ Quarantine delay: $delayDesc"
                     setTextColor(Color.parseColor("#E0E6ED"))
                     textSize = 13f
                     typeface = Typeface.DEFAULT_BOLD
@@ -2375,7 +2375,7 @@ class MainActivity : Activity() {
                 addView(txt)
 
                 val editBtn = Button(this@MainActivity).apply {
-                    text = "Modifier"
+                    text = "Edit"
                     textSize = 12f
                     setTextColor(Color.WHITE)
                     background = roundedBackground(Color.parseColor("#3A4558"))
@@ -2388,26 +2388,26 @@ class MainActivity : Activity() {
 
             if (state.pendingDelayExecuteAt > now && state.pendingDelayHours != null) {
                 val remainSec = ((state.pendingDelayExecuteAt - now) / 1000).toInt()
-                val targetText = if (state.pendingDelayUseGlobal) "Aligné sur délai général" else "${state.pendingDelayHours}h"
+                val targetText = if (state.pendingDelayUseGlobal) "Aligned with global delay" else "${state.pendingDelayHours}h"
                 val pendingRow = LinearLayout(this@MainActivity).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
                     setPadding(0, dp(8), 0, 0)
                     addView(TextView(this@MainActivity).apply {
-                        text = "⏳ Réduction vers $targetText dans ${formatTime(remainSec)}"
+                        text = "⏳ Reducing to $targetText in ${formatTime(remainSec)}"
                         setTextColor(Color.parseColor("#FFCA28"))
                         textSize = 12f
                         layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                     })
                     addView(Button(this@MainActivity).apply {
-                        text = "Annuler"
+                        text = "Cancel"
                         textSize = 11f
                         setTextColor(Color.WHITE)
                         background = roundedBackground(Color.parseColor("#C62828"))
                         setPadding(dp(8), dp(2), dp(8), dp(2))
                         setOnClickListener {
                             WhitelistManager.cancelPendingDelayChange(this@MainActivity)
-                            Toast.makeText(this@MainActivity, "Modification annulée", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@MainActivity, "Change cancelled", Toast.LENGTH_SHORT).show()
                             refreshInstallBlocksUI(force = true)
                             refreshDelayUI()
                         }
@@ -2418,10 +2418,10 @@ class MainActivity : Activity() {
         }
         installBlocksContainer.addView(delayCard)
 
-        // 1. Quarantaine (Demandes en attente)
+        // 1. Quarantine (Pending Requests)
         if (state.pendingRequests.isNotEmpty()) {
             installBlocksContainer.addView(TextView(this).apply {
-                text = "⏳ En quarantaine ($pendingCount)"
+                text = "⏳ In Quarantine ($pendingCount)"
                 textSize = 14f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.parseColor("#E65100"))
@@ -2463,7 +2463,7 @@ class MainActivity : Activity() {
                             setTextColor(Color.BLACK)
                         })
                         addView(TextView(this@MainActivity).apply {
-                            text = "Débloquée dans $timeStr"
+                            text = "Unlocks in $timeStr"
                             textSize = 12f
                             setTextColor(Color.parseColor("#E65100"))
                         })
@@ -2471,13 +2471,13 @@ class MainActivity : Activity() {
                     addView(textLayout)
 
                     addView(Button(this@MainActivity).apply {
-                        text = "Annuler"
+                        text = "Cancel"
                         textSize = 11f
                         setTextColor(Color.WHITE)
                         background = roundedBackground(Color.parseColor("#C62828"))
                         setOnClickListener {
                             WhitelistManager.cancelPendingRequest(this@MainActivity, req.packageName)
-                            Toast.makeText(this@MainActivity, "Demande annulée", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@MainActivity, "Request cancelled", Toast.LENGTH_SHORT).show()
                             refreshInstallBlocksUI()
                         }
                     })
@@ -2486,9 +2486,9 @@ class MainActivity : Activity() {
             }
         }
 
-        // 2. Applications autorisées (Whitelist)
+        // 2. Allowed Apps (Whitelist)
         installBlocksContainer.addView(TextView(this).apply {
-            text = "✅ Applications autorisées ($allowedCount)"
+            text = "✅ Allowed Apps ($allowedCount)"
             textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.BLACK)
@@ -2538,7 +2538,7 @@ class MainActivity : Activity() {
 
                 if (pkg != packageName) {
                     addView(Button(this@MainActivity).apply {
-                        text = "Bloquer"
+                        text = "Block"
                         textSize = 11f
                         setTextColor(Color.WHITE)
                         background = roundedBackground(Color.BLACK)
@@ -2555,9 +2555,9 @@ class MainActivity : Activity() {
     private fun showRequestWhitelistAppDialog() {
         if (BuildConfig.WHITELIST_ADB_ONLY) {
             AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-                .setTitle("Ajout restreint")
-                .setMessage("Sur cette version, l'ajout d'applications autorisées est administré exclusivement via ADB.\n\nDemandez à l'administrateur d'autoriser l'application depuis son ordinateur.")
-                .setPositiveButton("Compris", null)
+                .setTitle("Restricted addition")
+                .setMessage("On this build, adding allowed apps is administered exclusively via ADB.\n\nAsk the administrator to approve this app from their computer.")
+                .setPositiveButton("Got it", null)
                 .show()
             return
         }
@@ -2586,18 +2586,18 @@ class MainActivity : Activity() {
         val items = mutableListOf<String>()
         val packageMap = mutableListOf<String>()
 
-        items.add("✏️ Saisir un nom de package...")
+        items.add("✏️ Enter a package name...")
         packageMap.add("")
 
         for (app in candidates) {
             val label = getAppName(app.packageName)
-            val prefix = if (app.packageName in hiddenPackages) "⚡ Récemment installée / Bloquée : " else ""
+            val prefix = if (app.packageName in hiddenPackages) "⚡ Recently installed / Blocked: " else ""
             items.add("$prefix$label (${app.packageName})")
             packageMap.add(app.packageName)
         }
 
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-            .setTitle("Demander une application")
+            .setTitle("Request an app")
             .setItems(items.toTypedArray()) { _, which ->
                 if (which == 0) {
                     showCustomPackageInputDialog()
@@ -2606,7 +2606,7 @@ class MainActivity : Activity() {
                     confirmRequestAddition(pkg, getAppName(pkg))
                 }
             }
-            .setNegativeButton("Annuler", null)
+            .setNegativeButton("Cancel", null)
             .create()
         styleDialogForDarkTheme(dialog)
         dialog.show()
@@ -2614,7 +2614,7 @@ class MainActivity : Activity() {
 
     private fun showCustomPackageInputDialog() {
         val input = EditText(this).apply {
-            hint = "com.exemple.application"
+            hint = "com.example.app"
             setTextColor(Color.WHITE)
             setHintTextColor(Color.parseColor("#888888"))
         }
@@ -2624,15 +2624,15 @@ class MainActivity : Activity() {
             addView(input)
         }
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-            .setTitle("Nom exact du package")
+            .setTitle("Exact package name")
             .setView(wrap)
-            .setPositiveButton("Suivant") { _, _ ->
+            .setPositiveButton("Next") { _, _ ->
                 val pkg = input.text.toString().trim()
                 if (pkg.isNotEmpty()) {
                     confirmRequestAddition(pkg, getAppName(pkg))
                 }
             }
-            .setNegativeButton("Annuler", null)
+            .setNegativeButton("Cancel", null)
             .create()
         styleDialogForDarkTheme(dialog)
         dialog.show()
@@ -2641,42 +2641,42 @@ class MainActivity : Activity() {
     private fun confirmRequestAddition(pkg: String, label: String) {
         if (BuildConfig.WHITELIST_ADB_ONLY) {
             AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-                .setTitle("Application non autorisée")
+                .setTitle("Unauthorized app")
                 .setMessage(
-                    "L'application \"$label\" ($pkg) est bloquée et masquée.\n\n" +
-                    "Sur cette version, l'ajout d'applications est administré exclusivement via ADB.\n\n" +
-                    "Pour l'autoriser, connectez l'appareil en ADB et exécutez :\n\n" +
+                    "\"$label\" ($pkg) is blocked and hidden.\n\n" +
+                    "On this build, app additions are administered exclusively via ADB.\n\n" +
+                    "To allow it, connect your device via ADB and run:\n\n" +
                     "adb shell am broadcast -p com.custos.studio.app -a com.custos.studio.app.REQUEST_WHITELIST_APP --es pkg \"$pkg\" --el delaySec 0"
                 )
-                .setPositiveButton("Compris", null)
+                .setPositiveButton("Got it", null)
                 .create().also { styleDialogForDarkTheme(it); it.show() }
             return
         }
 
         val delaySec = WhitelistManager.getEffectiveQuarantineDelaySeconds(this)
         val delayHours = WhitelistManager.getEffectiveQuarantineDelayHours(this)
-        val delayText = if (delaySec >= 3600) "${delayHours} heure(s)" else "${delaySec / 60} minute(s)"
+        val delayText = if (delaySec >= 3600) "${delayHours} hour(s)" else "${delaySec / 60} minute(s)"
         val unlockTime = System.currentTimeMillis() + delaySec * 1000L
-        val unlockDateStr = java.text.SimpleDateFormat("dd/MM/yyyy à HH:mm", java.util.Locale.FRANCE).format(java.util.Date(unlockTime))
+        val unlockDateStr = java.text.SimpleDateFormat("MMM d, yyyy 'at' HH:mm", java.util.Locale.US).format(java.util.Date(unlockTime))
 
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-            .setTitle("Mettre en quarantaine ?")
+            .setTitle("Place in quarantine?")
             .setMessage(
-                "L'application \"$label\" sera placée dans un sas de quarantaine de $delayText.\n\n" +
-                    "Pendant cette période, elle reste complètement bloquée et masquée.\n" +
-                    "Elle rejoindra automatiquement la Whitelist le $unlockDateStr."
+                "\"$label\" will be placed in a $delayText quarantine.\n\n" +
+                    "During this period, it remains completely blocked and hidden.\n" +
+                    "It will automatically join the Whitelist on $unlockDateStr."
             )
-            .setPositiveButton("Confirmer ($delayText)") { _, _ ->
+            .setPositiveButton("Confirm ($delayText)") { _, _ ->
                 val ok = WhitelistManager.requestAppAddition(this, pkg, delaySec)
                 if (ok) {
-                    Toast.makeText(this, "\"$label\" mise en quarantaine ($delayText)", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "\"$label\" placed in quarantine ($delayText)", Toast.LENGTH_LONG).show()
                     refreshInstallBlocksUI(force = true)
                     refreshDelayUI()
                 } else {
-                    Toast.makeText(this, "Application déjà dans la whitelist ou en attente", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "App is already whitelisted or pending", Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Annuler", null)
+            .setNegativeButton("Cancel", null)
             .create()
         styleDialogForDarkTheme(dialog)
         dialog.show()
@@ -2687,16 +2687,16 @@ class MainActivity : Activity() {
         val globalDelayHours = (globalDelaySec / 3600).coerceAtLeast(1)
         val globalDesc = if (globalDelaySec >= 3600) "${globalDelayHours}h" else "${globalDelaySec / 60}m"
         val options = arrayOf(
-            "Délai dédié : 12 heures",
-            "Délai dédié : 24 heures (Défaut)",
-            "Délai dédié : 48 heures",
-            "Délai dédié : 72 heures",
-            "Délai dédié personnalisé...",
-            "🔗 Aligner sur le délai général ($globalDesc)"
+            "Dedicated delay: 12 hours",
+            "Dedicated delay: 24 hours (Default)",
+            "Dedicated delay: 48 hours",
+            "Dedicated delay: 72 hours",
+            "Custom dedicated delay...",
+            "🔗 Align with global delay ($globalDesc)"
         )
 
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-            .setTitle("Délai de quarantaine Whitelist")
+            .setTitle("Whitelist Quarantine Delay")
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> applyWhitelistDelayChange(12, false)
@@ -2707,7 +2707,7 @@ class MainActivity : Activity() {
                     5 -> applyWhitelistDelayChange(globalDelayHours, true)
                 }
             }
-            .setNegativeButton("Annuler", null)
+            .setNegativeButton("Cancel", null)
             .create()
         styleDialogForDarkTheme(dialog)
         dialog.show()
@@ -2736,19 +2736,19 @@ class MainActivity : Activity() {
         layout.addView(picker)
 
         layout.addView(TextView(this).apply {
-            text = " heure(s)"
+            text = " hour(s)"
             textSize = 16f
             setTextColor(Color.WHITE)
             setPadding(dp(8), 0, 0, 0)
         })
 
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-            .setTitle("Délai personnalisé (heures)")
+            .setTitle("Custom delay (hours)")
             .setView(layout)
-            .setPositiveButton("Confirmer") { _, _ ->
+            .setPositiveButton("Confirm") { _, _ ->
                 applyWhitelistDelayChange(picker.value, false)
             }
-            .setNegativeButton("Retour") { _, _ -> showChangeWhitelistDelayDialog() }
+            .setNegativeButton("Back") { _, _ -> showChangeWhitelistDelayDialog() }
             .create()
         styleDialogForDarkTheme(dialog)
         dialog.show()
@@ -2756,18 +2756,18 @@ class MainActivity : Activity() {
 
     private fun showConfirmRemoveFromWhitelistDialog(pkg: String, label: String) {
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-            .setTitle("Bloquer \"$label\" ?")
+            .setTitle("Block \"$label\"?")
             .setMessage(
-                "L'application sera immédiatement retirée de la Whitelist.\n\n" +
-                    "Elle sera masquée du lanceur et son accès sera instantanément verrouillé."
+                "The app will be immediately removed from the Whitelist.\n\n" +
+                    "It will be hidden from the launcher and blocked right away."
             )
-            .setPositiveButton("Bloquer immédiatement") { _, _ ->
+            .setPositiveButton("Block immediately") { _, _ ->
                 WhitelistManager.removePackageFromWhitelist(this, pkg)
-                Toast.makeText(this, "\"$label\" a été bloquée", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "\"$label\" has been blocked", Toast.LENGTH_SHORT).show()
                 refreshInstallBlocksUI(force = true)
                 refreshDelayUI()
             }
-            .setNegativeButton("Annuler", null)
+            .setNegativeButton("Cancel", null)
             .create()
         styleDialogForDarkTheme(dialog)
         dialog.show()
@@ -2858,23 +2858,23 @@ class MainActivity : Activity() {
             val o = oldLimits[pkg]
             val n = newLimits[pkg]
             val name = getAppName(pkg)
-            if (o == null && n != null) return "Ajout limite : $name"
-            if (o != null && n == null) return "Suppr. limite : $name"
+            if (o == null && n != null) return "Add limit: $name"
+            if (o != null && n == null) return "Delete limit: $name"
             if (o != null && n != null && o != n) {
                 if (o.protectionDelaySec != n.protectionDelaySec) {
                     val target = n.protectionDelaySec?.let { DelayManager.formatDuration(it.toLong()) } ?: "Global"
-                    return "Délai protection: $name (→ $target)"
+                    return "Protection delay: $name (→ $target)"
                 }
                 if (o.maxMinutesPerDay != n.maxMinutesPerDay) {
-                    return "Limite $name: ${o.maxMinutesPerDay}m → ${n.maxMinutesPerDay}m"
+                    return "Limit $name: ${o.maxMinutesPerDay}m → ${n.maxMinutesPerDay}m"
                 }
-                return "Modifier limite : $name"
+                return "Edit limit: $name"
             }
         }
 
         // Curfews
-        if (newConfig.periodBlocks.size > old.periodBlocks.size) return "Nouveau couvre-feu"
-        if (newConfig.periodBlocks.size < old.periodBlocks.size) return "Suppr. couvre-feu"
+        if (newConfig.periodBlocks.size > old.periodBlocks.size) return "New curfew"
+        if (newConfig.periodBlocks.size < old.periodBlocks.size) return "Delete curfew"
         for (i in 0 until minOf(old.periodBlocks.size, newConfig.periodBlocks.size)) {
             val o = old.periodBlocks[i]
             val n = newConfig.periodBlocks[i]
@@ -2882,9 +2882,9 @@ class MainActivity : Activity() {
                 val apps = n.packages.take(2).joinToString(", ") { getAppName(it) }
                 if (o.protectionDelaySec != n.protectionDelaySec) {
                     val target = n.protectionDelaySec?.let { DelayManager.formatDuration(it.toLong()) } ?: "Global"
-                    return "Délai protection: Couvre-feu (→ $target)"
+                    return "Protection delay: Curfew (→ $target)"
                 }
-                return "Modifier couvre-feu ($apps)"
+                return "Edit curfew ($apps)"
             }
         }
 
@@ -2893,24 +2893,24 @@ class MainActivity : Activity() {
         val newGroups = newConfig.installBlocks.associateBy { it.name }
         for (g in newConfig.installBlocks) {
             val og = oldGroups[g.name]
-            if (og == null) return "Ajout bloqueur : ${g.name}"
+            if (og == null) return "Add blocker: ${g.name}"
             if (og != g) {
                 if (og.protectionDelaySec != g.protectionDelaySec) {
                     val target = g.protectionDelaySec?.let { DelayManager.formatDuration(it.toLong()) } ?: "Global"
-                    return "Délai protection: ${g.name} (→ $target)"
+                    return "Protection delay: ${g.name} (→ $target)"
                 }
-                return "Modifier bloqueur : ${g.name}"
+                return "Edit blocker: ${g.name}"
             }
         }
         for (og in old.installBlocks) {
-            if (newGroups[og.name] == null) return "Suppr. bloqueur : ${og.name}"
+            if (newGroups[og.name] == null) return "Delete blocker: ${og.name}"
         }
 
         val diffLines = describeConfigDiff(old, newConfig)
         val meaningful = diffLines.firstOrNull { it.trim().startsWith("•") || it.trim().startsWith("[") }
         if (meaningful != null) return meaningful.trim().removePrefix("•").removePrefix("  •").trim()
 
-        return "Mise à jour configuration"
+        return "Config update"
     }
 
     private fun describeConfigDiff(current: ConfigManager.Config, pending: ConfigManager.Config): List<String> {
@@ -2927,15 +2927,15 @@ class MainActivity : Activity() {
             val name = getAppName(pkg)
             when {
                 old == null && new != null -> {
-                    limitChanges.add("  • [NOUVEAU] $name: ${new.maxMinutesPerDay}m/jour")
-                    new.session?.let { limitChanges.add("    ↳ session: ${it.sessionDurationSec/60}m, cooldown ${it.cooldownSec/60}m, max ${it.maxSessionsPerDay}/j") }
-                    new.protectionDelaySec?.let { limitChanges.add("    ↳ délai protection: ${DelayManager.formatDuration(it.toLong())}") }
+                    limitChanges.add("  • [NEW] $name: ${new.maxMinutesPerDay}m/day")
+                    new.session?.let { limitChanges.add("    ↳ session: ${it.sessionDurationSec/60}m, cooldown ${it.cooldownSec/60}m, max ${it.maxSessionsPerDay}/day") }
+                    new.protectionDelaySec?.let { limitChanges.add("    ↳ protection delay: ${DelayManager.formatDuration(it.toLong())}") }
                 }
                 old != null && new == null ->
-                    limitChanges.add("  • [SUPPRIMÉ] $name")
+                    limitChanges.add("  • [DELETED] $name")
                 old != null && new != null -> {
                     if (old.maxMinutesPerDay != new.maxMinutesPerDay) {
-                        limitChanges.add("  • $name: ${old.maxMinutesPerDay}m/jour → ${new.maxMinutesPerDay}m/jour")
+                        limitChanges.add("  • $name: ${old.maxMinutesPerDay}m/day → ${new.maxMinutesPerDay}m/day")
                     }
                     val sessionDesc = describeSessionDiff(name, old.session, new.session)
                     if (sessionDesc != null) limitChanges.add(sessionDesc)
@@ -2943,13 +2943,13 @@ class MainActivity : Activity() {
                     if (old.protectionDelaySec != new.protectionDelaySec) {
                         val oldProt = old.protectionDelaySec?.let { DelayManager.formatDuration(it.toLong()) } ?: "Global"
                         val newProt = new.protectionDelaySec?.let { DelayManager.formatDuration(it.toLong()) } ?: "Global"
-                        limitChanges.add("  • $name délai protection: $oldProt → $newProt")
+                        limitChanges.add("  • $name protection delay: $oldProt → $newProt")
                     }
                 }
             }
         }
         if (limitChanges.isNotEmpty()) {
-            lines.add("Limites d'applications :")
+            lines.add("App limits:")
             lines.addAll(limitChanges)
         }
 
@@ -2970,10 +2970,10 @@ class MainActivity : Activity() {
                 if (o.blockedStartMinutes != n.blockedStartMinutes || o.blockedEndMinutes != n.blockedEndMinutes) {
                     val oldStart = "%02d:%02d".format(o.blockedStartMinutes / 60, o.blockedStartMinutes % 60)
                     val oldEnd = "%02d:%02d".format(o.blockedEndMinutes / 60, o.blockedEndMinutes % 60)
-                    changes.add("horaires: $oldStart-$oldEnd → $start-$end")
+                    changes.add("hours: $oldStart-$oldEnd → $start-$end")
                 }
                 if (o.allowedDays != n.allowedDays) {
-                    changes.add("jours: ${formatDays(o.allowedDays)} → ${formatDays(n.allowedDays)}")
+                    changes.add("days: ${formatDays(o.allowedDays)} → ${formatDays(n.allowedDays)}")
                 }
                 if (o.packages != n.packages) {
                     changes.add("apps: $apps")
@@ -2981,10 +2981,10 @@ class MainActivity : Activity() {
                 if (o.protectionDelaySec != n.protectionDelaySec) {
                     val oldProt = o.protectionDelaySec?.let { DelayManager.formatDuration(it.toLong()) } ?: "Global"
                     val newProt = n.protectionDelaySec?.let { DelayManager.formatDuration(it.toLong()) } ?: "Global"
-                    changes.add("délai: $oldProt → $newProt")
+                    changes.add("delay: $oldProt → $newProt")
                 }
                 val detail = if (changes.isNotEmpty()) changes.joinToString(", ") else "$start→$end (${formatDays(n.allowedDays)})"
-                curfewChanges.add("  • [MODIF] Couvre-feu ($apps): $detail")
+                curfewChanges.add("  • [EDITED] Curfew ($apps): $detail")
             }
         }
         // Added rules
@@ -2994,7 +2994,7 @@ class MainActivity : Activity() {
                 val apps = r.packages.joinToString(", ") { getAppName(it) }
                 val start = "%02d:%02d".format(r.blockedStartMinutes / 60, r.blockedStartMinutes % 60)
                 val end = "%02d:%02d".format(r.blockedEndMinutes / 60, r.blockedEndMinutes % 60)
-                curfewChanges.add("  • [NOUVEAU] Couvre-feu $apps $start→$end (${formatDays(r.allowedDays)})")
+                curfewChanges.add("  • [NEW] Curfew $apps $start→$end (${formatDays(r.allowedDays)})")
             }
         }
         // Removed rules
@@ -3002,12 +3002,12 @@ class MainActivity : Activity() {
             for (i in newRules.size until oldRules.size) {
                 val r = oldRules[i]
                 val apps = r.packages.joinToString(", ") { getAppName(it) }
-                curfewChanges.add("  • [SUPPRIMÉ] Couvre-feu $apps")
+                curfewChanges.add("  • [DELETED] Curfew $apps")
             }
         }
 
         if (curfewChanges.isNotEmpty()) {
-            lines.add("Couvre-feux :")
+            lines.add("Curfews:")
             lines.addAll(curfewChanges)
         }
 
@@ -3022,10 +3022,10 @@ class MainActivity : Activity() {
             val newG = newGroups[name]
             when {
                 oldG == null && newG != null -> {
-                    installChanges.add("  • [NOUVEAU] Bloqueur $name (${newG.packages.size} apps)")
+                    installChanges.add("  • [NEW] Blocker $name (${newG.packages.size} apps)")
                 }
                 oldG != null && newG == null -> {
-                    installChanges.add("  • [SUPPRIMÉ] Bloqueur $name")
+                    installChanges.add("  • [DELETED] Blocker $name")
                 }
                 oldG != null && newG != null -> {
                     val changes = mutableListOf<String>()
@@ -3038,17 +3038,17 @@ class MainActivity : Activity() {
                     if (oldG.protectionDelaySec != newG.protectionDelaySec) {
                         val oldProt = oldG.protectionDelaySec?.let { DelayManager.formatDuration(it.toLong()) } ?: "Global"
                         val newProt = newG.protectionDelaySec?.let { DelayManager.formatDuration(it.toLong()) } ?: "Global"
-                        changes.add("délai: $oldProt → $newProt")
+                        changes.add("delay: $oldProt → $newProt")
                     }
                     if (changes.isNotEmpty()) {
-                        installChanges.add("  • Bloqueur $name: ${changes.joinToString(", ")}")
+                        installChanges.add("  • Blocker $name: ${changes.joinToString(", ")}")
                     }
                 }
             }
         }
 
         if (installChanges.isNotEmpty()) {
-            lines.add("Bloqueurs d'installation :")
+            lines.add("Install blockers:")
             lines.addAll(installChanges)
         }
 
@@ -3074,38 +3074,38 @@ class MainActivity : Activity() {
         val lines = mutableListOf<String>()
         val name = getAppName(new.packageName)
         if (old == null) {
-            lines.add("  • [NOUVEAU] $name: ${new.maxMinutesPerDay}m/jour")
-            new.session?.let { lines.add("    ↳ session: ${it.sessionDurationSec/60}m, cooldown ${it.cooldownSec/60}m, max ${it.maxSessionsPerDay}/j") }
-            new.protectionDelaySec?.let { lines.add("    ↳ délai protection: ${DelayManager.formatDuration(it.toLong())}") }
+            lines.add("  • [NEW] $name: ${new.maxMinutesPerDay}m/day")
+            new.session?.let { lines.add("    ↳ session: ${it.sessionDurationSec/60}m, cooldown ${it.cooldownSec/60}m, max ${it.maxSessionsPerDay}/day") }
+            new.protectionDelaySec?.let { lines.add("    ↳ protection delay: ${DelayManager.formatDuration(it.toLong())}") }
         } else {
             if (old.maxMinutesPerDay != new.maxMinutesPerDay) {
-                lines.add("  • $name: ${old.maxMinutesPerDay}m/jour → ${new.maxMinutesPerDay}m/jour")
+                lines.add("  • $name: ${old.maxMinutesPerDay}m/day → ${new.maxMinutesPerDay}m/day")
             }
             val sessionDesc = describeSessionDiff(name, old.session, new.session)
             if (sessionDesc != null) lines.add(sessionDesc)
             if (old.protectionDelaySec != new.protectionDelaySec) {
                 val oldProt = old.protectionDelaySec?.let { DelayManager.formatDuration(it.toLong()) } ?: "Global"
                 val newProt = new.protectionDelaySec?.let { DelayManager.formatDuration(it.toLong()) } ?: "Global"
-                lines.add("  • $name délai protection: $oldProt → $newProt")
+                lines.add("  • $name protection delay: $oldProt → $newProt")
             }
         }
         if (lines.isEmpty()) {
-            lines.add("  • $name: aucune modification majeure")
+            lines.add("  • $name: no major change")
         }
         return lines
     }
 
     private fun describeSingleAppChange(old: ConfigManager.AppLimit?, new: ConfigManager.AppLimit): String {
         val name = getAppName(new.packageName)
-        if (old == null) return "Ajout limite : $name"
+        if (old == null) return "Add limit: $name"
         if (old.protectionDelaySec != new.protectionDelaySec) {
             val target = new.protectionDelaySec?.let { DelayManager.formatDuration(it.toLong()) } ?: "Global"
-            return "Délai protection: $name (→ $target)"
+            return "Protection delay: $name (→ $target)"
         }
         if (old.maxMinutesPerDay != new.maxMinutesPerDay) {
-            return "Limite $name: ${old.maxMinutesPerDay}m → ${new.maxMinutesPerDay}m"
+            return "Limit $name: ${old.maxMinutesPerDay}m → ${new.maxMinutesPerDay}m"
         }
-        return "Modifier limite : $name"
+        return "Edit limit: $name"
     }
 
     private fun formatDays(days: List<Int>): String {
@@ -3208,7 +3208,7 @@ class MainActivity : Activity() {
                     val st = SessionManager.statusOf(this, pkg, sessionCfg, System.currentTimeMillis())
                     val baseSession = formatSessionStatus(st)
                     if (pendingLimit != null && pendingSession == null) {
-                        sessionText.text = "$baseSession (⏳ → désactivée)"
+                        sessionText.text = "$baseSession (⏳ → disabled)"
                         sessionText.visibility = View.VISIBLE
                     } else if (pendingSession != null && (pendingSession.sessionDurationSec != sessionCfg.sessionDurationSec || pendingSession.cooldownSec != sessionCfg.cooldownSec || pendingSession.maxSessionsPerDay != sessionCfg.maxSessionsPerDay)) {
                         sessionText.text = "$baseSession (⏳ → cooldown ${pendingSession.cooldownSec / 60}m)"
@@ -3218,7 +3218,7 @@ class MainActivity : Activity() {
                         sessionText.visibility = View.VISIBLE
                     }
                 } else if (pendingSession != null) {
-                    sessionText.text = "⏳ Session en attente : ${pendingSession.sessionDurationSec / 60}m/cooldown ${pendingSession.cooldownSec / 60}m"
+                    sessionText.text = "⏳ Pending session: ${pendingSession.sessionDurationSec / 60}m/cooldown ${pendingSession.cooldownSec / 60}m"
                     sessionText.visibility = View.VISIBLE
                 } else {
                     sessionText.visibility = View.GONE
@@ -3230,13 +3230,13 @@ class MainActivity : Activity() {
                 if (BuildConfig.PERMANENT_APP_LIMITS) {
                     val activeDelaySec = limit.protectionDelaySec
                     if (activeDelaySec != null && activeDelaySec > 0) {
-                        delayBadge.text = "🔒 Permanente (${formatShortDuration(activeDelaySec)})"
+                        delayBadge.text = "🔒 Permanent (${formatShortDuration(activeDelaySec)})"
                     } else {
-                        delayBadge.text = "🔒 Permanente"
+                        delayBadge.text = "🔒 Permanent"
                     }
                     delayBadge.setTextColor(Color.parseColor("#7B1FA2"))
                 } else if (isDeletePending) {
-                    delayBadge.text = "⏳ Suppression en attente"
+                    delayBadge.text = "⏳ Deletion pending"
                     delayBadge.setTextColor(Color.parseColor("#D32F2F"))
                 } else {
                     val activeDelaySec = limit.protectionDelaySec
@@ -4046,15 +4046,15 @@ class MainActivity : Activity() {
     private val HELP_WHITELIST = HelpContent(
         title = "App Whitelist (Zero-Trust)",
         emoji = "🛡️",
-        summary = "Seules les applications inscrites sur cette Whitelist sont autorisées à tourner sur l'appareil. Toute application non approuvée est immédiatement verrouillée et masquée.",
+        summary = "Only applications listed on this Whitelist are allowed to run on your device. Any unapproved app is immediately locked.",
         steps = listOf(
-            "Chaque application tierce doit figurer dans la Whitelist pour être accessible.",
-            "Pour ajouter une nouvelle app, appuyez sur '+ Demander une app'.",
-            "L'application est placée en quarantaine pendant le délai configuré (ex. 12h ou 24h) avant d'être débloquée (sas anti-impulsion).",
-            "Pendant ce délai, l'application reste complètement inaccessible et masquée.",
-            "Retirer une application de la Whitelist est immédiat : elle est verrouillée sur-le-champ."
+            "Every third-party app must be on the Whitelist to remain accessible.",
+            "To add a new app, tap '+ Request an app'.",
+            "The app enters quarantine for your configured delay (e.g. 12h or 24h) before unlocking (anti-impulse buffer).",
+            "During this delay, the app stays blocked.",
+            "Removing an app from the Whitelist takes effect immediately."
         ),
-        tip = "Ce système Zero-Trust offre une protection totale contre les contournements par ADB ou Play Store : même si une application est installée, elle est instantanément neutralisée tant qu'elle n'est pas approuvée."
+        tip = "This Zero-Trust mode protects against impulsive installs: even if a new app is downloaded, it stays blocked until its quarantine period finishes."
     )
 
     private val HELP_NUCLEAR = HelpContent(
@@ -4678,11 +4678,11 @@ class MainActivity : Activity() {
 
                 addView(TextView(this@MainActivity).apply {
                     text = if (ScreenRuleManager.PERMANENT_ON_THIS_FLAVOR) {
-                        "🔒 Permanent sur ce build (retrait ADB uniquement)"
+                        "🔒 Permanent on this build (ADB removal only)"
                     } else if (pendingTimer != null) {
                         val targetLabel = protectionTimerLabel(pendingTimer.targetDelaySec)
                         val remainingSec = kotlin.math.max(0, ((pendingTimer.executeAt - System.currentTimeMillis()) / 1000).toInt())
-                        "🛡️ Protection timer: ${protectionTimerLabel(rule.protectionDelaySec)} (⏳ → $targetLabel dans ${formatLongDuration(remainingSec)})"
+                        "🛡️ Protection timer: ${protectionTimerLabel(rule.protectionDelaySec)} (⏳ → $targetLabel in ${formatLongDuration(remainingSec)})"
                     } else {
                         "🛡️ Protection timer: ${protectionTimerLabel(rule.protectionDelaySec)}"
                     }
@@ -4693,7 +4693,7 @@ class MainActivity : Activity() {
 
                 if (!rule.blockedHours.isNullOrBlank()) {
                     addView(TextView(this@MainActivity).apply {
-                        text = "⏰ Horaires actifs: ${rule.blockedHours}"
+                        text = "⏰ Active hours: ${rule.blockedHours}"
                         textSize = 12f
                         setTextColor(Color.parseColor("#666666"))
                         setPadding(0, dp(2), 0, 0)
@@ -4702,7 +4702,7 @@ class MainActivity : Activity() {
 
                 if (pendingTimer != null && !ScreenRuleManager.PERMANENT_ON_THIS_FLAVOR) {
                     addView(Button(this@MainActivity).apply {
-                        text = "Annuler la modification du timer"
+                        text = "Cancel timer change"
                         textSize = 12f
                         setTextColor(Color.WHITE)
                         background = roundedBackground(Color.parseColor("#444444"))
@@ -4722,7 +4722,7 @@ class MainActivity : Activity() {
                     }
                     pendingMs != null -> {
                         addView(TextView(this@MainActivity).apply {
-                            text = "Retrait dans ${formatLongDuration((pendingMs / 1000).toInt())}"
+                            text = "Removal in ${formatLongDuration((pendingMs / 1000).toInt())}"
                             textSize = 12f
                             setTextColor(Color.RED)
                             setPadding(0, dp(6), 0, dp(4))
@@ -4752,13 +4752,13 @@ class MainActivity : Activity() {
                                     val outcome = ScreenRuleManager.requestUpdateProtectionDelay(this@MainActivity, rule.name, picked)
                                     when (outcome) {
                                         is ScreenRuleManager.TimerChangeOutcome.Immediate -> {
-                                            Toast.makeText(this@MainActivity, "Timer mis à jour : ${protectionTimerLabel(picked)}", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(this@MainActivity, "Timer updated: ${protectionTimerLabel(picked)}", Toast.LENGTH_SHORT).show()
                                         }
                                         is ScreenRuleManager.TimerChangeOutcome.Deferred -> {
-                                            Toast.makeText(this@MainActivity, "Diminution du timer : prendra effet dans ${formatLongDuration(outcome.seconds)}", Toast.LENGTH_LONG).show()
+                                            Toast.makeText(this@MainActivity, "Timer reduction: takes effect in ${formatLongDuration(outcome.seconds)}", Toast.LENGTH_LONG).show()
                                         }
                                         is ScreenRuleManager.TimerChangeOutcome.AlreadyPending -> {
-                                            Toast.makeText(this@MainActivity, "Une modification est déjà en cours", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(this@MainActivity, "A change is already pending", Toast.LENGTH_SHORT).show()
                                         }
                                         else -> {}
                                     }
@@ -4862,7 +4862,7 @@ class MainActivity : Activity() {
 
         val nameInput = EditText(this).apply {
             setText(defaultName)
-            hint = "e.g. $label — Stories, $label — Actus..."
+            hint = "e.g. $label — Stories, $label — Reels..."
             setTextColor(Color.BLACK)
             selectAll()
         }
@@ -4896,7 +4896,7 @@ class MainActivity : Activity() {
             layout.addView(timerRow)
         } else {
             layout.addView(TextView(this).apply {
-                text = "🔒 Permanent sur le flavor me — le retrait se fait uniquement par commande adb."
+                text = "🔒 Permanent on this build — removal requires an ADB command."
                 setTextColor(Color.parseColor("#D32F2F"))
                 textSize = 12f
                 setPadding(0, dp(12), 0, dp(4))

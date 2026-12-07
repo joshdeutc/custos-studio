@@ -19,6 +19,21 @@ def releaseKeyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: (project.findPropert
 def releaseKeyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: (project.findProperty("RELEASE_KEY_PASSWORD") as String) ?: (keystorePropsFile.exists() ? keystoreProps['keyPassword'] : null)
 def hasReleaseSigning = releaseKeystoreFile != null && releaseKeystoreFile.exists()
 
+// Official Google AdMob test IDs — ALWAYS used in debug builds to comply with AdMob invalid-traffic policy.
+def testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+def testAdmobBannerUnitId = "ca-app-pub-3940256099942544/6300978111"
+
+// Production AdMob IDs for release builds (can be supplied via env vars / Gradle properties / CI secrets;
+// falls back to Google test IDs until real AdMob IDs are configured).
+def releaseAdmobAppId = (System.getenv("ADMOB_APP_ID") ?: (project.findProperty("ADMOB_APP_ID") as String))?.trim()
+if (!releaseAdmobAppId) {
+    releaseAdmobAppId = testAdmobAppId
+}
+def releaseAdmobBannerUnitId = (System.getenv("ADMOB_BANNER_UNIT_ID") ?: (project.findProperty("ADMOB_BANNER_UNIT_ID") as String))?.trim()
+if (!releaseAdmobBannerUnitId) {
+    releaseAdmobBannerUnitId = testAdmobBannerUnitId
+}
+
 android {
     namespace 'com.jo.selfcontrol.ultimate'
     compileSdk 36
@@ -42,8 +57,6 @@ android {
         buildConfigField "boolean", "PERMANENT_CURFEW", "false"
         buildConfigField "boolean", "SILENT_AUTO_GRANT_PERMISSIONS", "false"
         buildConfigField "boolean", "ALLOW_ADB_WHITELIST_BYPASS", "false"
-        // Official Google AdMob test Banner ID (replace with production unit ID before public Play Store launch)
-        buildConfigField "String", "ADMOB_BANNER_UNIT_ID", "\"ca-app-pub-3940256099942544/6300978111\""
         buildConfigField "String", "PRO_PRODUCT_ID", "\"custos_full_unlock\""
     }
 
@@ -70,7 +83,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders = [admobAppId: testAdmobAppId]
+            buildConfigField "String", "ADMOB_BANNER_UNIT_ID", "\"${testAdmobBannerUnitId}\""
+        }
         release {
+            manifestPlaceholders = [admobAppId: releaseAdmobAppId]
+            buildConfigField "String", "ADMOB_BANNER_UNIT_ID", "\"${releaseAdmobBannerUnitId}\""
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (hasReleaseSigning) {

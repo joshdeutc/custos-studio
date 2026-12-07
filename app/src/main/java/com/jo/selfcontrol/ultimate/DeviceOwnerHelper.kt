@@ -335,9 +335,9 @@ object DeviceOwnerHelper {
      * One-shot status string for the dashboard UI.
      */
     fun statusLabel(ctx: Context): String = when {
-        isDeviceOwner(ctx) -> "✅ Device Owner actif — uninstall bloqué"
-        PermissionHelper.isDeviceAdminActive(ctx) -> "⚠️ Device Admin seul — utilise A11Y comme fallback"
-        else -> "❌ Aucune protection système — A11Y uniquement"
+        isDeviceOwner(ctx) -> "✅ Device Owner active — uninstall blocked"
+        PermissionHelper.isDeviceAdminActive(ctx) -> "⚠️ Device Admin only — using Accessibility fallback"
+        else -> "❌ No system protection — Accessibility only"
     }
 
     const val DEFAULT_PRIVATE_DNS = "b91912.dns.nextdns.io"

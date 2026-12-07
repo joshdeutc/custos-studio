@@ -297,7 +297,7 @@ object DelayManager {
         val m = (seconds % 3600L) / 60L
         val s = seconds % 60L
         return when {
-            d > 0L -> if (h > 0L) "${d}j ${h}h" else "${d}j"
+            d > 0L -> if (h > 0L) "${d}d ${h}h" else "${d}d"
             h > 0L -> if (m > 0L) "${h}h ${m}m" else "${h}h"
             m > 0L -> if (s > 0L) "${m}m ${s}s" else "${m}m"
             else -> "${s}s"
@@ -323,35 +323,35 @@ object DelayManager {
     fun getConfiguredDelays(context: Context): List<ConfiguredDelayItem> {
         val list = mutableListOf<ConfiguredDelayItem>()
 
-        // 1. Délai général
+        // 1. Global Delay
         val globalSec = getCurrentEffectiveDelaySeconds(context).toLong()
         list.add(
             ConfiguredDelayItem(
-                title = "🌐 Délai Général",
+                title = "🌐 Global Delay",
                 delaySeconds = globalSec,
                 isGlobal = true,
-                description = if (globalSec == 0L) "Aucun délai (0s)" else formatDuration(globalSec)
+                description = if (globalSec == 0L) "No delay (0s)" else formatDuration(globalSec)
             )
         )
 
-        // 2. Quarantaine Whitelist (uniquement si active)
+        // 2. Whitelist Quarantine (only if active)
         try {
             val wlState = WhitelistManager.loadState(context)
             if (wlState.enabled) {
                 val now = System.currentTimeMillis()
                 val pendingDesc = if (wlState.pendingDisableExecuteAt > now) {
                     val rem = (wlState.pendingDisableExecuteAt - now) / 1000
-                    " (⏳ Désactivation dans ${formatDuration(rem)})"
+                    " (⏳ Disabling in ${formatDuration(rem)})"
                 } else ""
 
                 if (!wlState.useGlobalDelay) {
                     val wlSec = wlState.quarantineDelayHours * 3600L
                     list.add(
                         ConfiguredDelayItem(
-                            title = "🛡️ Quarantaine Whitelist",
+                            title = "🛡️ Whitelist Quarantine",
                             delaySeconds = wlSec,
                             isGlobal = false,
-                            description = "${wlState.quarantineDelayHours}h (Dédié)$pendingDesc"
+                            description = "${wlState.quarantineDelayHours}h (Dedicated)$pendingDesc"
                         )
                     )
                 } else if (wlState.pendingDisableExecuteAt > now) {
@@ -360,7 +360,7 @@ object DelayManager {
                             title = "🛡️ Whitelist (Zero-Trust)",
                             delaySeconds = globalSec,
                             isGlobal = true,
-                            description = "Aligné sur délai général$pendingDesc"
+                            description = "Aligned with global delay$pendingDesc"
                         )
                     )
                 }
@@ -369,14 +369,14 @@ object DelayManager {
             Log.e(TAG, "Error reading Whitelist delay: ${e.message}")
         }
 
-        // 3. Règles ConfigManager (Limites d'apps, Couvre-feux, Bloqueurs d'installation)
+        // 3. ConfigManager rules (App Limits, Curfews, Install Blockers)
         try {
             val config = ConfigManager.loadConfig(context)
 
             val delayState = loadState(context)
             val pendingUpdates = delayState.requestedConfigUpdates
 
-            // Limites d'applications
+            // App limits
             for (limit in config.limits) {
                 val sec = limit.protectionDelaySec
                 val pendingInfo = getPendingAppLimit(context, limit.packageName)
@@ -392,7 +392,7 @@ object DelayManager {
                     }
                     list.add(
                         ConfiguredDelayItem(
-                            title = "📱 Limite : $appName",
+                            title = "📱 Limit: $appName",
                             delaySeconds = sec.toLong(),
                             isGlobal = false,
                             description = desc
@@ -402,7 +402,7 @@ object DelayManager {
                     val appName = getAppLabel(context, limit.packageName)
                     list.add(
                         ConfiguredDelayItem(
-                            title = "📱 Limite : $appName",
+                            title = "📱 Limit: $appName",
                             delaySeconds = pendingSec.toLong(),
                             isGlobal = false,
                             description = "Global (⏳ → ${formatDuration(pendingSec.toLong())})"
@@ -411,12 +411,12 @@ object DelayManager {
                 }
             }
 
-            // Couvre-feux (Curfews)
+            // Curfews
             for ((idx, rule) in config.periodBlocks.withIndex()) {
                 val sec = rule.protectionDelaySec
                 val targetApps = rule.packages.take(2).joinToString(", ") { getAppLabel(context, it) }
                 val more = if (rule.packages.size > 2) " (+${rule.packages.size - 2})" else ""
-                val label = if (targetApps.isNotBlank()) "🌙 Couvre-feu ($targetApps$more)" else "🌙 Couvre-feu #${idx + 1}"
+                val label = if (targetApps.isNotBlank()) "🌙 Curfew ($targetApps$more)" else "🌙 Curfew #${idx + 1}"
 
                 val pendingCurfew = pendingUpdates.find {
                     it.targetType == "CURFEW" && it.targetKey == rule.scheduleSignature() && !it.isDelete
@@ -449,13 +449,13 @@ object DelayManager {
                 }
             }
 
-            // Groupes d'installation
+            // Install block groups
             for (group in config.installBlocks) {
                 val sec = group.protectionDelaySec
                 if (sec != null && sec > 0) {
                     list.add(
                         ConfiguredDelayItem(
-                            title = "🚫 Bloqueur : ${group.name}",
+                            title = "🚫 Blocker: ${group.name}",
                             delaySeconds = sec.toLong(),
                             isGlobal = false,
                             description = formatDuration(sec.toLong())
@@ -467,7 +467,7 @@ object DelayManager {
             Log.e(TAG, "Error reading ConfigManager delays: ${e.message}")
         }
 
-        // 4. Règles d'écran (ScreenRuleManager)
+        // 4. Screen rules (ScreenRuleManager)
         try {
             val screenRules = ScreenRuleManager.load(context)
             for (r in screenRules) {
@@ -483,7 +483,7 @@ object DelayManager {
                     }
                     list.add(
                         ConfiguredDelayItem(
-                            title = "🔒 Écran : ${r.name}",
+                            title = "🔒 Screen: ${r.name}",
                             delaySeconds = sec.toLong(),
                             isGlobal = false,
                             description = desc
@@ -508,78 +508,78 @@ object DelayManager {
     fun checkUninstallEligibility(context: Context): Pair<Boolean, String?> {
         val now = System.currentTimeMillis()
 
-        // 1. Vérifier la Whitelist (uniquement si activée)
+        // 1. Check Whitelist (only if enabled)
         try {
             val wlState = WhitelistManager.loadState(context)
             if (wlState.enabled) {
                 if (!wlState.useGlobalDelay) {
-                    return false to "La Whitelist utilise un délai dédié (${wlState.quarantineDelayHours}h). Alignez-la sur le délai général."
+                    return false to "Whitelist uses a dedicated delay (${wlState.quarantineDelayHours}h). Align it with the global delay first."
                 }
                 if (wlState.pendingDelayExecuteAt > now) {
                     val rem = ((wlState.pendingDelayExecuteAt - now) / 1000)
-                    return false to "Une modification du délai Whitelist est encore en attente (${formatDuration(rem)} restantes)."
+                    return false to "A Whitelist delay change is still pending (${formatDuration(rem)} remaining)."
                 }
                 if (wlState.pendingDisableExecuteAt > now) {
                     val rem = ((wlState.pendingDisableExecuteAt - now) / 1000)
-                    return false to "Une désactivation de la Whitelist est en cours (${formatDuration(rem)} restantes)."
+                    return false to "A Whitelist deactivation is still in progress (${formatDuration(rem)} remaining)."
                 }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error checking Whitelist eligibility: ${e.message}")
         }
 
-        // 2. Vérifier les règles ConfigManager (Limites, Couvre-feux, Bloqueurs)
+        // 2. Check ConfigManager rules (Limits, Curfews, Install Blockers)
         try {
             val config = ConfigManager.loadConfig(context)
             val customLimits = config.limits.filter { it.protectionDelaySec != null && it.protectionDelaySec > 0 }
             if (customLimits.isNotEmpty()) {
                 val names = customLimits.joinToString(", ") { getAppLabel(context, it.packageName) }
-                return false to "Des limites d'applications ont un délai de protection dédié ($names). Remettez-les sur le délai général."
+                return false to "Some app limits have a dedicated protection delay ($names). Reset them to the global delay first."
             }
 
             val customCurfews = config.periodBlocks.filter { it.protectionDelaySec != null && it.protectionDelaySec > 0 }
             if (customCurfews.isNotEmpty()) {
-                return false to "Un ou plusieurs couvre-feux ont un délai de protection dédié. Remettez-les sur le délai général."
+                return false to "One or more curfews have a dedicated protection delay. Reset them to the global delay first."
             }
 
             val customGroups = config.installBlocks.filter { it.protectionDelaySec != null && it.protectionDelaySec > 0 }
             if (customGroups.isNotEmpty()) {
                 val names = customGroups.joinToString(", ") { it.name }
-                return false to "Des groupes de blocage ont un délai dédié ($names). Remettez-les sur le délai général."
+                return false to "Some install-block groups have a dedicated delay ($names). Reset them to the global delay first."
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error checking ConfigManager eligibility: ${e.message}")
         }
 
-        // 3. Vérifier ScreenRuleManager
+        // 3. Check ScreenRuleManager
         try {
             val customScreenRules = ScreenRuleManager.load(context).filter { (it.protectionDelaySec ?: 0) > 0 }
             if (customScreenRules.isNotEmpty()) {
                 val names = customScreenRules.joinToString(", ") { it.name }
-                return false to "Des règles d'écran ont un délai dédié ($names). Remettez-les sur le délai général."
+                return false to "Some screen rules have a dedicated delay ($names). Reset them to the global delay first."
             }
             val pendingTimers = ScreenRuleManager.loadPendingTimerChanges(context).filter { it.executeAt > now }
             if (pendingTimers.isNotEmpty()) {
-                return false to "Des modifications de délais sur les règles d'écran sont encore en attente."
+                return false to "Pending protection timer changes on screen rules are still active."
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error checking ScreenRuleManager eligibility: ${e.message}")
         }
 
-        // 4. Vérifier les modifications de configuration ou de délai en attente
+        // 4. Check pending configuration or delay changes
         val delayState = loadState(context)
         if (delayState.requestedConfigUpdates.any { it.executeAt > now }) {
-            return false to "Des modifications de configuration sont encore en cours d'attente."
+            return false to "Pending configuration changes are still waiting to take effect."
         }
         if (delayState.pendingDelayExecuteAt > now) {
             val rem = ((delayState.pendingDelayExecuteAt - now) / 1000)
-            return false to "Une modification du délai général est encore en attente (${formatDuration(rem)} restantes)."
+            return false to "A global delay change is still pending (${formatDuration(rem)} remaining)."
         }
 
-        // 5. Vérifier que le délai général est à 0
+        // 5. Check that the global delay is 0
         val effectiveGlobalSec = getCurrentEffectiveDelaySeconds(context).toLong()
         if (effectiveGlobalSec > 0L) {
-            return false to "Le délai général doit être réglé sur 0 minute (actuellement ${formatDuration(effectiveGlobalSec)})."
+            return false to "Global delay must be set to 0 minutes (currently ${formatDuration(effectiveGlobalSec)})."
         }
 
         return true to null

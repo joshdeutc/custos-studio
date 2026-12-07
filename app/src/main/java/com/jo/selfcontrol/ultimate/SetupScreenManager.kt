@@ -106,14 +106,14 @@ class SetupScreenManager(
 
     private fun buildHeader() {
         val title = TextView(activity).apply {
-            text = "Bienvenue sur Custos"
+            text = "Welcome to Custos"
             setTextColor(Color.WHITE)
             textSize = 28f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER_HORIZONTAL
         }
         val subtitle = TextView(activity).apply {
-            text = "Configuration de démarrage requise"
+            text = "Initial setup required"
             setTextColor(Color.parseColor("#9E9E9E"))
             textSize = 15f
             gravity = Gravity.CENTER_HORIZONTAL
@@ -140,7 +140,7 @@ class SetupScreenManager(
             setPadding(0, 0, dp(10), 0)
         }
         val cardTitle = TextView(activity).apply {
-            text = "Paramètres Restreints (Android 13+)"
+            text = "Restricted Settings (Android 13+)"
             setTextColor(Color.parseColor("#FFCC00"))
             textSize = 17f
             typeface = Typeface.DEFAULT_BOLD
@@ -150,9 +150,9 @@ class SetupScreenManager(
         card.addView(headerRow)
 
         val desc = TextView(activity).apply {
-            text = "Sur Android récent, l'activation des services d'accessibilité et d'écoute est bloquée par le système (" +
-                    "\"Paramètre restreint indisponible\") pour les applications installées hors store. " +
-                    "Voici comment débloquer l'accès selon votre marque :"
+            text = "On Android 13 and newer, the system may block Accessibility or Notification access (" +
+                    "\"Restricted setting\") on some devices or manual installs. " +
+                    "If Android blocks an option below, follow the steps for your device brand:"
             setTextColor(Color.parseColor("#C5C8D1"))
             textSize = 13.5f
             setPadding(0, dp(10), 0, dp(14))
@@ -171,7 +171,7 @@ class SetupScreenManager(
 
         for (brand in PermissionHelper.DeviceBrand.values()) {
             val isAutoDetected = brand == PermissionHelper.getDeviceBrand()
-            val label = if (isAutoDetected) "${brand.displayName} (Détecté)" else brand.displayName
+            val label = if (isAutoDetected) "${brand.displayName} (Detected)" else brand.displayName
             val pill = TextView(activity).apply {
                 text = label
                 textSize = 12.5f
@@ -206,7 +206,7 @@ class SetupScreenManager(
 
         // Direct App Settings button
         val appSettingsBtn = Button(activity).apply {
-            text = "⚙️ Ouvrir les Paramètres de Custos"
+            text = "⚙️ Open Custos App Settings"
             background = roundedBackground(Color.parseColor("#2F3BFF"), 12)
             setTextColor(Color.WHITE)
             textSize = 14f
@@ -251,42 +251,42 @@ class SetupScreenManager(
 
         brandInstructionsText.text = when (selectedBrand) {
             PermissionHelper.DeviceBrand.PIXEL ->
-                "📱 Sur Google Pixel / Android Stock :\n\n" +
-                        "1. ⚠️ AVANT TOUT : Appuyez sur le bouton bleu ci-dessous « Ouvrir les Paramètres de Custos ».\n" +
-                        "2. En haut à droite, appuyez sur les 3 points (⋮) > « Autoriser les paramètres restreints » (confirmez avec votre code PIN ou empreinte).\n" +
-                        "   (Indispensable : sinon Android bloque l'accès aux notifications, à la batterie et à l'accessibilité).\n" +
-                        "3. Revenez dans Custos et accordez les autorisations 1 à 5 (Statistiques, Notifications, Batterie sans restriction).\n" +
-                        "4. Activez EN DERNIER le Service d'Accessibilité (Étape 6) !"
+                "📱 On Google Pixel / Stock Android:\n\n" +
+                        "1. ⚠️ FIRST OF ALL: Tap the blue button below \"Open Custos App Settings\".\n" +
+                        "2. At the top right, tap the 3-dot menu (⋮) > \"Allow restricted settings\" (confirm with your PIN or fingerprint).\n" +
+                        "   (Essential: otherwise Android blocks access to Notifications, Battery, and Accessibility).\n" +
+                        "3. Return to Custos and grant permissions 1 to 5 (Usage Access, Notifications, Unrestricted Battery).\n" +
+                        "4. Enable the Accessibility Service LAST (Step 6)!"
 
             PermissionHelper.DeviceBrand.SAMSUNG ->
-                "📱 Sur Samsung (One UI) :\n\n" +
-                        "1. Activez d'abord les autorisations 1 à 5 (Statistiques, Notifications, Batterie sans restriction).\n" +
-                        "2. Tentez d'activer l'Accessibilité si bloquée par le système.\n" +
-                        "3. Ouvrez les Paramètres de Custos via le bouton ci-dessous.\n" +
-                        "4. En haut à droite, appuyez sur les 3 points (⋮) > « Autoriser les paramètres restreints ».\n" +
-                        "5. Dans la même page, vérifiez que « Batterie » est sur « Non restreinte ».\n" +
-                        "6. Revenez ici et activez l'Accessibilité EN DERNIER."
+                "📱 On Samsung (One UI):\n\n" +
+                        "1. Grant permissions 1 to 5 first (Usage Access, Notifications, Unrestricted Battery).\n" +
+                        "2. Try to enable Accessibility if prompted/blocked by the system.\n" +
+                        "3. Open Custos App Settings using the button below.\n" +
+                        "4. At the top right, tap the 3-dot menu (⋮) > \"Allow restricted settings\".\n" +
+                        "5. On the same page, make sure \"Battery\" is set to \"Unrestricted\".\n" +
+                        "6. Return here and enable Accessibility LAST."
 
             PermissionHelper.DeviceBrand.XIAOMI ->
-                "📱 Sur Xiaomi / Redmi / POCO (MIUI & HyperOS) :\n\n" +
-                        "1. Accordez d'abord les autorisations de base (Statistiques, Notifications, Batterie).\n" +
-                        "2. Ouvrez les Paramètres de Custos ci-dessous.\n" +
-                        "3. Faites défiler vers le bas et appuyez sur « Autoriser les paramètres restreints » (ou via les 3 points ⋮ en haut).\n" +
-                        "4. Activez l'option « Lancement automatique » et mettez l'économiseur sur « Pas de restriction ».\n" +
-                        "5. Revenez ici et activez le Service d'Accessibilité EN DERNIER."
+                "📱 On Xiaomi / Redmi / POCO (MIUI & HyperOS):\n\n" +
+                        "1. Grant the basic permissions first (Usage Access, Notifications, Battery).\n" +
+                        "2. Open Custos App Settings below.\n" +
+                        "3. Scroll down and tap \"Allow restricted settings\" (or via the 3-dot menu ⋮ at the top).\n" +
+                        "4. Enable \"Auto-start\" and set Battery Saver to \"No restrictions\".\n" +
+                        "5. Return here and enable the Accessibility Service LAST."
 
             PermissionHelper.DeviceBrand.OTHER ->
-                "📱 Sur les autres appareils Android :\n\n" +
-                        "1. Accordez d'abord toutes les autorisations (Statistiques, Notifications, Batterie).\n" +
-                        "2. Ouvrez les Paramètres de Custos ci-dessous si les paramètres restreints sont signalés.\n" +
-                        "3. Autorisez les paramètres restreints via le menu (⋮).\n" +
-                        "4. Activez le Service d'Accessibilité EN TOUT DERNIER."
+                "📱 On other Android devices:\n\n" +
+                        "1. Grant all permissions first (Usage Access, Notifications, Battery).\n" +
+                        "2. Open Custos App Settings below if restricted settings are blocked.\n" +
+                        "3. Allow restricted settings via the (⋮) menu.\n" +
+                        "4. Enable the Accessibility Service VERY LAST."
         }
     }
 
     private fun buildPermissionsChecklist() {
         val sectionTitle = TextView(activity).apply {
-            text = "📋 Autorisations Nécessaires"
+            text = "📋 Required Permissions"
             setTextColor(Color.WHITE)
             textSize = 19f
             typeface = Typeface.DEFAULT_BOLD
@@ -297,11 +297,11 @@ class SetupScreenManager(
         // 1. Usage Stats
         usageRow = createPermissionRow(
             icon = "⏱️",
-            title = "1. Statistiques d'utilisation",
-            badge = "OBLIGATOIRE",
+            title = "1. Usage Access",
+            badge = "REQUIRED",
             badgeColor = Color.parseColor("#FF5252"),
-            subtitle = "Nécessaire pour compter le temps passé sur chaque app et déclencher les limites.",
-            actionLabel = "Autoriser",
+            subtitle = "Needed to measure time spent in each app and enforce your daily limits.",
+            actionLabel = "Allow",
             onAction = { PermissionHelper.requestUsageStatsPermission(activity) }
         )
         contentContainer.addView(usageRow.container)
@@ -309,11 +309,11 @@ class SetupScreenManager(
         // 2. Post Notifications
         postNotifRow = createPermissionRow(
             icon = "🔔",
-            title = "2. Notifications de l'application",
-            badge = "OBLIGATOIRE",
+            title = "2. App Notifications",
+            badge = "REQUIRED",
             badgeColor = Color.parseColor("#FF5252"),
-            subtitle = "Maintient le service d'arrière-plan permanent actif et affiche les alertes de temps.",
-            actionLabel = "Autoriser",
+            subtitle = "Keeps the background protection service active and displays time alerts.",
+            actionLabel = "Allow",
             onAction = { PermissionHelper.requestPostNotificationsPermission(activity) }
         )
         contentContainer.addView(postNotifRow.container)
@@ -321,11 +321,11 @@ class SetupScreenManager(
         // 3. Battery Exemption
         batteryRow = createPermissionRow(
             icon = "⚡",
-            title = "3. Batterie sans restriction",
-            badge = "RECOMMANDÉ",
+            title = "3. Unrestricted Battery",
+            badge = "RECOMMENDED",
             badgeColor = Color.parseColor("#2F3BFF"),
-            subtitle = "Empêche Android de fermer le service de contrôle lorsque le téléphone est en veille prolongée.",
-            actionLabel = "Désactiver",
+            subtitle = "Prevents Android from stopping the protection service during deep sleep.",
+            actionLabel = "Configure",
             onAction = { PermissionHelper.requestIgnoreBatteryOptimizations(activity) }
         )
         contentContainer.addView(batteryRow.container)
@@ -333,11 +333,11 @@ class SetupScreenManager(
         // 4. Notification Listener
         notifListenerRow = createPermissionRow(
             icon = "🔕",
-            title = "4. Accès aux notifications",
-            badge = "RECOMMANDÉ",
+            title = "4. Notification Access",
+            badge = "RECOMMENDED",
             badgeColor = Color.parseColor("#2F3BFF"),
-            subtitle = "Permet de couper et masquer les notifications des applications bloquées en couvre-feu.",
-            actionLabel = "Activer",
+            subtitle = "Allows Custos to mute and hide notifications from apps blocked by a curfew.",
+            actionLabel = "Enable",
             onAction = { PermissionHelper.requestNotificationListenerPermission(activity) }
         )
         contentContainer.addView(notifListenerRow.container)
@@ -345,11 +345,11 @@ class SetupScreenManager(
         // 5. DND Policy
         dndRow = createPermissionRow(
             icon = "🌙",
-            title = "5. Mode Ne Pas Déranger",
-            badge = "OPTIONNEL",
+            title = "5. Do Not Disturb Access",
+            badge = "OPTIONAL",
             badgeColor = Color.parseColor("#757575"),
-            subtitle = "Active automatiquement le mode Ne Pas Déranger pendant les heures de couvre-feu.",
-            actionLabel = "Activer",
+            subtitle = "Automatically enables Do Not Disturb mode during scheduled curfews and Nuclear Mode.",
+            actionLabel = "Enable",
             onAction = { PermissionHelper.requestNotificationPolicyPermission(activity) }
         )
         contentContainer.addView(dndRow.container)
@@ -371,7 +371,7 @@ class SetupScreenManager(
             setPadding(0, 0, dp(8), 0)
         }
         val warnTxt = TextView(activity).apply {
-            text = "À ACTIVER EN DERNIER : L'Accessibilité protège les Paramètres système contre toute modification. Activez d'abord les étapes 1 à 5 ci-dessus !"
+            text = "ENABLE LAST: Accessibility protects System Settings from impulsive changes. Complete steps 1 to 5 above first!"
             setTextColor(Color.parseColor("#FFB74D"))
             textSize = 12f
             typeface = Typeface.DEFAULT_BOLD
@@ -384,11 +384,11 @@ class SetupScreenManager(
         // 6. Accessibility (MUST BE LAST)
         a11yRow = createPermissionRow(
             icon = "🛡️",
-            title = "6. Service d'Accessibilité",
-            badge = "À FAIRE EN DERNIER",
+            title = "6. Accessibility Service",
+            badge = "ENABLE LAST",
             badgeColor = Color.parseColor("#FF5252"),
-            subtitle = "Bloque l'accès aux apps non-autorisées, applique le couvre-feu et protège les réglages.",
-            actionLabel = "Activer",
+            subtitle = "Blocks access to limited apps, enforces curfews, and protects your configured settings.",
+            actionLabel = "Enable",
             onAction = { showAccessibilityDisclosureDialog() }
         )
         contentContainer.addView(a11yRow.container)
@@ -474,7 +474,7 @@ class SetupScreenManager(
         titleCol.addView(badgeView)
 
         val statusView = TextView(activity).apply {
-            text = "✅ Actif"
+            text = "✅ Active"
             setTextColor(Color.parseColor("#4CAF50"))
             textSize = 13.5f
             typeface = Typeface.DEFAULT_BOLD
@@ -508,34 +508,6 @@ class SetupScreenManager(
         return PermissionRow(container, iconView, titleView, subView, actionBtn, statusView)
     }
 
-    private fun buildDeviceOwnerBadge() {
-        val card = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = roundedBackground(Color.parseColor("#0F2218"), 14, Color.parseColor("#1B4D32"), 1)
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, dp(4), 0, dp(16)) }
-            layoutParams = lp
-        }
-        val icon = TextView(activity).apply {
-            text = "👑"
-            textSize = 20f
-            setPadding(0, 0, dp(10), 0)
-        }
-        val txt = TextView(activity).apply {
-            text = "Mode Device Owner actif sur cet appareil"
-            setTextColor(Color.parseColor("#4ADE80"))
-            textSize = 14f
-            typeface = Typeface.DEFAULT_BOLD
-        }
-        card.addView(icon)
-        card.addView(txt)
-        contentContainer.addView(card)
-    }
-
     private fun buildFooterAction() {
         val footerBox = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
@@ -544,7 +516,7 @@ class SetupScreenManager(
         }
 
         statusBannerText = TextView(activity).apply {
-            text = "Veuillez valider les autorisations obligatoires..."
+            text = "Please grant all required permissions to continue..."
             setTextColor(Color.parseColor("#FFCC00"))
             textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
@@ -554,7 +526,7 @@ class SetupScreenManager(
         footerBox.addView(statusBannerText)
 
         finishButton = Button(activity).apply {
-            text = "Accéder à Custos →"
+            text = "Continue to Custos →"
             textSize = 16f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.BLACK)
@@ -595,24 +567,24 @@ class SetupScreenManager(
         updateRowState(batteryRow, hasBattery)
 
         val mandatoryMissing = mutableListOf<String>()
-        if (!hasA11y) mandatoryMissing.add("Accessibilité")
-        if (!hasUsage) mandatoryMissing.add("Statistiques d'utilisation")
+        if (!hasA11y) mandatoryMissing.add("Accessibility")
+        if (!hasUsage) mandatoryMissing.add("Usage Access")
         if (!hasPostNotif) mandatoryMissing.add("Notifications")
 
         if (mandatoryMissing.isEmpty()) {
-            statusBannerText.text = "🎉 Toutes les autorisations indispensables sont prêtes !"
+            statusBannerText.text = "🎉 All required permissions are ready!"
             statusBannerText.setTextColor(Color.parseColor("#4CAF50"))
             finishButton.isEnabled = true
             finishButton.alpha = 1f
-            finishButton.text = "Accéder à Custos →"
+            finishButton.text = "Continue to Custos →"
             finishButton.background = roundedBackground(Color.WHITE, 14)
             finishButton.setTextColor(Color.BLACK)
         } else {
-            statusBannerText.text = "⏳ Il reste ${mandatoryMissing.size} étape(s) indispensable(s) : ${mandatoryMissing.joinToString(", ")}"
+            statusBannerText.text = "⏳ ${mandatoryMissing.size} required step(s) remaining: ${mandatoryMissing.joinToString(", ")}"
             statusBannerText.setTextColor(Color.parseColor("#FF5252"))
             finishButton.isEnabled = false
             finishButton.alpha = 0.4f
-            finishButton.text = "Configuration incomplète"
+            finishButton.text = "Setup incomplete"
             finishButton.background = roundedBackground(Color.parseColor("#2A2E39"), 14)
             finishButton.setTextColor(Color.parseColor("#8E92A4"))
         }

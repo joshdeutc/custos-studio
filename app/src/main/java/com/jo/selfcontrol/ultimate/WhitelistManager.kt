@@ -458,11 +458,11 @@ object WhitelistManager {
 
             val notif = NotificationCompat.Builder(ctx, NOTIF_CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("🎉 Application autorisée : $appLabel")
-                .setContentText("Le délai de quarantaine est terminé. L'application est utilisable.")
+                .setContentTitle("🎉 App approved: $appLabel")
+                .setContentText("Quarantine delay finished. The app is now usable.")
                 .setStyle(NotificationCompat.BigTextStyle().bigText(
-                    "L'application \"$appLabel\" a terminé sa période de quarantaine.\n" +
-                    "Elle a été intégrée à la Whitelist et est maintenant débloquée et visible !"
+                    "\"$appLabel\" has completed its quarantine period.\n" +
+                    "It has been added to your Whitelist and is now unlocked!"
                 ))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
@@ -491,11 +491,11 @@ object WhitelistManager {
 
             val notif = NotificationCompat.Builder(ctx, NOTIF_CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("🛡️ Whitelist désactivée")
-                .setContentText("Le délai est terminé. Le mode permissif est maintenant actif.")
+                .setContentTitle("🛡️ Whitelist disabled")
+                .setContentText("Wait period finished. Permissive mode is now active.")
                 .setStyle(NotificationCompat.BigTextStyle().bigText(
-                    "Le délai d'attente est écoulé.\n" +
-                    "La Whitelist a été désactivée. Toutes les applications sont à nouveau accessibles."
+                    "The waiting period has ended.\n" +
+                    "The Whitelist has been disabled. All apps are now accessible again."
                 ))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
@@ -610,7 +610,7 @@ object WhitelistManager {
         }
 
         val now = System.currentTimeMillis()
-        val desc = if (useGlobal) "aligné sur le délai général" else "$newHours heure(s)"
+        val desc = if (useGlobal) "aligned with global delay" else "$newHours hour(s)"
 
         if (newSec >= currentSec || DelayManager.isSettingsUnlocked(ctx)) {
             val updated = state.copy(
@@ -623,7 +623,7 @@ object WhitelistManager {
             saveState(ctx, updated)
             Log.w(TAG, "Quarantine delay set immediately to $desc")
             EventLog.log(ctx, "WHITELIST", "Quarantine delay set immediately to $desc")
-            return "Délai de quarantaine mis à jour : $desc"
+            return "Quarantine delay updated: $desc"
         } else {
             val executeAt = now + currentSec * 1000L
             val updated = state.copy(
@@ -635,7 +635,7 @@ object WhitelistManager {
             val waitDesc = if (currentSec >= 3600) "${currentSec / 3600}h" else "${currentSec / 60}m"
             Log.w(TAG, "Quarantine delay reduction to $desc scheduled for ${java.util.Date(executeAt)}")
             EventLog.log(ctx, "WHITELIST", "Quarantine delay reduction to $desc scheduled in $waitDesc")
-            return "Réduction vers $desc programmée dans $waitDesc (anti-impulsion)"
+            return "Reduction to $desc scheduled in $waitDesc (anti-impulse)"
         }
     }
 
@@ -706,11 +706,11 @@ object WhitelistManager {
      */
     fun requestDisableWhitelist(ctx: Context, fromAdb: Boolean = false): Pair<Boolean, String> {
         if (BuildConfig.WHITELIST_ADB_ONLY && !fromAdb) {
-            return false to "Action refusée : cette version requiert ADB."
+            return false to "Action denied: this build requires ADB."
         }
         val state = loadState(ctx)
         if (!state.enabled) {
-            return true to "La Whitelist est déjà désactivée."
+            return true to "Whitelist is already disabled."
         }
         val delaySec = getEffectiveQuarantineDelaySeconds(ctx)
         val now = System.currentTimeMillis()
@@ -718,7 +718,7 @@ object WhitelistManager {
 
         if (canBypass) {
             setWhitelistEnabled(ctx, false, fromAdb = fromAdb)
-            return true to "Whitelist désactivée immédiatement."
+            return true to "Whitelist disabled immediately."
         }
 
         val executeAt = now + delaySec * 1000L
@@ -728,7 +728,7 @@ object WhitelistManager {
         val durationDesc = DelayManager.formatDuration(delaySec)
         Log.w(TAG, "Whitelist deactivation scheduled for ${java.util.Date(executeAt)} (in $durationDesc)")
         EventLog.log(ctx, "WHITELIST", "Whitelist deactivation scheduled in $durationDesc")
-        return false to "Désactivation programmée dans $durationDesc (anti-impulsion)"
+        return false to "Deactivation scheduled in $durationDesc (anti-impulse)"
     }
 
     /**
@@ -994,10 +994,10 @@ object WhitelistManager {
             val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
             val channel = NotificationChannel(
                 NOTIF_CHANNEL_ID,
-                "Alertes Whitelist & Nouvelles Applications",
+                "Whitelist & New App Alerts",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notifications pour demander l'ajout d'une nouvelle application à la Whitelist"
+                description = "Notifications to request adding a newly installed app to the Whitelist"
                 enableVibration(true)
             }
             nm.createNotificationChannel(channel)
@@ -1041,16 +1041,16 @@ object WhitelistManager {
             val contentText: String
             val bigText: String
             if (BuildConfig.WHITELIST_ADB_ONLY) {
-                title = "🔒 Application bloquée : $appLabel"
-                contentText = "Non autorisée — Déblocage via ADB uniquement"
-                bigText = "L'application \"$appLabel\" ($pkg) a été installée mais ne figure pas dans la Whitelist.\n\n" +
-                    "Elle a été masquée et bloquée.\n" +
-                    "Sur cette version, les applications ne peuvent être autorisées que par l'administrateur via commande ADB."
+                title = "🔒 Blocked app: $appLabel"
+                contentText = "Not approved — ADB unlock required"
+                bigText = "\"$appLabel\" ($pkg) was installed but is not on the Whitelist.\n\n" +
+                    "It has been hidden and blocked.\n" +
+                    "On this build, apps can only be approved by an administrator via ADB."
             } else {
-                title = "📥 Nouvelle application : $appLabel"
-                contentText = "Toucher pour demander l'ajout à la Whitelist ($delayText)"
-                bigText = "L'application \"$appLabel\" ($pkg) a été installée et immédiatement isolée.\n\n" +
-                    "Touchez ici pour demander son ajout à la Whitelist (délai de quarantaine : $delayText)."
+                title = "📥 New app: $appLabel"
+                contentText = "Tap to request Whitelist approval ($delayText)"
+                bigText = "\"$appLabel\" ($pkg) was installed and immediately quarantined.\n\n" +
+                    "Tap here to request adding it to your Whitelist (quarantine delay: $delayText)."
             }
 
             val notif = NotificationCompat.Builder(ctx, NOTIF_CHANNEL_ID)
