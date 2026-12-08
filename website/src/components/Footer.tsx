@@ -25,7 +25,7 @@ export function Footer() {
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
               <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Zero ads · Zero trackers</span>
+              <span>100% local rules · No cloud account</span>
             </div>
           </div>
 

@@ -173,6 +173,17 @@ export default function DeleteAccountPage() {
             device, you can also delete the app backup inside your Google
             account settings.
           </p>
+          <p className="mt-2 text-xs text-slate-600 dark:text-zinc-400">
+            <strong>Advertising consent &amp; Play Billing:</strong> Free-tier
+            users in the EEA, UK, or Switzerland can update or withdraw ad
+            consent at any time inside Custos via{" "}
+            <strong>Ad Privacy Choices (GDPR)</strong>, and any Android user can
+            reset or delete their Advertising ID in{" "}
+            <strong>Android Settings → Google → Ads</strong>. Google Play
+            Billing purchase records (Custos Pro) are managed by Google in your
+            Google Account (
+            <code className="font-mono text-[11px]">myaccount.google.com</code>).
+          </p>
         </div>
       </section>
 

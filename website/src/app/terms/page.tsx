@@ -149,10 +149,14 @@ export default function TermsPage() {
             legitimately own or are explicitly authorized to manage.
           </li>
           <li>
-            The public Play Store release is provided free of charge. Should
-            optional paid features be introduced later, users will be informed
-            on the Google Play listing and no charges will occur without
-            explicit consent.
+            All core self-control features of Custos are free to use, supported
+            by non-intrusive banner ads displayed strictly inside Custos
+            settings screens. An optional one-time in-app purchase (Custos Pro,{" "}
+            <code className="font-mono text-xs">custos_full_unlock</code>,
+            processed via Google Play Billing) permanently removes all banner ads
+            with no recurring subscription. Billing, receipts, and refunds are
+            governed by Google Play’s terms and applicable statutory consumer
+            rights.
           </li>
           <li>
             Users agree not to misuse the software for unlawful purposes or

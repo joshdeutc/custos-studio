@@ -7,7 +7,7 @@ export const SITE_CONFIG = {
   playStoreEarlyAccessHref: "#early-access",
   githubRepoUrl: "https://github.com/joshdeutc/custos-studio",
   githubReleasesUrl: "https://github.com/joshdeutc/custos-studio/releases/latest",
-  lastLegalUpdate: "November 18, 2026",
+  lastLegalUpdate: "December 8, 2026",
   legal: {
     publisherApp: "Custos",
     publisherDisplayName: "Joshua Nancey",

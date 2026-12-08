@@ -16,9 +16,9 @@ import {
 const TRUST_PILLARS = [
   {
     icon: ServerOff,
-    title: "Zero cloud, zero telemetry",
+    title: "No cloud servers, local discipline data",
     description:
-      "Custos includes no Firebase Analytics, no ad networks, and no third-party trackers. No usage statistics or app habits are ever sent to external servers.",
+      "Custos runs with no backend server and no account creation. Your app limits, curfews, usage counters, and accessibility rules never leave your phone. Free users see only a minimal AdMob banner inside Custos settings (with GDPR UMP consent), removable permanently with Custos Pro.",
   },
   {
     icon: Database,

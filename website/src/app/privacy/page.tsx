@@ -7,7 +7,7 @@ import { SITE_CONFIG } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "Privacy Policy (GDPR)",
   description:
-    "Official Privacy Policy for the Custos Android app: 100% local processing, zero server collection, full transparency on Android permissions, and GDPR rights.",
+    "Official Privacy Policy for the Custos Android app: 100% on-device discipline enforcement, transparent Android permissions, Google AdMob/UMP GDPR consent, Play Billing, and GDPR rights.",
   alternates: {
     canonical: "/privacy",
   },
@@ -18,13 +18,13 @@ export const metadata: Metadata = {
     siteName: "Custos",
     title: "Privacy Policy (GDPR) | Custos",
     description:
-      "100% local processing on Android, zero trackers, full transparency on permissions, and GDPR rights for Custos.",
+      "100% on-device discipline enforcement on Android, full transparency on permissions, Google AdMob/UMP consent, Play Billing, and GDPR rights for Custos.",
   },
   twitter: {
     card: "summary",
     title: "Privacy Policy (GDPR) | Custos",
     description:
-      "100% local processing on Android, zero server collection, and transparent permissions.",
+      "100% on-device discipline enforcement, Google AdMob/UMP GDPR consent, and transparent permissions.",
   },
 };
 
@@ -67,9 +67,9 @@ const ANDROID_PERMISSIONS = [
       "Restarts protection after a phone reboot and ensures time counters run reliably without premature OS sleep.",
   },
   {
-    permission: "Technical Network Access (INTERNET)",
+    permission: "Network Access (INTERNET)",
     purpose:
-      "Declared solely for Android system compatibility. Custos operates locally offline and sends zero user data, analytics, or telemetry to third-party servers.",
+      "Used solely for Google AdMob banner ads in the free edition, Google UMP GDPR consent management, and Google Play Billing for the optional Custos Pro upgrade. Your screen-time rules, usage counters, and Accessibility data are never transmitted over the network.",
   },
 ];
 
@@ -80,7 +80,7 @@ export default function PrivacyPage() {
     <LegalPageShell
       badge="GDPR & Google Play Compliance"
       title="Privacy Policy"
-      subtitle="Full transparency on Custos’s 100% local operation, required Android permissions, and your rights under the General Data Protection Regulation (GDPR)."
+      subtitle="Full transparency on Custos’s on-device discipline engine, Google AdMob/Play Billing integrations, required Android permissions, and your rights under the General Data Protection Regulation (GDPR)."
     >
       {/* Executive Summary Box */}
       <section className="rounded-2xl border border-indigo-200/80 bg-white p-6 shadow-soft dark:border-indigo-500/30 dark:bg-[#111116]">
@@ -91,8 +91,8 @@ export default function PrivacyPage() {
         <ul className="mt-4 space-y-2.5">
           {[
             "Custos runs locally on your phone without remote account creation.",
-            "No personal data, browsing history, or usage statistics are ever collected, sold, or shared with third parties.",
-            "The app includes no ad SDKs, no behavioral trackers, and no third-party analytics tools.",
+            "No screen-time rules, installed app lists, browsing history, usage statistics, or Accessibility data are ever collected, sold, or sent off your device.",
+            "The free edition displays a non-intrusive Google AdMob banner strictly inside Custos settings screens (with Google UMP GDPR consent choices in the EEA/UK/Switzerland); the optional one-time Custos Pro upgrade via Google Play Billing removes all ads permanently.",
             "You retain full control to export, modify (subject to your own chosen delays), or immediately delete all your local data.",
           ].map((point) => (
             <li key={point} className="flex items-start gap-2.5">
@@ -203,8 +203,10 @@ export default function PrivacyPage() {
         </h2>
         <p>
           In accordance with Google Play Store policies, each sensitive
-          permission is listed below with its strict purpose. No permission is
-          used for advertising, surveillance, or monetization.
+          permission is listed below with its strict purpose. No sensitive
+          permission (Accessibility, Usage Access, Installed Apps Visibility,
+          Notifications) is ever used for advertising, surveillance, or
+          monetization.
         </p>
 
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-[#111116]">
@@ -225,7 +227,65 @@ export default function PrivacyPage() {
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
-          4. Support Emails, Early Access &amp; Web Hosting
+          4. Advertising (Google AdMob), GDPR Consent (UMP) &amp; In-App
+          Purchases (Google Play Billing)
+        </h2>
+        <p>
+          All self-control features of Custos are available free of charge. To
+          support ongoing development while keeping your discipline data strictly
+          local, the Play Store edition uses only standard Google SDKs:
+        </p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong>Google AdMob (Free edition only):</strong> Custos displays a
+            single discreet banner strictly inside Custos’s own settings screen
+            — never as overlays over other apps. Through the official Google
+            Mobile Ads SDK (
+            <code className="font-mono text-xs">play-services-ads</code>), Google
+            AdMob may collect and process technical identifiers and diagnostics
+            strictly for ad delivery, analytics, and fraud prevention:{" "}
+            <strong>Device or other IDs</strong> (Android Advertising ID),{" "}
+            <strong>App interactions</strong> (ad impressions and clicks), and{" "}
+            <strong>Crash logs / Diagnostics</strong>, in accordance with{" "}
+            <a
+              href="https://policies.google.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-indigo-600 hover:underline dark:text-indigo-400"
+            >
+              Google’s Privacy Policy
+            </a>
+            .
+          </li>
+          <li>
+            <strong>GDPR Consent Management (Google UMP):</strong> users in the
+            EEA, UK, and Switzerland are presented with a Google User Messaging
+            Platform (UMP) consent prompt and may update or withdraw consent at
+            any time inside Custos via <strong>Ad Privacy Choices (GDPR)</strong>
+            .
+          </li>
+          <li>
+            <strong>Google Play Billing (Optional Custos Pro):</strong> you may
+            permanently remove all banner ads via a single optional one-time
+            purchase (
+            <code className="font-mono text-xs">custos_full_unlock</code>)
+            processed exclusively by Google Play Billing (
+            <strong>Purchase history</strong> retained by Google to restore your
+            Pro license across reinstalls). Custos never accesses or stores
+            payment card details.
+          </li>
+          <li>
+            <strong>Zero sharing of discipline or Accessibility data:</strong>{" "}
+            your restricted apps, usage timers, curfews, installed app list, and
+            Accessibility events stay strictly on your phone and are never
+            shared with ad networks or data brokers.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+          5. Support Emails, Early Access &amp; Web Hosting
         </h2>
         <ul className="list-disc space-y-2 pl-5">
           <li>
@@ -265,12 +325,15 @@ export default function PrivacyPage() {
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
-          5. Third-Party Sharing &amp; Data Retention
+          6. Third-Party Sharing &amp; Data Retention
         </h2>
         <p>
-          <strong>Sharing:</strong> Custos never sells, rents, or transfers any
-          user data to data brokers, ad networks, or third-party analytics
-          providers.
+          <strong>Sharing:</strong> Custos never sells, rents, or transfers your
+          discipline configurations, installed app lists, usage counters, or
+          Accessibility data to data brokers, ad networks, or any third party.
+          Only the Google AdMob / UMP and Google Play Billing SDK disclosures
+          set out in Section 4 process technical identifiers needed for ad
+          delivery or license restoration.
         </p>
         <p>
           <strong>Retention:</strong> Configurations stored on your phone remain
@@ -284,7 +347,7 @@ export default function PrivacyPage() {
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
-          6. Your GDPR Rights &amp; Data Deletion
+          7. Your GDPR Rights &amp; Data Deletion
         </h2>
         <p>
           Under the GDPR and French data protection law, you have the right to
@@ -322,7 +385,7 @@ export default function PrivacyPage() {
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
-          7. Minors &amp; Policy Updates
+          8. Minors &amp; Policy Updates
         </h2>
         <p>
           Custos does not knowingly collect personal data from minors. If any

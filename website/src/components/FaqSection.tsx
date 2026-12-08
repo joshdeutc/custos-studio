@@ -39,6 +39,11 @@ const FAQ_ITEMS: FaqItem[] = [
     answer:
       "Custos is finalizing its Google Play Store rollout (Early Access / Closed Testing). You can request early access by emailing contact@joshuanancey.com or inspect the MIT-licensed source code and releases directly on GitHub.",
   },
+  {
+    question: "Is Custos free? Are there ads or subscriptions?",
+    answer:
+      "Every self-control feature (quotas, sessions, curfews, Partial Access, Whitelist, Nuclear Mode, and protection delays) is 100% free. The free edition displays a discreet Google AdMob banner strictly inside Custos settings screens (never over other apps) with full GDPR UMP consent controls. A single optional one-time purchase (Custos Pro) permanently removes all ads — no recurring subscription.",
+  },
 ];
 
 export function FaqSection() {

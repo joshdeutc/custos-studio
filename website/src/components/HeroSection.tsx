@@ -34,7 +34,7 @@ export function HeroSection() {
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-white/90 px-3.5 py-1.5 text-xs font-medium text-indigo-700 shadow-sm dark:border-indigo-500/30 dark:bg-zinc-900/90 dark:text-indigo-300">
               <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Android 8.0+ · 100% Local Architecture · Zero Ads</span>
+              <span>Android 8.0+ · 100% Local Enforcement · Privacy-First</span>
             </div>
 
             <h1 className="mt-6 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08] dark:text-white">
@@ -49,7 +49,7 @@ export function HeroSection() {
               commitment: daily quotas, session limits, curfews, surgical{" "}
               <strong className="font-semibold text-slate-800 dark:text-zinc-200">Partial Access</strong>{" "}
               blocking, and an asymmetric security delay before any relaxation —
-              with no cloud account or data collection.
+              with no cloud account and 100% on-device enforcement.
             </p>
 
             {/* Primary & Secondary CTAs */}
@@ -75,7 +75,7 @@ export function HeroSection() {
             <div className="mt-9 grid grid-cols-1 gap-3 border-t border-slate-200/80 pt-6 sm:grid-cols-3 dark:border-zinc-800/80">
               <div className="flex items-center gap-2 text-xs font-medium text-slate-600 sm:whitespace-nowrap dark:text-zinc-400">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
-                <span>Zero server tracking</span>
+                <span>No cloud account</span>
               </div>
               <div className="flex items-center gap-2 text-xs font-medium text-slate-600 sm:whitespace-nowrap dark:text-zinc-400">
                 <Lock className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />

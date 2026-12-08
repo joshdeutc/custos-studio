@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     siteName: "Custos",
     title: "Custos — Master Your Screen Time on Android",
     description:
-      "Quotas, curfews, addictive tab blocking (Partial Access), Nuclear Mode, and asymmetric security delay. 100% local processing, zero tracking.",
+      "Quotas, curfews, addictive tab blocking (Partial Access), Nuclear Mode, and asymmetric security delay. 100% on-device enforcement, no cloud account.",
   },
   twitter: {
     card: "summary",

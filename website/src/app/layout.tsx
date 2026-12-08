@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s | Custos",
   },
   description:
-    "Custos is the Android self-discipline app built as an irreversible commitment: daily quotas, session limits, curfews, in-app Partial Access, and Nuclear Mode. 100% local, zero ads.",
+    "Custos is the Android self-discipline app built as an irreversible commitment: daily quotas, session limits, curfews, in-app Partial Access, and Nuclear Mode. 100% on-device enforcement, no cloud account.",
   applicationName: "Custos",
   authors: [{ name: "Joshua Nancey", url: SITE_CONFIG.domain }],
   creator: "Joshua Nancey",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     siteName: "Custos",
     title: "Custos — Master Your Screen Time on Android",
     description:
-      "Quotas, curfews, addictive tab blocking (Partial Access), Nuclear Mode, and asymmetric security delay. 100% local processing, zero tracking.",
+      "Quotas, curfews, addictive tab blocking (Partial Access), Nuclear Mode, and asymmetric security delay. 100% on-device enforcement, no cloud account.",
   },
   twitter: {
     card: "summary",
