@@ -35,15 +35,15 @@ export function FinalCtaSection() {
           />
 
           <div className="relative mx-auto max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3.5 py-1 text-xs font-medium text-indigo-200">
-              <Smartphone className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-4 py-1.5 text-sm font-medium text-indigo-200">
+              <Smartphone className="h-4 w-4" />
               <span>Coming soon to Google Play Store</span>
             </div>
 
-            <h2 className="mt-5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-5 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[2.6rem]">
               Ready to take back control of your attention?
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
+            <p className="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">
               Custos is rolling out on the Google Play Store (Closed Testing /
               Early Access). Request early access by email or explore our
               MIT-licensed releases on GitHub.
@@ -52,7 +52,7 @@ export function FinalCtaSection() {
             <div className="mt-8 flex flex-col justify-center gap-3.5 sm:flex-row">
               <a
                 href={earlyAccessMailto}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-sm transition-all hover:bg-indigo-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-4 text-base font-semibold text-slate-950 shadow-sm transition-all hover:bg-indigo-50"
               >
                 <Mail className="h-4 w-4 text-indigo-600" />
                 <span>Join Google Play Early Access</span>
@@ -62,14 +62,14 @@ export function FinalCtaSection() {
                 href={SITE_CONFIG.githubReleasesUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/15"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-7 py-4 text-base font-semibold text-white backdrop-blur transition-colors hover:bg-white/15"
               >
                 <Code2 className="h-4 w-4" />
                 <span>View GitHub Releases (MIT)</span>
               </a>
             </div>
 
-            <p className="mt-6 text-xs text-slate-400">
+            <p className="mt-6 text-sm text-slate-400">
               Android 8.0+ required · Open Source (MIT)
             </p>
           </div>

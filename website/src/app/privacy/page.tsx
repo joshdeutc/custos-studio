@@ -84,8 +84,8 @@ export default function PrivacyPage() {
     >
       {/* Executive Summary Box */}
       <section className="rounded-2xl border border-indigo-200/80 bg-white p-6 shadow-soft dark:border-indigo-500/30 dark:bg-[#111116]">
-        <div className="flex items-center gap-2 text-sm font-semibold text-indigo-700 dark:text-indigo-300">
-          <ShieldCheck className="h-4 w-4" />
+        <div className="flex items-center gap-2 text-base font-semibold text-indigo-700 dark:text-indigo-300">
+          <ShieldCheck className="h-5 w-5" />
           <span>In short</span>
         </div>
         <ul className="mt-4 space-y-2.5">
@@ -96,7 +96,7 @@ export default function PrivacyPage() {
             "You retain full control to export, modify (subject to your own chosen delays), or immediately delete all your local data.",
           ].map((point) => (
             <li key={point} className="flex items-start gap-2.5">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
+              <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
               <span>{point}</span>
             </li>
           ))}
@@ -104,21 +104,21 @@ export default function PrivacyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           1. Data Controller
         </h2>
         <p>
           The Android mobile app <strong>{legal.publisherApp}</strong> (
-          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs dark:bg-zinc-800">
+          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-sm dark:bg-zinc-800">
             {SITE_CONFIG.packageName}
           </code>
           ) and this official website (
-          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs dark:bg-zinc-800">
+          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-sm dark:bg-zinc-800">
             custos.joshuanancey.com
           </code>
           ) are published by:
         </p>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-[#111116]">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 text-base leading-relaxed dark:border-zinc-800 dark:bg-[#111116]">
           <p>
             <strong>Data Controller:</strong> {legal.publisherApp} —{" "}
             {legal.publisherDisplayName} ({legal.city})
@@ -132,7 +132,7 @@ export default function PrivacyPage() {
               {legal.email}
             </a>
           </p>
-          <p className="mt-1 text-xs text-slate-600 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
             Full legal details are available in the{" "}
             <Link
               href="/terms"
@@ -146,17 +146,17 @@ export default function PrivacyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           2. Data Processed Locally on Your Device
         </h2>
         <p>
           To enforce the rules you configure, Custos stores data exclusively in
           the app’s private internal storage on your Android phone (
-          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs dark:bg-zinc-800">
+          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-sm dark:bg-zinc-800">
             filesDir
           </code>{" "}
           and{" "}
-          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs dark:bg-zinc-800">
+          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-sm dark:bg-zinc-800">
             SharedPreferences
           </code>
           ):
@@ -166,24 +166,24 @@ export default function PrivacyPage() {
             <strong>Your discipline configurations:</strong> restricted apps,
             daily quotas, curfew schedules, session limits, anti-impulse delay
             settings, and Nuclear Mode presets (
-            <code className="font-mono text-xs">limits.json</code>,{" "}
-            <code className="font-mono text-xs">delay_config.json</code>,{" "}
-            <code className="font-mono text-xs">nuclear_presets.json</code>).
+            <code className="font-mono text-sm">limits.json</code>,{" "}
+            <code className="font-mono text-sm">delay_config.json</code>,{" "}
+            <code className="font-mono text-sm">nuclear_presets.json</code>).
           </li>
           <li>
             <strong>Your Partial Access rules:</strong> target package name and
             UI component view IDs used to recognize a blocked tab — never the
             contents of messages, photos, or videos displayed on screen (
-            <code className="font-mono text-xs">screen_rules.json</code>).
+            <code className="font-mono text-sm">screen_rules.json</code>).
           </li>
           <li>
             <strong>Current daily state:</strong> time spent on restricted apps
             and sessions used to track quotas until the daily reset (
-            <code className="font-mono text-xs">usage_state.json</code>).
+            <code className="font-mono text-sm">usage_state.json</code>).
           </li>
           <li>
             <strong>Local event log:</strong> disabled by default (
-            <code className="font-mono text-xs">EVENT_LOG_ENABLED = false</code>
+            <code className="font-mono text-sm">EVENT_LOG_ENABLED = false</code>
             ) in public releases so no cross-app activity history is stored on
             disk.
           </li>
@@ -198,7 +198,7 @@ export default function PrivacyPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           3. Android Permissions &amp; AccessibilityService API Disclosure
         </h2>
         <p>
@@ -213,10 +213,10 @@ export default function PrivacyPage() {
           <div className="divide-y divide-slate-200 dark:divide-zinc-800">
             {ANDROID_PERMISSIONS.map((row) => (
               <div key={row.permission} className="p-5">
-                <h3 className="font-mono text-xs font-semibold text-indigo-700 sm:text-sm dark:text-indigo-400">
+                <h3 className="font-mono text-sm font-semibold text-indigo-700 sm:text-base dark:text-indigo-400">
                   {row.permission}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+                <p className="mt-2 text-[15px] leading-relaxed text-slate-600 sm:text-base dark:text-zinc-400">
                   {row.purpose}
                 </p>
               </div>
@@ -226,7 +226,7 @@ export default function PrivacyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           4. Advertising (Google AdMob), GDPR Consent (UMP) &amp; In-App
           Purchases (Google Play Billing)
         </h2>
@@ -241,7 +241,7 @@ export default function PrivacyPage() {
             single discreet banner strictly inside Custos’s own settings screen
             — never as overlays over other apps. Through the official Google
             Mobile Ads SDK (
-            <code className="font-mono text-xs">play-services-ads</code>), Google
+            <code className="font-mono text-sm">play-services-ads</code>), Google
             AdMob may collect and process technical identifiers and diagnostics
             strictly for ad delivery, analytics, and fraud prevention:{" "}
             <strong>Device or other IDs</strong> (Android Advertising ID),{" "}
@@ -268,7 +268,7 @@ export default function PrivacyPage() {
             <strong>Google Play Billing (Optional Custos Pro):</strong> you may
             permanently remove all banner ads via a single optional one-time
             purchase (
-            <code className="font-mono text-xs">custos_full_unlock</code>)
+            <code className="font-mono text-sm">custos_full_unlock</code>)
             processed exclusively by Google Play Billing (
             <strong>Purchase history</strong> retained by Google to restore your
             Pro license across reinstalls). Custos never accesses or stores
@@ -284,7 +284,7 @@ export default function PrivacyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           5. Support Emails, Early Access &amp; Web Hosting
         </h2>
         <ul className="list-disc space-y-2 pl-5">
@@ -304,7 +304,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Website Hosting:</strong>{" "}
-            <code className="font-mono text-xs">custos.joshuanancey.com</code>{" "}
+            <code className="font-mono text-sm">custos.joshuanancey.com</code>{" "}
             is hosted by <strong>{legal.hostName}</strong> ({legal.hostAddress}
             ). This website uses zero advertising cookies or audience trackers.
             Like any web host, Vercel may process standard technical connection
@@ -324,7 +324,7 @@ export default function PrivacyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           6. Third-Party Sharing &amp; Data Retention
         </h2>
         <p>
@@ -346,7 +346,7 @@ export default function PrivacyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           7. Your GDPR Rights &amp; Data Deletion
         </h2>
         <p>
@@ -384,7 +384,7 @@ export default function PrivacyPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           8. Minors &amp; Policy Updates
         </h2>
         <p>

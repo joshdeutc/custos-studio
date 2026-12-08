@@ -42,21 +42,21 @@ export default function TermsPage() {
       subtitle="Terms governing the use of the Custos Android application and the custos.joshuanancey.com website."
     >
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           1. Publisher &amp; Legal Notice
         </h2>
         <p>
           The mobile app <strong>{legal.publisherApp}</strong> (package{" "}
-          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs dark:bg-zinc-800">
+          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-sm dark:bg-zinc-800">
             {SITE_CONFIG.packageName}
           </code>
           ) and the website{" "}
-          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs dark:bg-zinc-800">
+          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-sm dark:bg-zinc-800">
             custos.joshuanancey.com
           </code>{" "}
           are published by:
         </p>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-[#111116]">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 text-base leading-relaxed dark:border-zinc-800 dark:bg-[#111116]">
           <p>
             <strong>Publisher:</strong> {legal.publisherApp} —{" "}
             {legal.legalForm} {legal.legalEntity}
@@ -85,7 +85,7 @@ export default function TermsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           2. Purpose of Custos
         </h2>
         <p>
@@ -109,13 +109,13 @@ export default function TermsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           3. Notice Regarding Irreversible Delays &amp; Lockdowns
         </h2>
         <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 dark:border-amber-500/30 dark:bg-amber-500/10">
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
-            <div className="space-y-2 text-sm text-amber-950 dark:text-amber-100">
+            <div className="space-y-2 text-[15px] sm:text-base text-amber-950 dark:text-amber-100">
               <p className="font-semibold">Voluntary User Commitment</p>
               <p>
                 By design, Custos’s protection mechanisms (such as the{" "}
@@ -140,7 +140,7 @@ export default function TermsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           4. Access, Authorized Use &amp; Pricing
         </h2>
         <ul className="list-disc space-y-2 pl-5">
@@ -152,7 +152,7 @@ export default function TermsPage() {
             All core self-control features of Custos are free to use, supported
             by non-intrusive banner ads displayed strictly inside Custos
             settings screens. An optional one-time in-app purchase (Custos Pro,{" "}
-            <code className="font-mono text-xs">custos_full_unlock</code>,
+            <code className="font-mono text-sm">custos_full_unlock</code>,
             processed via Google Play Billing) permanently removes all banner ads
             with no recurring subscription. Billing, receipts, and refunds are
             governed by Google Play’s terms and applicable statutory consumer
@@ -166,7 +166,7 @@ export default function TermsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           5. System Permissions &amp; OEM Compatibility
         </h2>
         <p>
@@ -180,7 +180,7 @@ export default function TermsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           6. Intellectual Property
         </h2>
         <p>
@@ -202,7 +202,7 @@ export default function TermsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           7. Limitation of Liability &amp; Availability
         </h2>
         <p>
@@ -215,7 +215,7 @@ export default function TermsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           8. Termination &amp; Data Deletion
         </h2>
         <p>
@@ -233,7 +233,7 @@ export default function TermsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           9. Governing Law &amp; Disputes
         </h2>
         <p>

@@ -45,10 +45,10 @@ export default function DeleteAccountPage() {
     >
       {/* Important Clarification Banner */}
       <section className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 dark:border-emerald-500/30 dark:bg-emerald-500/10">
-        <h2 className="text-base font-semibold text-emerald-950 dark:text-emerald-200">
+        <h2 className="text-lg font-semibold text-emerald-950 dark:text-emerald-200">
           Good to know: Custos works without cloud account creation
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-emerald-900 dark:text-emerald-100/90">
+        <p className="mt-2 text-base leading-relaxed text-emerald-900 dark:text-emerald-100/90">
           The Custos mobile app does not require creating an account on our
           servers: all of your app limits, curfews, and statistics remain stored
           locally on your phone. If you shared an email address for{" "}
@@ -64,7 +64,7 @@ export default function DeleteAccountPage() {
           <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
             <Mail className="h-5 w-5" />
           </div>
-          <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+          <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
             1. Request Permanent Deletion of Your Account / Email
           </h2>
         </div>
@@ -106,13 +106,13 @@ export default function DeleteAccountPage() {
               key={item.step}
               className="rounded-xl border border-slate-200 bg-white p-5 shadow-soft dark:border-zinc-800 dark:bg-[#111116]"
             >
-              <span className="inline-flex rounded-md bg-indigo-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+              <span className="inline-flex rounded-md bg-indigo-500/10 px-2.5 py-0.5 font-mono text-sm font-semibold text-indigo-700 dark:text-indigo-300">
                 {item.step}
               </span>
-              <h3 className="mt-2 text-base font-semibold text-slate-950 dark:text-white">
+              <h3 className="mt-2 text-lg font-semibold text-slate-950 dark:text-white">
                 {item.title}
               </h3>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+              <p className="mt-1 text-[15px] leading-relaxed text-slate-600 sm:text-base dark:text-zinc-400">
                 {item.text}
               </p>
             </li>
@@ -124,14 +124,14 @@ export default function DeleteAccountPage() {
             <p className="font-semibold text-slate-950 dark:text-white">
               Send a deletion request in one click
             </p>
-            <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-400">
-              <Clock className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600 dark:text-zinc-400">
+              <Clock className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               <span>Processing time: within 7 business days maximum</span>
             </p>
           </div>
           <a
             href={deletionMailto}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:brightness-110"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-3 text-base font-semibold text-white shadow-sm transition-all hover:brightness-110"
           >
             <Trash2 className="h-4 w-4" />
             <span>Email {legal.email}</span>
@@ -145,7 +145,7 @@ export default function DeleteAccountPage() {
           <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-200/70 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300">
             <Smartphone className="h-5 w-5" />
           </div>
-          <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+          <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
             2. Immediately Erase Local Data on Android
           </h2>
         </div>
@@ -156,7 +156,7 @@ export default function DeleteAccountPage() {
         </p>
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#111116]">
-          <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700 dark:text-zinc-300">
+          <ol className="list-decimal space-y-2 pl-5 text-base text-slate-700 dark:text-zinc-300">
             <li>
               Open your device’s <strong>Android Settings</strong>.
             </li>
@@ -168,12 +168,12 @@ export default function DeleteAccountPage() {
               Tap <strong>Clear storage</strong> (or simply uninstall the app).
             </li>
           </ol>
-          <p className="mt-3 text-xs text-slate-600 dark:text-zinc-400">
+          <p className="mt-3 text-sm text-slate-600 dark:text-zinc-400">
             Note: if Google Drive / Android Auto Backup is enabled on your
             device, you can also delete the app backup inside your Google
             account settings.
           </p>
-          <p className="mt-2 text-xs text-slate-600 dark:text-zinc-400">
+          <p className="mt-2 text-sm text-slate-600 dark:text-zinc-400">
             <strong>Advertising consent &amp; Play Billing:</strong> Free-tier
             users in the EEA, UK, or Switzerland can update or withdraw ad
             consent at any time inside Custos via{" "}
@@ -182,22 +182,22 @@ export default function DeleteAccountPage() {
             <strong>Android Settings → Google → Ads</strong>. Google Play
             Billing purchase records (Custos Pro) are managed by Google in your
             Google Account (
-            <code className="font-mono text-[11px]">myaccount.google.com</code>).
+            <code className="font-mono text-xs">myaccount.google.com</code>).
           </p>
         </div>
       </section>
 
       {/* Summary of Deleted vs Retained Data */}
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
           3. Scope of Deleted Data &amp; Legal Exceptions
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#111116]">
-            <h3 className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+            <h3 className="text-base font-semibold text-emerald-700 dark:text-emerald-400">
               Permanently Deleted Data
             </h3>
-            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-600 dark:text-zinc-400">
+            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
               <li>
                 Email address enrolled in Google Play Closed Testing / Early
                 Access.
@@ -213,10 +213,10 @@ export default function DeleteAccountPage() {
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#111116]">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-200">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-200">
               Residual Technical Retention
             </h3>
-            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-600 dark:text-zinc-400">
+            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
               <li>
                 Transient web security logs from the hosting provider (
                 {legal.hostName}), automatically purged according to its
@@ -229,7 +229,7 @@ export default function DeleteAccountPage() {
             </ul>
           </div>
         </div>
-        <p className="pt-2 text-xs text-slate-600 dark:text-zinc-400">
+        <p className="pt-2 text-sm text-slate-600 dark:text-zinc-400">
           See also:{" "}
           <Link
             href="/privacy"

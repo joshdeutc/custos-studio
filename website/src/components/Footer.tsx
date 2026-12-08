@@ -15,26 +15,26 @@ export function Footer() {
           <div className="md:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
               <CustosLogo size={28} />
-              <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-white">
+              <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
                 Custos
               </span>
             </Link>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+            <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-slate-600 dark:text-zinc-400">
               Android self-discipline and screen-time control app. 100% local
               processing on your device.
             </p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <ShieldCheck className="h-3.5 w-3.5" />
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[13px] font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+              <ShieldCheck className="h-4 w-4" />
               <span>100% local rules · No cloud account</span>
             </div>
           </div>
 
           {/* Publisher & Contact */}
           <div className="md:col-span-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400">
+            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400">
               Publisher &amp; Contact
             </h2>
-            <dl className="mt-3 space-y-2.5 text-sm text-slate-700 dark:text-zinc-300">
+            <dl className="mt-3 space-y-2.5 text-[15px] text-slate-700 dark:text-zinc-300">
               <div>
                 <dt className="inline font-medium text-slate-900 dark:text-white">
                   Publisher:{" "}
@@ -72,7 +72,7 @@ export function Footer() {
             <div className="mt-3">
               <Link
                 href="/terms"
-                className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-400"
+                className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-400"
               >
                 <span>Full Legal Notice</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -82,10 +82,10 @@ export function Footer() {
 
           {/* Navigation & Legal Links */}
           <div className="md:col-span-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400">
+            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400">
               Compliance &amp; Docs
             </h2>
-            <ul className="mt-3 space-y-2.5 text-sm">
+            <ul className="mt-3 space-y-2.5 text-[15px]">
               <li>
                 <Link
                   href="/privacy"
@@ -124,7 +124,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-slate-200/80 pt-6 text-xs text-slate-600 sm:flex-row sm:items-center dark:border-zinc-800/80 dark:text-zinc-400">
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-slate-200/80 pt-6 text-sm text-slate-600 sm:flex-row sm:items-center dark:border-zinc-800/80 dark:text-zinc-400">
           <p>
             © 2026 {legal.publisherApp} — {legal.publisherDisplayName}. All
             rights reserved.

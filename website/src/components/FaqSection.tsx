@@ -54,16 +54,16 @@ export function FaqSection() {
       id="faq"
       className="scroll-mt-24 border-b border-slate-200/80 bg-white py-20 sm:py-24 dark:border-zinc-800/80 dark:bg-[#09090B]"
     >
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-            <HelpCircle className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-sm font-medium text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+            <HelpCircle className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             <span>Frequently asked questions</span>
           </div>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl dark:text-white">
+          <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl lg:text-[2.5rem] dark:text-white">
             Everything about Custos
           </h2>
-          <p className="mt-3 text-sm text-slate-600 sm:text-base dark:text-zinc-400">
+          <p className="mt-3 text-base text-slate-600 sm:text-lg dark:text-zinc-400">
             Android permissions, privacy, security delay, and early access.
           </p>
         </div>
@@ -79,7 +79,7 @@ export function FaqSection() {
                   aria-expanded={isOpen}
                   className="flex w-full items-center justify-between gap-4 text-left"
                 >
-                  <span className="text-sm font-semibold text-slate-950 sm:text-base dark:text-white">
+                  <span className="text-base font-semibold text-slate-950 sm:text-lg dark:text-white">
                     {item.question}
                   </span>
                   <ChevronDown
@@ -101,7 +101,7 @@ export function FaqSection() {
                       }}
                       className="overflow-hidden"
                     >
-                      <p className="pt-3 text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+                      <p className="pt-3 text-base leading-relaxed text-slate-600 dark:text-zinc-400">
                         {item.answer}
                       </p>
                     </motion.div>

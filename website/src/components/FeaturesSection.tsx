@@ -106,14 +106,14 @@ export function FeaturesSection() {
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-            <Layers className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-sm font-medium text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+            <Layers className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             <span>Core features</span>
           </div>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl dark:text-white">
+          <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl lg:text-[2.6rem] lg:leading-tight dark:text-white">
             Built to break automatic habits, not your productivity.
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-zinc-400">
+          <p className="mt-4 text-lg leading-relaxed text-slate-600 dark:text-zinc-400">
             Every Custos module solves a classic flaw of traditional screen-time
             limiters: either too easy to disable in a split second, or too blunt
             for the tools you genuinely rely on every day.
@@ -144,15 +144,15 @@ export function FeaturesSection() {
                       `h-5 w-5 ${feature.accentText}`
                     )}
                   </div>
-                  <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                  <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
                     {feature.tag}
                   </span>
                 </div>
 
-                <h3 className="mt-5 text-xl font-semibold tracking-tight text-slate-950 dark:text-white">
+                <h3 className="mt-5 text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">
                   {feature.title}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+                <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-zinc-400">
                   {feature.description}
                 </p>
               </div>
@@ -161,9 +161,9 @@ export function FeaturesSection() {
                 {feature.highlights.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2.5 text-xs font-medium text-slate-700 dark:text-zinc-300"
+                    className="flex items-start gap-2.5 text-sm font-medium leading-relaxed text-slate-700 dark:text-zinc-300"
                   >
-                    <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
+                    <ShieldAlert className="mt-1 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
                     <span>{item}</span>
                   </li>
                 ))}
