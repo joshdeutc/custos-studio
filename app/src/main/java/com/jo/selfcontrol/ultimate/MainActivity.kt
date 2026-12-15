@@ -113,6 +113,7 @@ class MainActivity : Activity() {
         Log.i(TAG, "MainActivity started")
         LimitService.start(this)
         setContentView(buildUI())
+        registerBackNavigationHandler()
         Thread {
             try {
                 getInstalledLaunchableApps()
@@ -181,18 +182,36 @@ class MainActivity : Activity() {
         handler.removeCallbacks(refreshRunnable)
     }
 
-    override fun onBackPressed() {
+    private fun registerBackNavigationHandler() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT
+            ) {
+                if (!handleBackNavigation()) {
+                    finish()
+                }
+            }
+        }
+    }
+
+    private fun handleBackNavigation(): Boolean {
         if (isSetupShowing) {
             if (isManualGuideOpen) {
                 dismissSetupScreen()
-                return
+                return true
             }
-            super.onBackPressed()
-            return
+            return false
         }
         if (::zoomCanvas.isInitialized && zoomCanvas.zoomedCircle != null) {
             zoomCanvas.zoomOut()
-        } else {
+            return true
+        }
+        return false
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (!handleBackNavigation()) {
             super.onBackPressed()
         }
     }

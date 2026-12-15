@@ -44,8 +44,8 @@ android {
         applicationId "com.custos.studio.app"
         minSdk 26
         targetSdk 36
-        versionCode 9
-        versionName "1.8"
+        versionCode 10
+        versionName "1.9"
         // Privacy: the persistent on-device event log (records foreground-app history) is OFF by
         // default for public Play Store releases.
         buildConfigField "int", "LEVEL", "0"
