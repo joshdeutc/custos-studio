@@ -29,6 +29,7 @@ class LimitService : Service() {
         private const val NOTIFICATION_ID = 1
         private const val NOTIF_A11Y_CRASHED_ID = 9001
         private const val ENFORCE_INTERVAL_MS = 1_000L   // 1 second
+        private const val SESSION_LEAVE_GRACE_MS = 3_000L
         private const val A11Y_HEALTH_CHECK_INTERVAL_MS = 10_000L
         private const val A11Y_STARTUP_GRACE_PERIOD_MS = 15_000L
 
@@ -474,24 +475,42 @@ class LimitService : Service() {
         AppWatcherService.updateSessionOverlay(overlayText)
     }
 
+    private val sessionLeftAtMs = mutableMapOf<String, Long>()
+
     /**
-     * End active sessions ONLY when the user has actually returned to the home screen / launcher.
-     *
-     * A session must survive transient foreground changes that happen *inside* the app's own
-     * flow — dialogs, custom-tab/webview, share sheets, the soft keyboard, the system UI, the
-     * brief window swap while sending a message, etc. Only reaching Home means "I'm done with
-     * this app", so that's the single trigger that closes a session and starts its cooldown.
-     * (Switching directly to another app without going Home leaves the session active; the
-     * session-duration timer still expires it on its own.)
+     * End active sessions when:
+     * 1. The user returns to the home screen / launcher, locks the phone, or opens Custos itself (immediate).
+     * 2. The user switches directly to another app and stays away >= 3s (survives brief <3s dialogs/share sheets).
      */
     private fun endSessionsForLeftPackages(currentApp: String, now: Long) {
-        if (currentApp !in launcherPackages()) return
         val active = SessionManager.activePackages(this)
-        if (active.isEmpty()) return
-        EventLog.log(this, "SESSION", "home reached ($currentApp) → ending active sessions: $active")
+        if (active.isEmpty()) {
+            sessionLeftAtMs.clear()
+            return
+        }
+        val pm = getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager
+        val screenOffOrLocked = (pm != null && !pm.isInteractive) || (km != null && km.isKeyguardLocked)
+        val atHomeOrSelf = currentApp in launcherPackages() || currentApp == packageName
+
         for (pkg in active) {
             val cfg = limitsByPackage[pkg]?.session ?: continue
-            SessionManager.endSessionIfActive(this, pkg, cfg, now)
+            if (screenOffOrLocked || atHomeOrSelf) {
+                sessionLeftAtMs.remove(pkg)
+                EventLog.log(this, "SESSION", "ended $pkg (screenOffOrLocked=$screenOffOrLocked, fg=$currentApp)")
+                SessionManager.endSessionIfActive(this, pkg, cfg, now)
+                continue
+            }
+            if (currentApp == pkg || currentApp == "unknown") {
+                sessionLeftAtMs.remove(pkg)
+                continue
+            }
+            val leftAt = sessionLeftAtMs.getOrPut(pkg) { now }
+            if (now - leftAt >= SESSION_LEAVE_GRACE_MS) {
+                sessionLeftAtMs.remove(pkg)
+                EventLog.log(this, "SESSION", "app switched ($pkg -> $currentApp) → ending session")
+                SessionManager.endSessionIfActive(this, pkg, cfg, leftAt)
+            }
         }
     }
 

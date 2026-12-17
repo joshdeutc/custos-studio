@@ -235,8 +235,22 @@ class AppWatcherService : AccessibilityService() {
          */
         fun forceHomeIfBlocked() {
             val inst = instance ?: return
+            val livePkg = try {
+                inst.rootInActiveWindow?.let { root ->
+                    try { root.packageName?.toString() } finally { runCatching { root.recycle() } }
+                }
+            } catch (_: Exception) { null }
+            if (!livePkg.isNullOrBlank() && livePkg != currentForegroundApp) {
+                if (!livePkg.startsWith("com.android.systemui") && livePkg != inst.imePackage) {
+                    currentForegroundApp = livePkg
+                    if (livePkg !in blockedApps) {
+                        inst.applySessionOverlay(null)
+                        return
+                    }
+                }
+            }
             val pkg = currentForegroundApp
-            if (pkg in blockedApps) {
+            if (pkg in blockedApps && (livePkg == null || livePkg == pkg)) {
                 inst.goHome("Forced: $pkg blocked")
             }
         }
@@ -377,7 +391,13 @@ class AppWatcherService : AccessibilityService() {
                 LimitService.dayStartMillis()
             )
         }
-        if (packageName == this.packageName) return
+        if (packageName == this.packageName) {
+            if (packageName != currentForegroundApp) {
+                currentForegroundApp = packageName
+                applySessionOverlay(null)
+            }
+            return
+        }
 
         val className = event.className?.toString() ?: ""
 
