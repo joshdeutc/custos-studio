@@ -1,4 +1,4 @@
-package com.jo.selfcontrol.ultimate
+﻿package com.jo.selfcontrol.ultimate
 
 import android.Manifest
 import android.app.Activity
@@ -343,10 +343,10 @@ class MainActivity : Activity() {
         requestWhitelistAppButton = android.widget.Button(this@MainActivity).apply {
             if (BuildConfig.WHITELIST_ADB_ONLY) {
                 text = "🔒 Whitelist managed via ADB"
-                setTextColor(Color.parseColor("#B0BEC5"))
-                background = roundedBackground(Color.parseColor("#263238"))
+                setTextColor(Color.parseColor("#475569"))
+                background = roundedBackground(Color.parseColor("#F1F5F9"))
                 setOnClickListener {
-                    AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog)
+                    AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                         .setTitle("Whitelist managed via ADB")
                         .setMessage("On this build, allowed apps are configured exclusively by the administrator from a computer via ADB.")
                         .setPositiveButton("Got it", null)
@@ -615,7 +615,7 @@ class MainActivity : Activity() {
 
         val editDelayBtn = Button(this).apply {
             text = "Change Delay"
-            background = roundedBackground(Color.parseColor("#333333"))
+            background = roundedBackground(Color.parseColor("#475569"))
             setTextColor(Color.WHITE)
             setOnClickListener { showChangeDelayDialog() }
         }
@@ -623,14 +623,14 @@ class MainActivity : Activity() {
 
         delayContainer.addView(Button(this).apply {
             text = "Add Scheduled Delay Rule"
-            background = roundedBackground(Color.parseColor("#333333"))
+            background = roundedBackground(Color.parseColor("#475569"))
             setTextColor(Color.WHITE)
             setOnClickListener { showAddDelayScheduleRuleDialog() }
         })
 
         delayContainer.addView(Button(this).apply {
             text = "📋 Settings & Permissions Guide"
-            background = roundedBackground(Color.parseColor("#1C202A"))
+            background = roundedBackground(Color.WHITE)
             setTextColor(Color.parseColor("#8E92A4"))
             val lp = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -654,7 +654,7 @@ class MainActivity : Activity() {
         val proCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(10), dp(12), dp(10))
-            background = roundedBackground(Color.parseColor(if (isPro) "#152C22" else "#1E2230"))
+            background = roundedBackground(Color.parseColor(if (isPro) "#ECFDF5" else "#F8FAFC"))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -669,7 +669,7 @@ class MainActivity : Activity() {
         if (!isPro) {
             proCard.addView(TextView(this).apply {
                 text = "One-time purchase — removes all banners permanently."
-                setTextColor(Color.parseColor("#B0BEC5"))
+                setTextColor(Color.parseColor("#475569"))
                 textSize = 12f
                 setPadding(0, dp(2), 0, dp(6))
             })
@@ -682,8 +682,8 @@ class MainActivity : Activity() {
             if (MonetizationManager.isPrivacyOptionsRequired()) {
                 proCard.addView(Button(this).apply {
                     text = "Ad Privacy Choices (GDPR)"
-                    background = roundedBackground(Color.parseColor("#2A2F3D"))
-                    setTextColor(Color.parseColor("#B0BEC5"))
+                    background = roundedBackground(Color.parseColor("#4F46E5"))
+                    setTextColor(Color.parseColor("#475569"))
                     val lp = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
@@ -696,7 +696,7 @@ class MainActivity : Activity() {
         if (BuildConfig.DEBUG) {
             proCard.addView(Button(this).apply {
                 text = if (isPro) "[DEBUG] Switch to Free (Test Ads)" else "[DEBUG] Simulate Pro Unlock"
-                background = roundedBackground(Color.parseColor("#263238"))
+                background = roundedBackground(Color.parseColor("#F1F5F9"))
                 setTextColor(Color.parseColor("#80CBC4"))
                 val lp = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -724,7 +724,7 @@ class MainActivity : Activity() {
         if (delayState.delaySchedule.isNotEmpty()) {
             delayContainer.addView(TextView(this).apply {
                 text = "Scheduled delay rules"
-                setTextColor(Color.parseColor("#FFCA28"))
+                setTextColor(Color.parseColor("#B45309"))
                 textSize = 14f
                 setPadding(0, dp(12), 0, dp(8))
             })
@@ -889,7 +889,7 @@ class MainActivity : Activity() {
                 delayContainer.addView(TextView(this).apply {
                     text =
                         "Delay change pending... ${formatTime(remaining)} (→ ${formatTime(delayState.pendingDelaySeconds)})"
-                    setTextColor(Color.parseColor("#FFCA28"))
+                    setTextColor(Color.parseColor("#B45309"))
                     textSize = 14f
                     setPadding(0, dp(12), 0, dp(8))
                 })
@@ -985,7 +985,7 @@ class MainActivity : Activity() {
                 val targetText = if (whitelistState.pendingDelayUseGlobal) "Aligned with global delay" else "${whitelistState.pendingDelayHours}h"
                 delayContainer.addView(TextView(this).apply {
                     text = "⏳ Whitelist delay change pending: ${formatTime(remainingSec)} (→ $targetText)"
-                    setTextColor(Color.parseColor("#FFCA28"))
+                    setTextColor(Color.parseColor("#B45309"))
                     textSize = 14f
                     setPadding(0, dp(12), 0, dp(8))
                 })
@@ -1017,7 +1017,7 @@ class MainActivity : Activity() {
             textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            background = roundedBackground(Color.parseColor("#2A3447"))
+            background = roundedBackground(Color.parseColor("#4F46E5"))
             val lp = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -1040,7 +1040,7 @@ class MainActivity : Activity() {
                 })
                 delayContainer.addView(Button(this).apply {
                     text = "Lock Settings"
-                    background = roundedBackground(Color.parseColor("#333333"))
+                    background = roundedBackground(Color.parseColor("#475569"))
                     setTextColor(Color.WHITE)
                     setOnClickListener { DelayManager.cancelSettingsUnlock(this@MainActivity) }
                 })
@@ -1049,7 +1049,7 @@ class MainActivity : Activity() {
                 val remaining = ((delayState.unlockSettingsUnlockTime - now) / 1000).toInt()
                 delayContainer.addView(TextView(this).apply {
                     text = "Unlock Pending... ${formatTime(remaining)}"
-                    setTextColor(Color.parseColor("#FFCA28"))
+                    setTextColor(Color.parseColor("#B45309"))
                     setPadding(0, dp(16), 0, dp(8))
                 })
                 delayContainer.addView(Button(this).apply {
@@ -1067,7 +1067,7 @@ class MainActivity : Activity() {
                 layoutParams = lp
                 if (eligibility.first) {
                     text = "Request Settings Unlock (to Uninstall)"
-                    background = roundedBackground(Color.parseColor("#333333"))
+                    background = roundedBackground(Color.parseColor("#475569"))
                     setTextColor(Color.WHITE)
                     setOnClickListener {
                         val res = DelayManager.requestSettingsUnlock(this@MainActivity)
@@ -1078,10 +1078,10 @@ class MainActivity : Activity() {
                     }
                 } else {
                     text = "🔒 Request Settings Unlock (Locked)"
-                    background = roundedBackground(Color.parseColor("#261B1B"))
+                    background = roundedBackground(Color.parseColor("#FEF2F2"))
                     setTextColor(Color.parseColor("#9E7A7A"))
                     setOnClickListener {
-                        AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog)
+                        AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                             .setTitle("Uninstall locked")
                             .setMessage(
                                 "To request a settings unlock and uninstall the app, the following conditions must be met:\n\n" +
@@ -1114,7 +1114,7 @@ class MainActivity : Activity() {
         content.addView(TextView(this).apply {
             text = "Overview of all active and configured protection delays on this device (longest first):"
             textSize = 13f
-            setTextColor(Color.parseColor("#AAAAAA"))
+            setTextColor(Color.parseColor("#64748B"))
             setPadding(0, 0, 0, dp(14))
         })
 
@@ -1123,7 +1123,7 @@ class MainActivity : Activity() {
             val itemRow = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(12), dp(10), dp(12), dp(10))
-                background = roundedBackground(Color.parseColor("#1E2430"))
+                background = roundedBackground(Color.WHITE)
                 val lp = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
@@ -1159,7 +1159,7 @@ class MainActivity : Activity() {
                     text = durationStr
                     textSize = 13f
                     typeface = Typeface.DEFAULT_BOLD
-                    setTextColor(if (item.delaySeconds == 0L) Color.parseColor("#4CAF50") else Color.parseColor("#FFCA28"))
+                    setTextColor(if (item.delaySeconds == 0L) Color.parseColor("#4CAF50") else Color.parseColor("#B45309"))
                 })
             }
             itemRow.addView(infoRow)
@@ -1167,7 +1167,7 @@ class MainActivity : Activity() {
             // Minimalist horizontal bar
             val barContainer = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
-                background = roundedBackground(Color.parseColor("#2D3748"))
+                background = roundedBackground(Color.parseColor("#4F46E5"))
                 val bLp = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     dp(8)
@@ -1182,7 +1182,7 @@ class MainActivity : Activity() {
             if (ratio > 0f) {
                 val barFill = View(this).apply {
                     background = roundedBackground(
-                        if (item.isGlobal) Color.parseColor("#00E5FF") else Color.parseColor("#FF9800")
+                        if (item.isGlobal) Color.parseColor("#0284C7") else Color.parseColor("#FF9800")
                     )
                     layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, ratio)
                 }
@@ -1209,7 +1209,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(12), dp(14), dp(12))
             background = roundedBackground(
-                if (eligibility.first) Color.parseColor("#1B3320") else Color.parseColor("#33241B")
+                if (eligibility.first) Color.parseColor("#ECFDF5") else Color.parseColor("#FEF3C7")
             )
             val lp = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -1221,7 +1221,7 @@ class MainActivity : Activity() {
                 text = if (eligibility.first) "🟢 Uninstall Status: Eligible" else "🔒 Uninstall Status: Locked"
                 textSize = 14f
                 typeface = Typeface.DEFAULT_BOLD
-                setTextColor(if (eligibility.first) Color.parseColor("#81C784") else Color.parseColor("#FFB74D"))
+                setTextColor(if (eligibility.first) Color.parseColor("#047857") else Color.parseColor("#FFB74D"))
             })
 
             addView(TextView(this@MainActivity).apply {
@@ -1231,13 +1231,13 @@ class MainActivity : Activity() {
                     eligibility.second ?: "Conditions not met."
                 }
                 textSize = 12f
-                setTextColor(Color.parseColor("#E0E0E0"))
+                setTextColor(Color.parseColor("#334155"))
                 setPadding(0, dp(4), 0, 0)
             })
         }
         content.addView(statusCard)
 
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("📊 Delays Overview")
             .setView(scroll)
             .setPositiveButton("Close", null)
@@ -1265,7 +1265,7 @@ class MainActivity : Activity() {
             setPadding(dp(8), 0, 0, 0)
         })
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Set Global Protection Delay")
             .setView(layout)
             .setMessage("All configuration changes and uninstalls will require waiting this amount of time.")
@@ -1358,7 +1358,7 @@ class MainActivity : Activity() {
         val dayChecked = BooleanArray(dayLabels.size) { true }
         selectedDays.addAll(0..6)
 
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Delay schedule days")
             .setMultiChoiceItems(dayLabels, dayChecked) { _, which, isChecked ->
                 if (isChecked) selectedDays.add(which) else selectedDays.remove(which)
@@ -1369,7 +1369,7 @@ class MainActivity : Activity() {
                     return@setPositiveButton
                 }
 
-                val innerDialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+                val innerDialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                     .setTitle("Add scheduled delay")
                     .setView(wrap)
                     .setPositiveButton("Save") { _, _ ->
@@ -1411,7 +1411,7 @@ class MainActivity : Activity() {
 
         val listView = buildAppRadioListView(apps) { idx -> selectedIdx = idx }
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Select App to Limit")
             .setView(listView)
             .setPositiveButton("Next") { _, _ ->
@@ -1446,7 +1446,7 @@ class MainActivity : Activity() {
         root.addView(TextView(this).apply {
             text = "Daily quota"
             textSize = 14f
-            setTextColor(Color.parseColor("#AAAAAA"))
+            setTextColor(Color.parseColor("#64748B"))
             setPadding(0, 0, 0, dp(4))
         })
         val dailyRow = LinearLayout(this).apply {
@@ -1528,13 +1528,13 @@ class MainActivity : Activity() {
             addView(LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                addView(TextView(this@MainActivity).apply { text = "From "; setTextColor(Color.WHITE) })
+                addView(TextView(this@MainActivity).apply { text = "From "; setTextColor(Color.parseColor("#0F172A")) })
                 addView(allowStartH)
-                addView(TextView(this@MainActivity).apply { text = ":"; setTextColor(Color.WHITE); setPadding(dp(2), 0, dp(2), 0) })
+                addView(TextView(this@MainActivity).apply { text = ":"; setTextColor(Color.parseColor("#0F172A")); setPadding(dp(2), 0, dp(2), 0) })
                 addView(allowStartM)
-                addView(TextView(this@MainActivity).apply { text = "  To "; setTextColor(Color.WHITE) })
+                addView(TextView(this@MainActivity).apply { text = "  To "; setTextColor(Color.parseColor("#0F172A")) })
                 addView(allowEndH)
-                addView(TextView(this@MainActivity).apply { text = ":"; setTextColor(Color.WHITE); setPadding(dp(2), 0, dp(2), 0) })
+                addView(TextView(this@MainActivity).apply { text = ":"; setTextColor(Color.parseColor("#0F172A")); setPadding(dp(2), 0, dp(2), 0) })
                 addView(allowEndM)
             })
         }
@@ -1556,7 +1556,7 @@ class MainActivity : Activity() {
 
         val scroll = ScrollView(this).apply { addView(root) }
 
-        val builder = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val builder = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Set Limit for ${getAppName(pkg)}")
             .setView(scroll)
             .setPositiveButton("Save") { _, _ ->
@@ -1571,7 +1571,7 @@ class MainActivity : Activity() {
 
                 if (BuildConfig.PERMANENT_APP_LIMITS && activeLimit != null) {
                     if (newMins > activeLimit.maxMinutesPerDay) {
-                        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+                        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                             .setTitle("Increase restricted")
                             .setMessage(
                                 "On this build, app limits are permanent. Only reducing the daily quota is allowed from the device.\n\n" +
@@ -1583,7 +1583,7 @@ class MainActivity : Activity() {
                         return@setPositiveButton
                     }
                     if (activeLimit.session != null && session == null) {
-                        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+                        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                             .setTitle("Session restricted")
                             .setMessage(
                                 "On this build, you cannot disable an active session limit from the device.\n\n" +
@@ -1598,7 +1598,7 @@ class MainActivity : Activity() {
                                 session.cooldownSec < activeLimit.session.cooldownSec ||
                                 session.maxSessionsPerDay > activeLimit.session.maxSessionsPerDay
                         if (relaxed) {
-                            AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+                            AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                                 .setTitle("Relaxation restricted")
                                 .setMessage(
                                     "On this build, you cannot relax the session limit (longer duration, shorter cooldown, or more sessions) from the device.\n\n" +
@@ -1662,7 +1662,7 @@ class MainActivity : Activity() {
         if (existingLimit != null || activeLimit != null) {
             if (BuildConfig.PERMANENT_APP_LIMITS) {
                 builder.setNeutralButton("🔒 Delete via ADB") { _, _ ->
-                    AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+                    AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                         .setTitle("Protected deletion")
                         .setMessage(
                             "On this build, app limits are permanent and cannot be deleted from the device.\n\n" +
@@ -2016,7 +2016,7 @@ class MainActivity : Activity() {
                     layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                     setOnClickListener {
                         val apps = rule.packages.joinToString(", ") { getAppName(it) }
-                        AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog)
+                        AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                             .setTitle("Permanent curfew")
                             .setMessage(
                                 "On this build, curfew rules are permanent and cannot be deleted or modified from the device.\n\n" +
@@ -2124,7 +2124,7 @@ class MainActivity : Activity() {
 
         val listView = buildAppCheckListView(apps, selected)
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Apps for this curfew")
             .setView(listView)
             .setPositiveButton("Next") { _, _ ->
@@ -2146,7 +2146,7 @@ class MainActivity : Activity() {
 
         val listView = buildAppCheckListView(apps, selected, preChecked = existingRule.packages.toSet())
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Edit curfew apps")
             .setView(listView)
             .setPositiveButton("Next") { _, _ ->
@@ -2193,9 +2193,9 @@ class MainActivity : Activity() {
         wrap.addView(Button(this).apply {
             text = "Select days"
             setTextColor(Color.WHITE)
-            background = roundedBackground(Color.parseColor("#333333"))
+            background = roundedBackground(Color.parseColor("#475569"))
             setOnClickListener {
-                AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog)
+                AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                     .setTitle("Curfew days")
                     .setMultiChoiceItems(dayLabels, dayChecked) { _, which, isChecked ->
                         dayChecked[which] = isChecked
@@ -2209,7 +2209,7 @@ class MainActivity : Activity() {
         val daysHint = if (existingDays.size == 7) "All days selected." else "${formatDays(existingDays.sorted())} selected."
         wrap.addView(TextView(this).apply {
             text = daysHint
-            setTextColor(Color.parseColor("#AAAAAA"))
+            setTextColor(Color.parseColor("#64748B"))
             textSize = 12f
             setPadding(0, dp(4), 0, dp(8))
         })
@@ -2256,7 +2256,7 @@ class MainActivity : Activity() {
         })
 
         val dialogTitle = if (editIndex >= 0) "Edit curfew hours" else "Curfew hours"
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle(dialogTitle)
             .setView(wrap)
             .setPositiveButton("Save") { _, _ ->
@@ -2409,9 +2409,9 @@ class MainActivity : Activity() {
 
         // Toggle Whitelist (Active / Inactive / Pending Deactivation)
         val cardBg = when {
-            isPendingDisable -> Color.parseColor("#332314")
-            state.enabled -> Color.parseColor("#152C22")
-            else -> Color.parseColor("#2C1D1D")
+            isPendingDisable -> Color.parseColor("#FEF3C7")
+            state.enabled -> Color.parseColor("#ECFDF5")
+            else -> Color.parseColor("#FEF2F2")
         }
 
         val toggleCard = LinearLayout(this).apply {
@@ -2435,7 +2435,7 @@ class MainActivity : Activity() {
                         else -> "🔓 Whitelist INACTIVE"
                     }
                     setTextColor(when {
-                        isPendingDisable -> Color.parseColor("#FFCA28")
+                        isPendingDisable -> Color.parseColor("#B45309")
                         state.enabled -> Color.parseColor("#4CAF50")
                         else -> Color.parseColor("#E57373")
                     })
@@ -2482,7 +2482,7 @@ class MainActivity : Activity() {
                         } else if (state.enabled) {
                             val delaySec = WhitelistManager.getEffectiveQuarantineDelaySeconds(this@MainActivity)
                             if (DelayManager.isSettingsUnlocked(this@MainActivity) || delaySec <= 0L) {
-                                AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog)
+                                AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                                     .setTitle("Disable Whitelist?")
                                     .setMessage("All apps will become freely accessible and visible again on this device.")
                                     .setPositiveButton("Disable immediately") { _, _ ->
@@ -2495,7 +2495,7 @@ class MainActivity : Activity() {
                                     .show()
                             } else {
                                 val delayText = DelayManager.formatDuration(delaySec)
-                                AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog)
+                                AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                                     .setTitle("Request deactivation?")
                                     .setMessage(
                                         "Deactivation is protected by your anti-impulse delay ($delayText).\n\n" +
@@ -2535,7 +2535,7 @@ class MainActivity : Activity() {
         val delayCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(10), dp(12), dp(10))
-            background = roundedBackground(Color.parseColor("#1E2430"))
+            background = roundedBackground(Color.WHITE)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -2562,7 +2562,7 @@ class MainActivity : Activity() {
                     text = "Edit"
                     textSize = 12f
                     setTextColor(Color.WHITE)
-                    background = roundedBackground(Color.parseColor("#3A4558"))
+                    background = roundedBackground(Color.parseColor("#4F46E5"))
                     setPadding(dp(12), dp(4), dp(12), dp(4))
                     setOnClickListener { showChangeWhitelistDelayDialog() }
                 }
@@ -2579,7 +2579,7 @@ class MainActivity : Activity() {
                     setPadding(0, dp(8), 0, 0)
                     addView(TextView(this@MainActivity).apply {
                         text = "⏳ Reducing to $targetText in ${formatTime(remainSec)}"
-                        setTextColor(Color.parseColor("#FFCA28"))
+                        setTextColor(Color.parseColor("#B45309"))
                         textSize = 12f
                         layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                     })
@@ -2738,7 +2738,7 @@ class MainActivity : Activity() {
 
     private fun showRequestWhitelistAppDialog() {
         if (BuildConfig.WHITELIST_ADB_ONLY) {
-            AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+            AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                 .setTitle("Restricted addition")
                 .setMessage("On this build, adding allowed apps is administered exclusively via ADB.\n\nAsk the administrator to approve this app from their computer.")
                 .setPositiveButton("Got it", null)
@@ -2780,7 +2780,7 @@ class MainActivity : Activity() {
             packageMap.add(app.packageName)
         }
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Request an app")
             .setItems(items.toTypedArray()) { _, which ->
                 if (which == 0) {
@@ -2807,7 +2807,7 @@ class MainActivity : Activity() {
             setPadding(dp(24), dp(16), dp(24), dp(8))
             addView(input)
         }
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Exact package name")
             .setView(wrap)
             .setPositiveButton("Next") { _, _ ->
@@ -2824,7 +2824,7 @@ class MainActivity : Activity() {
 
     private fun confirmRequestAddition(pkg: String, label: String) {
         if (BuildConfig.WHITELIST_ADB_ONLY) {
-            AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+            AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                 .setTitle("Unauthorized app")
                 .setMessage(
                     "\"$label\" ($pkg) is blocked and hidden.\n\n" +
@@ -2843,7 +2843,7 @@ class MainActivity : Activity() {
         val unlockTime = System.currentTimeMillis() + delaySec * 1000L
         val unlockDateStr = java.text.SimpleDateFormat("MMM d, yyyy 'at' HH:mm", java.util.Locale.US).format(java.util.Date(unlockTime))
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Place in quarantine?")
             .setMessage(
                 "\"$label\" will be placed in a $delayText quarantine.\n\n" +
@@ -2879,7 +2879,7 @@ class MainActivity : Activity() {
             "🔗 Align with global delay ($globalDesc)"
         )
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Whitelist Quarantine Delay")
             .setItems(options) { _, which ->
                 when (which) {
@@ -2926,7 +2926,7 @@ class MainActivity : Activity() {
             setPadding(dp(8), 0, 0, 0)
         })
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Custom delay (hours)")
             .setView(layout)
             .setPositiveButton("Confirm") { _, _ ->
@@ -2939,7 +2939,7 @@ class MainActivity : Activity() {
     }
 
     private fun showConfirmRemoveFromWhitelistDialog(pkg: String, label: String) {
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Block \"$label\"?")
             .setMessage(
                 "The app will be immediately removed from the Whitelist.\n\n" +
@@ -3010,7 +3010,7 @@ class MainActivity : Activity() {
                 result.rejected.take(5).joinToString("\n") { "  ✗ $it" } +
                 if (result.rejected.size > 5) "\n  …" else ""
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Import ${result.packageCount} package(s)?")
             .setMessage(
                 "$perGroup$rejectedNote\n\n" +
@@ -3602,13 +3602,13 @@ class MainActivity : Activity() {
                 val cancelRemainSec = ((state.cancelExecuteAt - System.currentTimeMillis()) / 1000).toInt().coerceAtLeast(0)
                 controls.addView(TextView(this).apply {
                     text = "Cancel pending: ${formatTime(cancelRemainSec)}"
-                    setTextColor(Color.parseColor("#FFCA28"))
+                    setTextColor(Color.parseColor("#B45309"))
                     setPadding(0, dp(4), 0, dp(6))
                 })
                 controls.addView(Button(this).apply {
                     text = "Keep Focus Mode"
                     setTextColor(Color.WHITE)
-                    background = roundedBackground(Color.parseColor("#333333"))
+                    background = roundedBackground(Color.parseColor("#475569"))
                     setOnClickListener { LimitService.cancelPendingNuclearCancel() }
                 })
             } else {
@@ -3642,7 +3642,7 @@ class MainActivity : Activity() {
 
         val listView = buildAppCheckListView(apps, selectedNuclearApps, preChecked = monitoredApps)
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Select Apps to Block")
             .setView(listView)
             .setPositiveButton("Next") { _, _ ->
@@ -3668,7 +3668,7 @@ class MainActivity : Activity() {
             0L
         )
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Block Duration")
             .setItems(durations) { _, which ->
                 if (which < 4) {
@@ -3706,7 +3706,7 @@ class MainActivity : Activity() {
             setPadding(dp(8), 0, 0, 0)
         })
 
-         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Custom Duration")
             .setView(layout)
             .setPositiveButton("OK") { _, _ ->
@@ -3723,7 +3723,7 @@ class MainActivity : Activity() {
         val appNames = selectedNuclearApps.joinToString("\n") { "  • ${getAppName(it)}" }
         val durationText = formatTime((selectedDurationMs / 1000).toInt())
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Confirm Focus Mode")
             .setMessage(
                 "Block ${selectedNuclearApps.size} app(s) for $durationText?\n\n" +
@@ -3768,7 +3768,7 @@ class MainActivity : Activity() {
             labels.add("• ${p.name}  (${p.packages.size} apps, ${formatTime((p.durationMs / 1000).toInt())})")
         }
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Activate Focus Mode")
             .setItems(labels.toTypedArray()) { _, which ->
                 if (which == 0) {
@@ -3811,7 +3811,7 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(12), dp(16), dp(12))
         }
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Save as preset")
             .setMessage("Save this selection (${packages.size} apps, ${formatTime((durationMs / 1000).toInt())}) for one-tap reuse.")
             .setView(input)
@@ -3844,7 +3844,7 @@ class MainActivity : Activity() {
             "${it.name}  (${it.packages.size} apps, ${formatTime((it.durationMs / 1000).toInt())})"
         }.toTypedArray()
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Manage Presets")
             .setItems(labels) { _, which ->
                 showPresetActionsDialog(presets[which])
@@ -3857,7 +3857,7 @@ class MainActivity : Activity() {
 
     private fun showPresetActionsDialog(preset: NuclearPresetsManager.Preset) {
         val actions = arrayOf("Rename", "Delete")
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle(preset.name)
             .setItems(actions) { _, which ->
                 when (which) {
@@ -3878,7 +3878,7 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(12), dp(16), dp(12))
         }
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Rename preset")
             .setView(input)
             .setPositiveButton("Save") { _, _ ->
@@ -3894,7 +3894,7 @@ class MainActivity : Activity() {
     }
 
     private fun confirmDeletePreset(preset: NuclearPresetsManager.Preset) {
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Delete preset?")
             .setMessage("Remove \"${preset.name}\" permanently?")
             .setPositiveButton("Delete") { _, _ ->
@@ -4008,14 +4008,14 @@ class MainActivity : Activity() {
                 "This timer replaces the global delay for this rule only. Raising it applies " +
                 "immediately; lowering or removing it has to wait out the current timer."
             textSize = 13f
-            setTextColor(Color.parseColor("#AAAAAA"))
+            setTextColor(Color.parseColor("#64748B"))
             setPadding(0, 0, 0, dp(12))
         })
 
         // The choices live in a custom view, not in setItems(): AlertController gives the message
         // and the setItems() list the same slot, so a builder with both renders the text and
         // silently drops every choice — the dialog came up with nothing but "Cancel".
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Protection timer")
             .setView(ScrollView(this).apply { addView(column) })
             .setNegativeButton("Cancel", null)
@@ -4027,7 +4027,7 @@ class MainActivity : Activity() {
                 textSize = 14f
                 setTextColor(Color.WHITE)
                 background = roundedBackground(
-                    if (highlighted) Color.parseColor("#BB86FC") else Color.parseColor("#333333")
+                    if (highlighted) Color.parseColor("#4F46E5") else Color.parseColor("#333333")
                 )
                 setOnClickListener {
                     dialog.dismiss()
@@ -4067,7 +4067,7 @@ class MainActivity : Activity() {
             })
             addView(picker)
         }
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Custom protection timer")
             .setView(wrap)
             .setPositiveButton("OK") { _, _ -> onPicked(picker.value * 3_600) }
@@ -4108,7 +4108,7 @@ class MainActivity : Activity() {
             text = "Change"
             textSize = 12f
             setTextColor(Color.WHITE)
-            background = roundedBackground(Color.parseColor("#333333"))
+            background = roundedBackground(Color.parseColor("#475569"))
             setOnClickListener {
                 showProtectionTimerDialog(current) { picked ->
                     current = picked
@@ -4133,7 +4133,7 @@ class MainActivity : Activity() {
         return TextView(this).apply {
             this.text = text
             textSize = 18f
-            setTextColor(Color.parseColor("#BB86FC"))
+            setTextColor(Color.parseColor("#4F46E5"))
             typeface = Typeface.DEFAULT_BOLD
             setPadding(dp(4), dp(16), 0, dp(8))
         }
@@ -4173,7 +4173,8 @@ class MainActivity : Activity() {
         val emoji: String,
         val summary: String,
         val steps: List<String>,
-        val tip: String
+        val tip: String,
+        val demoType: com.jo.selfcontrol.ultimate.ui.TutorialDemoType? = null
     )
 
     private val HELP_DELAY = HelpContent(
@@ -4181,32 +4182,27 @@ class MainActivity : Activity() {
         emoji = "⏳",
         summary = "The delay is your safety net. It prevents impulsive changes to your settings.",
         steps = listOf(
-            "Choose a delay duration (e.g. 30 minutes, 1 hour).",
-            "Once set, ANY change you make (adding/removing apps, editing curfews, uninstalling) will require waiting for the full delay before it takes effect.",
-            "This gives you time to reconsider — by the time the delay expires, the urge to change your settings will likely have passed.",
+            "Tightening a rule (stricter limit) applies instantly.",
+            "Relaxing or deleting a rule requires waiting for your delay timer.",
             "Think of it like a cooling-off period for your digital willpower.",
-            "Any single rule can also carry its OWN timer, which overrides this global one — see " +
-                "the 'Protection timer' row when editing a limit, a curfew or an install group.",
-            "A rule's own timer also survives a settings unlock, so a heavily protected curfew " +
-                "cannot be defused through the unlock shortcut."
+            "Each rule can also have its own custom protection timer."
         ),
-        tip = "Start with a short delay (30min) and increase it as you get comfortable. Save a " +
-            "huge per-rule timer for the one or two rules you never want to negotiate with."
+        tip = "Start with a short delay (30min) and increase it as you get comfortable.",
+        demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY
     )
 
     private val HELP_APP_LIMITS = HelpContent(
         title = "App Limits",
-        emoji = "📱",
+        emoji = "⏱️",
         summary = "Set a daily time budget for any app. Once your time is up, the app is blocked for the rest of the day.",
         steps = listOf(
-            "Tap the \u002B button to add an app.",
-            "Choose the app you want to limit.",
-            "Set a daily time allowance (e.g. 30 minutes for Instagram).",
-            "The timer counts only while the app is in the foreground.",
-            "When your time runs out, the app will be blocked until midnight.",
-            "Your timer resets to zero every day at midnight."
+            "Tap the + button to add an app.",
+            "Set a daily time allowance (e.g. 30 minutes).",
+            "Time counts only while the app is open in the foreground.",
+            "When time runs out, the app is blocked until the 2:00 AM reset."
         ),
-        tip = "Notifications from blocked apps will be temporarily hidden and will reappear when the app is unblocked."
+        tip = "Notifications from blocked apps are hidden and come back when unblocked.",
+        demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.APP_LIMITS
     )
 
     private val HELP_CURFEW = HelpContent(
@@ -4214,89 +4210,97 @@ class MainActivity : Activity() {
         emoji = "🌙",
         summary = "Block apps during specific hours — perfect for bedtime or study sessions. Curfew overrides your daily limits.",
         steps = listOf(
-            "Tap '+ Add curfew rule' to create a new rule.",
-            "Choose which app to block.",
-            "Set a start time and end time (e.g. 22:00 → 07:00).",
-            "Select which days of the week the curfew applies.",
-            "During curfew hours, the app is completely blocked — even if you have daily time left.",
-            "You can create multiple curfew rules for different apps and schedules."
+            "Tap '+ Add curfew rule' to create a new schedule.",
+            "Choose which apps to block and set start/end times (e.g. 22:00 → 07:00).",
+            "Pick the days of the week.",
+            "During curfew hours, selected apps stay blocked even if you have daily time left."
         ),
-        tip = "Great for social media at night — set a curfew from 10pm to 7am on weekdays."
+        tip = "Great for social media at night — set a curfew from 22:00 to 07:00 on weekdays.",
+        demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.CURFEW
     )
 
     private val HELP_WHITELIST = HelpContent(
         title = "App Whitelist (Zero-Trust)",
         emoji = "🛡️",
-        summary = "Only applications listed on this Whitelist are allowed to run on your device. Any unapproved app is immediately locked.",
+        summary = "Only apps listed on your Whitelist can run. Any newly installed or unapproved app is blocked until its delay finishes.",
         steps = listOf(
-            "Every third-party app must be on the Whitelist to remain accessible.",
-            "To add a new app, tap '+ Request an app'.",
-            "The app enters quarantine for your configured delay (e.g. 12h or 24h) before unlocking (anti-impulse buffer).",
-            "During this delay, the app stays blocked.",
-            "Removing an app from the Whitelist takes effect immediately."
+            "Approved apps on your Whitelist open normally.",
+            "To allow a new app, tap '+ Request an app'.",
+            "It enters a quarantine timer before unlocking (anti-impulse buffer).",
+            "Removing an app from the Whitelist blocks it right away."
         ),
-        tip = "This Zero-Trust mode protects against impulsive installs: even if a new app is downloaded, it stays blocked until its quarantine period finishes."
+        tip = "Zero-Trust protects against impulsive app installs during weak moments.",
+        demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.WHITELIST
     )
 
     private val HELP_NUCLEAR = HelpContent(
         title = "Focus Mode",
         emoji = "🔥",
-        summary = "The ultimate focus mode. Block selected apps for a fixed duration with NO way to undo it.",
+        summary = "Deep focus lock. Block selected apps for a fixed duration with Do Not Disturb active.",
         steps = listOf(
-            "Tap 'Activate Focus Mode'.",
-            "Select the apps you want to block.",
-            "Choose how long (30min, 1h, 2h, 4h, or custom).",
-            "Confirm — this action is IRREVERSIBLE.",
-            "All selected apps are immediately blocked.",
-            "Do Not Disturb is activated — all notifications are silenced.",
-            "You CANNOT cancel it early. Just wait it out."
+            "Tap 'Activate Focus Mode' and pick the apps to block.",
+            "Choose a duration (30min, 1h, 2h, 4h, or custom).",
+            "Confirm — selected apps lock immediately and DND turns on.",
+            "Stay focused until the timer completes."
         ),
-        tip = "Use this when you really need to focus: exams, deep work, or when you just need a digital detox."
+        tip = "Use this for exams, deep work, or a quick digital detox.",
+        demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.FOCUS
     )
 
     private val HELP_PARTIAL_ACCESS = HelpContent(
         title = "Partial Access",
-        emoji = "🎯",
-        summary = "Block specific pages or features inside apps without blocking the entire app.",
+        emoji = "✂️",
+        summary = "Block specific pages or tabs inside an app (like Shorts or Reels) while keeping the useful parts.",
         steps = listOf(
-            "Tap the + button to select an app you want to restrict.",
-            "The app will open with a red overlay 'Capture Mode'.",
-            "Navigate to the forbidden section (e.g. YouTube Shorts) and tap the red overlay.",
-            "It turns green. Now tap the button you want to be redirected to (e.g. Home tab).",
-            "The rule is saved. Whenever you open the forbidden page, you'll be redirected instantly."
+            "Tap the + button and pick the app you want to trim.",
+            "Go to the forbidden page and tap the red Capture overlay.",
+            "Then tap the safe tab you want to be redirected to (e.g. Home).",
+            "Opening the forbidden tab redirects you instantly."
         ),
-        tip = "Perfect for blocking mindless scrolling feeds while keeping useful parts of the app."
+        tip = "Perfect for keeping messages and search while cutting endless feeds.",
+        demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.PARTIAL_ACCESS
     )
 
     private fun showFeatureHelpDialog(help: HelpContent) {
+        val scroll = android.widget.ScrollView(this)
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(16), dp(24), dp(8))
+            setPadding(dp(20), dp(12), dp(20), dp(8))
         }
 
-        // Emoji header
-        content.addView(TextView(this).apply {
-            text = help.emoji
-            textSize = 40f
-            gravity = Gravity.CENTER
-            setPadding(0, dp(8), 0, dp(12))
-        })
+        // Animated mini-tutorial demo (video-game style looping demo)
+        if (help.demoType != null) {
+            content.addView(com.jo.selfcontrol.ultimate.ui.TutorialDemoView(this).apply {
+                demoType = help.demoType
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(14) }
+            })
+        } else {
+            content.addView(TextView(this).apply {
+                text = help.emoji
+                textSize = 36f
+                gravity = Gravity.CENTER
+                setPadding(0, dp(4), 0, dp(10))
+            })
+        }
 
         // Summary
         content.addView(TextView(this).apply {
             text = help.summary
-            textSize = 15f
-            setTextColor(Color.parseColor("#DDDDDD"))
-            setPadding(0, 0, 0, dp(16))
+            textSize = 14.5f
+            setTextColor(Color.parseColor("#334155"))
+            setPadding(0, 0, 0, dp(12))
         })
 
         // Steps header
         content.addView(TextView(this).apply {
-            text = "How it works:"
-            textSize = 14f
-            setTextColor(Color.parseColor("#BB86FC"))
+            text = "How it works"
+            textSize = 13.5f
+            setTextColor(Color.parseColor("#4F46E5"))
             typeface = Typeface.DEFAULT_BOLD
-            setPadding(0, 0, 0, dp(8))
+            setPadding(0, 0, 0, dp(6))
         })
 
         // Numbered steps
@@ -4304,40 +4308,41 @@ class MainActivity : Activity() {
             content.addView(TextView(this).apply {
                 val num = "${i + 1}."
                 val span = SpannableString("$num $step")
-                span.setSpan(ForegroundColorSpan(Color.parseColor("#BB86FC")), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                span.setSpan(ForegroundColorSpan(Color.parseColor("#4F46E5")), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 span.setSpan(StyleSpan(Typeface.BOLD), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 this.text = span
-                textSize = 14f
-                setTextColor(Color.parseColor("#CCCCCC"))
-                setPadding(dp(4), dp(3), 0, dp(3))
+                textSize = 13.5f
+                setTextColor(Color.parseColor("#334155"))
+                setPadding(dp(2), dp(3), 0, dp(3))
             })
         }
 
         // Tip box
         val tipBox = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            background = roundedBackground(Color.parseColor("#1A3A1A"))
+            background = roundedBackground(Color.parseColor("#ECFDF5"))
             setPadding(dp(12), dp(10), dp(12), dp(10))
             val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            lp.topMargin = dp(16)
+            lp.topMargin = dp(14)
             layoutParams = lp
         }
         tipBox.addView(TextView(this).apply {
             text = "💡"
-            textSize = 16f
+            textSize = 15f
             setPadding(0, 0, dp(8), 0)
         })
         tipBox.addView(TextView(this).apply {
             text = help.tip
-            textSize = 13f
-            setTextColor(Color.parseColor("#81C784"))
+            textSize = 12.5f
+            setTextColor(Color.parseColor("#047857"))
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         })
         content.addView(tipBox)
+        scroll.addView(content)
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-            .setTitle(help.title)
-            .setView(content)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+            .setTitle("${help.emoji}  ${help.title}")
+            .setView(scroll)
             .setPositiveButton("Got it", null)
             .create()
         styleDialogForDarkTheme(dialog)
@@ -4368,7 +4373,7 @@ class MainActivity : Activity() {
             page.addView(TextView(this).apply {
                 text = help.summary
                 textSize = 15f
-                setTextColor(Color.parseColor("#DDDDDD"))
+                setTextColor(Color.parseColor("#334155"))
                 setPadding(0, 0, 0, dp(12))
             })
 
@@ -4377,11 +4382,11 @@ class MainActivity : Activity() {
                 page.addView(TextView(this).apply {
                     val num = "${i + 1}."
                     val span = SpannableString("$num $step")
-                    span.setSpan(ForegroundColorSpan(Color.parseColor("#BB86FC")), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    span.setSpan(ForegroundColorSpan(Color.parseColor("#4F46E5")), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     span.setSpan(StyleSpan(Typeface.BOLD), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     this.text = span
                     textSize = 14f
-                    setTextColor(Color.parseColor("#CCCCCC"))
+                    setTextColor(Color.parseColor("#475569"))
                     setPadding(dp(4), dp(3), 0, dp(3))
                 })
             }
@@ -4389,7 +4394,7 @@ class MainActivity : Activity() {
             // Tip
             val tipBox = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
-                background = roundedBackground(Color.parseColor("#1A3A1A"))
+                background = roundedBackground(Color.parseColor("#ECFDF5"))
                 setPadding(dp(12), dp(10), dp(12), dp(10))
                 val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 lp.topMargin = dp(12)
@@ -4403,7 +4408,7 @@ class MainActivity : Activity() {
             tipBox.addView(TextView(this).apply {
                 text = help.tip
                 textSize = 13f
-                setTextColor(Color.parseColor("#81C784"))
+                setTextColor(Color.parseColor("#047857"))
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
             page.addView(tipBox)
@@ -4424,7 +4429,7 @@ class MainActivity : Activity() {
         val container = FrameLayout(this)
         container.addView(buildPage(allHelp[0]))
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("How Custos Works")
             .setView(container)
             .setPositiveButton("Next") { _, _ -> }
@@ -4457,66 +4462,54 @@ class MainActivity : Activity() {
                 topMargin = dp(12)
                 bottomMargin = dp(4)
             }
-            setBackgroundColor(Color.parseColor("#333333"))
+            setBackgroundColor(Color.parseColor("#E2E8F0"))
         }
     }
 
     private fun roundedBackground(color: Int): GradientDrawable {
         return GradientDrawable().apply {
             setColor(color)
-            if (color == Color.WHITE) {
-                setStroke((2f * resources.displayMetrics.density).toInt(), Color.BLACK)
+            if (color == Color.WHITE || color == Color.parseColor("#F8FAFC") || color == Color.parseColor("#F1F5F9")) {
+                setStroke((1f * resources.displayMetrics.density).toInt().coerceAtLeast(1), Color.parseColor("#E2E8F0"))
             }
             cornerRadius = 12f * resources.displayMetrics.density
         }
     }
 
     // ──────────────────────────────────────
-    //  Dialog Styling (fix black-on-black)
+    //  Dialog Styling (uniform light theme)
     // ──────────────────────────────────────
 
-    /**
-     * Force all NumberPicker wheel text to WHITE — including the scrolling
-     * items above/below the selected value that Android paints via
-     * mSelectorWheelPaint. We also attach a scroll listener so colors
-     * are re-applied after every fling/scroll animation.
-     */
     private fun forceNumberPickerWhite(picker: NumberPicker) {
-        // 1. API 29+ has a public setTextColor method
+        val textColor = Color.parseColor("#0F172A")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            picker.textColor = Color.WHITE
+            picker.textColor = textColor
         }
-        // 2. Set the private mTextColor int field (source of truth for the paint on AOSP)
         try {
             val f = NumberPicker::class.java.getDeclaredField("mTextColor")
             f.isAccessible = true
-            f.setInt(picker, Color.WHITE)
+            f.setInt(picker, textColor)
         } catch (_: Exception) {}
-        // 3. Set mSelectorWheelPaint directly (the Paint used to draw wheel items)
         try {
             val f = NumberPicker::class.java.getDeclaredField("mSelectorWheelPaint")
             f.isAccessible = true
-            (f.get(picker) as? android.graphics.Paint)?.color = Color.WHITE
+            (f.get(picker) as? android.graphics.Paint)?.color = textColor
         } catch (_: Exception) {}
-        // 4. Set mInputText (the EditText showing the selected value)
         try {
             val f = NumberPicker::class.java.getDeclaredField("mInputText")
             f.isAccessible = true
-            (f.get(picker) as? TextView)?.setTextColor(Color.WHITE)
+            (f.get(picker) as? TextView)?.setTextColor(textColor)
         } catch (_: Exception) {}
-        // 5. Style all child views directly
         for (i in 0 until picker.childCount) {
             when (val child = picker.getChildAt(i)) {
                 is EditText -> {
-                    child.setTextColor(Color.WHITE)
-                    child.setHintTextColor(Color.parseColor("#888888"))
+                    child.setTextColor(textColor)
+                    child.setHintTextColor(Color.parseColor("#94A3B8"))
                 }
-                is TextView -> child.setTextColor(Color.WHITE)
+                is TextView -> child.setTextColor(textColor)
             }
         }
         picker.invalidate()
-
-        // 6. Attach a scroll listener (once) that re-applies after every scroll
         if (picker.tag != "np_styled") {
             picker.tag = "np_styled"
             picker.setOnScrollListener { _, scrollState ->
@@ -4527,44 +4520,40 @@ class MainActivity : Activity() {
         }
     }
 
-    /**
-     * Recursively set text color to white on all views inside a dialog.
-     */
     private fun styleViewForDarkTheme(view: View) {
+        val textColor = Color.parseColor("#0F172A")
         when (view) {
             is NumberPicker -> forceNumberPickerWhite(view)
+            is Button -> { /* preserve explicit button text colors (e.g. white on primary buttons) */ }
             is ViewGroup -> {
                 for (i in 0 until view.childCount) {
                     styleViewForDarkTheme(view.getChildAt(i))
                 }
             }
             is EditText -> {
-                view.setTextColor(Color.WHITE)
-                view.setHintTextColor(Color.parseColor("#888888"))
+                view.setTextColor(textColor)
+                view.setHintTextColor(Color.parseColor("#94A3B8"))
             }
             is TextView -> {
-                view.setTextColor(Color.WHITE)
+                if (view.currentTextColor == Color.WHITE || view.currentTextColor == Color.parseColor("#334155") || view.currentTextColor == Color.parseColor("#475569")) {
+                    view.setTextColor(textColor)
+                }
             }
         }
     }
 
     private fun styleDialogForDarkTheme(dialog: AlertDialog) {
         dialog.setOnShowListener {
-            // Style the message text
-            dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(Color.parseColor("#DDDDDD"))
-            // Style the title
+            dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(Color.parseColor("#334155"))
             val titleId = resources.getIdentifier("alertTitle", "id", "android")
             if (titleId != 0) {
-                dialog.findViewById<TextView>(titleId)?.setTextColor(Color.WHITE)
+                dialog.findViewById<TextView>(titleId)?.setTextColor(Color.parseColor("#0F172A"))
             }
-            // Style buttons
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(Color.parseColor("#BB86FC"))
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(Color.parseColor("#BB86FC"))
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(Color.parseColor("#FF5252"))
-            // Recursively style all views including NumberPickers
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(Color.parseColor("#4F46E5"))
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(Color.parseColor("#64748B"))
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(Color.parseColor("#BE123C"))
             dialog.window?.decorView?.let { root ->
                 styleViewForDarkTheme(root)
-                // Re-apply after layout pass (some pickers render wheel text late)
                 root.post { styleViewForDarkTheme(root) }
             }
         }
@@ -4641,7 +4630,7 @@ class MainActivity : Activity() {
         checkedSet.addAll(preChecked.filter { pkg -> apps.any { it.packageName == pkg } })
 
         val listView = ListView(this).apply {
-            setBackgroundColor(Color.parseColor("#1E1E1E"))
+            setBackgroundColor(Color.WHITE)
             divider = null
             dividerHeight = 0
         }
@@ -4680,7 +4669,7 @@ class MainActivity : Activity() {
                         layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                     }
                     val cb = CheckBox(this@MainActivity).apply {
-                        buttonTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#BB86FC"))
+                        buttonTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#4F46E5"))
                     }
                     row.addView(icon)
                     row.addView(label)
@@ -4735,7 +4724,7 @@ class MainActivity : Activity() {
         var selectedPosition = 0
 
         val listView = ListView(this).apply {
-            setBackgroundColor(Color.parseColor("#1E1E1E"))
+            setBackgroundColor(Color.WHITE)
             divider = null
             dividerHeight = 0
         }
@@ -4772,7 +4761,7 @@ class MainActivity : Activity() {
                         layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                     }
                     val rb = RadioButton(this@MainActivity).apply {
-                        buttonTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#BB86FC"))
+                        buttonTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#4F46E5"))
                     }
                     row.addView(icon)
                     row.addView(label)
@@ -4927,7 +4916,7 @@ class MainActivity : Activity() {
                             text = "Timer"
                             textSize = 12f
                             setTextColor(Color.WHITE)
-                            background = roundedBackground(Color.parseColor("#333333"))
+                            background = roundedBackground(Color.parseColor("#475569"))
                             setOnClickListener {
                                 showProtectionTimerDialog(rule.protectionDelaySec) { picked ->
                                     val outcome = ScreenRuleManager.requestUpdateProtectionDelay(this@MainActivity, rule.name, picked)
@@ -4969,7 +4958,7 @@ class MainActivity : Activity() {
     private fun onRemoveScreenRule(rule: ScreenRuleManager.ScreenRule) {
         when (val outcome = ScreenRuleManager.requestRemoval(this, rule.name)) {
             is ScreenRuleManager.RemovalOutcome.Permanent -> {
-                AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+                AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                     .setTitle("Permanent rule")
                     .setMessage(
                         "On this build a partial-access rule can no longer be removed from the " +
@@ -5012,7 +5001,7 @@ class MainActivity : Activity() {
         val apps = getInstalledLaunchableApps(forceRefresh = true)
         val selected = mutableSetOf<String>()
         val listView = buildAppCheckListView(apps, selected)
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("Which app?")
             .setView(listView)
             .setPositiveButton("Next") { _, _ ->
@@ -5094,7 +5083,7 @@ class MainActivity : Activity() {
             packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it) }
         }
 
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
             .setTitle("New rule")
             .setView(layout)
             .setPositiveButton("Start capture") { _, _ ->
@@ -5110,7 +5099,7 @@ class MainActivity : Activity() {
                         suffix++
                         autoUnique = "$chosenName ($suffix)"
                     }
-                    val conflictBuilder = AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog)
+                    val conflictBuilder = AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                         .setTitle("Rule already exists")
                         .setMessage("A rule named '$chosenName' already exists. Do you want to keep both rules?")
                         .setPositiveButton("Keep both ($autoUnique)") { _, _ ->
