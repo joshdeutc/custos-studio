@@ -239,6 +239,12 @@ class MainActivity : Activity() {
         securityCircle = com.jo.selfcontrol.ultimate.ui.FeatureCircleView(this).apply {
             setFeatureTitle("Delay & Limits")
             setSummaryText("Protection active")
+            setFeatureIcon(
+                R.drawable.ic_node_lock,
+                Color.parseColor("#4F46E5"),
+                Color.parseColor("#EEF2FF"),
+                Color.parseColor("#C7D2FE")
+            )
             onClickListener = { zoomCanvas.zoomInto(this) }
         }
         delayContainer = createContainer()
@@ -251,6 +257,11 @@ class MainActivity : Activity() {
         appLimitsCircle = com.jo.selfcontrol.ultimate.ui.FeatureCircleView(this).apply {
             setFeatureTitle("App Limits")
             setSummaryText("Manage apps")
+            setFeatureIcon(
+                R.drawable.ic_node_clock,
+                Color.parseColor("#4F46E5"),
+                Color.parseColor("#EEF2FF")
+            )
             onClickListener = { zoomCanvas.zoomInto(this) }
         }
         val limitsHeader = LinearLayout(this).apply {
@@ -276,6 +287,11 @@ class MainActivity : Activity() {
         curfewCircle = com.jo.selfcontrol.ultimate.ui.FeatureCircleView(this).apply {
             setFeatureTitle("Curfew")
             setSummaryText("Sleep hours")
+            setFeatureIcon(
+                R.drawable.ic_node_moon_star,
+                Color.parseColor("#7C3AED"),
+                Color.parseColor("#F5F3FF")
+            )
             onClickListener = { zoomCanvas.zoomInto(this) }
         }
         val curfewHeader = LinearLayout(this).apply {
@@ -306,6 +322,11 @@ class MainActivity : Activity() {
         installBlocklistCircle = com.jo.selfcontrol.ultimate.ui.FeatureCircleView(this).apply {
             setFeatureTitle("Whitelist")
             setSummaryText("Zero-Trust apps")
+            setFeatureIcon(
+                R.drawable.ic_node_shield_check,
+                Color.parseColor("#047857"),
+                Color.parseColor("#ECFDF5")
+            )
             onClickListener = {
                 zoomCanvas.zoomInto(this)
                 postDelayed({
@@ -354,6 +375,11 @@ class MainActivity : Activity() {
         nuclearCircle = com.jo.selfcontrol.ultimate.ui.FeatureCircleView(this).apply {
             setFeatureTitle("Nuclear")
             setSummaryText("Total block")
+            setFeatureIcon(
+                R.drawable.ic_node_flame,
+                Color.parseColor("#BE123C"),
+                Color.parseColor("#FFF1F2")
+            )
             onClickListener = { zoomCanvas.zoomInto(this) }
         }
         nuclearCircle.addContent(sectionTitleWithHelp("Nuclear Mode", HELP_NUCLEAR))
@@ -399,6 +425,11 @@ class MainActivity : Activity() {
         partialAccessCircle = com.jo.selfcontrol.ultimate.ui.FeatureCircleView(this).apply {
             setFeatureTitle("Partial Access")
             setSummaryText("In-app channels")
+            setFeatureIcon(
+                R.drawable.ic_node_scissors,
+                Color.parseColor("#0369A1"),
+                Color.parseColor("#F0F9FF")
+            )
             onClickListener = { zoomCanvas.zoomInto(this) }
         }
         val partialAccessHeader = LinearLayout(this).apply {
