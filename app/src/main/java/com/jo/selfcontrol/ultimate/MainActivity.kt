@@ -373,8 +373,8 @@ class MainActivity : Activity() {
         //  SATELLITE 4: Nuclear Mode (bottom-right)
         // =============================================
         nuclearCircle = com.jo.selfcontrol.ultimate.ui.FeatureCircleView(this).apply {
-            setFeatureTitle("Nuclear")
-            setSummaryText("Total block")
+            setFeatureTitle("Focus")
+            setSummaryText("Deep work lock")
             setFeatureIcon(
                 R.drawable.ic_node_flame,
                 Color.parseColor("#BE123C"),
@@ -382,7 +382,7 @@ class MainActivity : Activity() {
             )
             onClickListener = { zoomCanvas.zoomInto(this) }
         }
-        nuclearCircle.addContent(sectionTitleWithHelp("Nuclear Mode", HELP_NUCLEAR))
+        nuclearCircle.addContent(sectionTitleWithHelp("Focus Mode", HELP_NUCLEAR))
         nuclearStatusContainer = createContainer().apply { visibility = View.GONE }
         nuclearCountdownText = TextView(this).apply {
             textSize = 22f
@@ -402,7 +402,7 @@ class MainActivity : Activity() {
 
         nuclearSetupContainer = createContainer().apply { visibility = View.VISIBLE }
         nuclearSetupContainer.addView(android.widget.Button(this@MainActivity).apply {
-            text = "Activate Nuclear Mode"
+            text = "Activate Focus Mode"
             textSize = 16f
             setTextColor(Color.WHITE)
             background = roundedBackground(Color.RED)
@@ -3606,14 +3606,14 @@ class MainActivity : Activity() {
                     setPadding(0, dp(4), 0, dp(6))
                 })
                 controls.addView(Button(this).apply {
-                    text = "Keep Nuclear Mode"
+                    text = "Keep Focus Mode"
                     setTextColor(Color.WHITE)
                     background = roundedBackground(Color.parseColor("#333333"))
                     setOnClickListener { LimitService.cancelPendingNuclearCancel() }
                 })
             } else {
                 controls.addView(Button(this).apply {
-                    text = "Request Nuclear Cancel (Delayed)"
+                    text = "Request Focus Cancel (Delayed)"
                     setTextColor(Color.WHITE)
                     background = roundedBackground(Color.parseColor("#D32F2F"))
                     setOnClickListener {
@@ -3724,7 +3724,7 @@ class MainActivity : Activity() {
         val durationText = formatTime((selectedDurationMs / 1000).toInt())
 
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-            .setTitle("Confirm Nuclear Mode")
+            .setTitle("Confirm Focus Mode")
             .setMessage(
                 "Block ${selectedNuclearApps.size} app(s) for $durationText?\n\n" +
                 "$appNames\n\n" +
@@ -3737,7 +3737,7 @@ class MainActivity : Activity() {
                     selectedNuclearApps.toList(),
                     selectedDurationMs
                 )
-                Toast.makeText(this, "Nuclear Mode Activated!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Focus Mode Activated!", Toast.LENGTH_SHORT).show()
             }
             .setNeutralButton("💾 Save as preset", null)
             .setNegativeButton("Cancel", null)
@@ -3769,7 +3769,7 @@ class MainActivity : Activity() {
         }
 
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog)
-            .setTitle("Activate Nuclear Mode")
+            .setTitle("Activate Focus Mode")
             .setItems(labels.toTypedArray()) { _, which ->
                 if (which == 0) {
                     showNuclearSetupDialog()
@@ -4140,26 +4140,25 @@ class MainActivity : Activity() {
     }
 
     /**
-     * Section title with a small ⓘ help button that opens a styled explanation dialog.
+     * Compact help button shown under the card header (avoids duplicating the circle title).
      */
+    @Suppress("UNUSED_PARAMETER")
     private fun sectionTitleWithHelp(text: String, helpContent: HelpContent): LinearLayout {
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(2), 0, dp(10))
 
             addView(TextView(this@MainActivity).apply {
-                this.text = text
-                textSize = 18f
-                setTextColor(Color.parseColor("#BB86FC"))
-                typeface = Typeface.DEFAULT_BOLD
-                setPadding(dp(4), dp(16), 0, dp(8))
-            })
-
-            addView(TextView(this@MainActivity).apply {
-                this.text = "ⓘ"
-                textSize = 16f
-                setTextColor(Color.parseColor("#666666"))
-                setPadding(dp(8), dp(14), dp(4), dp(8))
+                this.text = "ⓘ  How it works"
+                textSize = 12.5f
+                setTextColor(Color.parseColor("#475569"))
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.parseColor("#F1F5F9"))
+                    cornerRadius = dp(20).toFloat()
+                }
+                setPadding(dp(12), dp(6), dp(12), dp(6))
                 setOnClickListener { showFeatureHelpDialog(helpContent) }
             })
         }
@@ -4240,11 +4239,11 @@ class MainActivity : Activity() {
     )
 
     private val HELP_NUCLEAR = HelpContent(
-        title = "Nuclear Mode",
-        emoji = "☢️",
+        title = "Focus Mode",
+        emoji = "🔥",
         summary = "The ultimate focus mode. Block selected apps for a fixed duration with NO way to undo it.",
         steps = listOf(
-            "Tap 'Activate Nuclear Mode'.",
+            "Tap 'Activate Focus Mode'.",
             "Select the apps you want to block.",
             "Choose how long (30min, 1h, 2h, 4h, or custom).",
             "Confirm — this action is IRREVERSIBLE.",

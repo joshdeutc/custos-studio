@@ -94,7 +94,8 @@ class FeatureCircleView @JvmOverloads constructor(
             orientation = LinearLayout.VERTICAL
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(60, 140, 60, 80)
+            val density = context.resources.displayMetrics.density
+            setPadding((22 * density).toInt(), (58 * density).toInt(), (22 * density).toInt(), (32 * density).toInt())
         }
 
         scrollView?.addView(contentLayout)
