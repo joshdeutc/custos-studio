@@ -419,10 +419,7 @@ object RemoteDiagServer {
 
     private fun logicalDayStartMillis(): Long {
         val cal = Calendar.getInstance()
-        if (cal.get(Calendar.HOUR_OF_DAY) < 2) {
-            cal.add(Calendar.DAY_OF_YEAR, -1)
-        }
-        cal.set(Calendar.HOUR_OF_DAY, 2)
+        cal.set(Calendar.HOUR_OF_DAY, 0)
         cal.set(Calendar.MINUTE, 0)
         cal.set(Calendar.SECOND, 0)
         cal.set(Calendar.MILLISECOND, 0)

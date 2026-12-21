@@ -3461,7 +3461,7 @@ class MainActivity : Activity() {
                 "⏸ cooldown until ${formatClockTime(s.cooldownEndsAtMs)} · ${s.sessionsUsed}/${s.maxSessionsPerDay} today"
             }
             SessionManager.Status.State.DAILY_EXHAUSTED -> {
-                "✗ ${s.sessionsUsed}/${s.maxSessionsPerDay} sessions · resets at 02:00"
+                "✗ ${s.sessionsUsed}/${s.maxSessionsPerDay} sessions · resets at 00:00"
             }
             SessionManager.Status.State.READY -> {
                 "○ ${s.sessionsUsed}/${s.maxSessionsPerDay} sessions today · ready"
@@ -4199,7 +4199,7 @@ class MainActivity : Activity() {
             "Tap the + button to add an app.",
             "Set a daily time allowance (e.g. 30 minutes).",
             "Time counts only while the app is open in the foreground.",
-            "When time runs out, the app is blocked until the 2:00 AM reset."
+            "When time runs out, the app is blocked until midnight (00:00)."
         ),
         tip = "Notifications from blocked apps are hidden and come back when unblocked.",
         demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.APP_LIMITS

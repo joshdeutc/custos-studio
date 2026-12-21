@@ -55,10 +55,10 @@ class DailyResetReceiver : BroadcastReceiver() {
             )
         }
 
-        /** Next 02:00:30 wall-clock. The 30s offset gives the service a moment to wake. */
+        /** Next 00:00:30 wall-clock (midnight). The 30s offset gives the service a moment to wake. */
         private fun nextResetMillis(): Long {
             val cal = Calendar.getInstance().apply {
-                set(Calendar.HOUR_OF_DAY, 2)
+                set(Calendar.HOUR_OF_DAY, 0)
                 set(Calendar.MINUTE, 0)
                 set(Calendar.SECOND, 30)
                 set(Calendar.MILLISECOND, 0)

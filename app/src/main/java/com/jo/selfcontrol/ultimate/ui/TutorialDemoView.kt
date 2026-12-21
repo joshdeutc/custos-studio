@@ -244,7 +244,7 @@ class TutorialDemoView @JvmOverloads constructor(
         // Status pill
         val statusBg = if (isBlocked) Color.parseColor("#FFF1F2") else Color.parseColor("#EEF2FF")
         val statusFg = if (isBlocked) Color.parseColor("#BE123C") else Color.parseColor("#4F46E5")
-        val label = if (isBlocked) "🔒 Blocked until 2:00 AM reset" else "⏱ Counting foreground time..."
+        val label = if (isBlocked) "🔒 Blocked until midnight (00:00)" else "⏱ Counting foreground time..."
         drawPill(canvas, w / 2f, h - dp(40f), barW, dp(24f), statusBg, statusFg, label, 10.5f)
     }
 

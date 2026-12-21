@@ -34,12 +34,8 @@ class LimitService : Service() {
         private const val A11Y_STARTUP_GRACE_PERIOD_MS = 15_000L
 
         fun dayStartMillis(): Long {
-            val cal = Calendar.getInstance()
-            if (cal.get(Calendar.HOUR_OF_DAY) < 2) {
-                cal.add(Calendar.DATE, -1)
-            }
-            cal.apply {
-                set(Calendar.HOUR_OF_DAY, 2)
+            val cal = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 0)
                 set(Calendar.MINUTE, 0)
                 set(Calendar.SECOND, 0)
                 set(Calendar.MILLISECOND, 0)
@@ -269,9 +265,7 @@ class LimitService : Service() {
             Thread {
                 Thread.sleep(1000)
                 Handler(Looper.getMainLooper()).post {
-                    trackingDay = Calendar.getInstance().apply {
-                        add(Calendar.HOUR_OF_DAY, -2)
-                    }.get(Calendar.DAY_OF_YEAR)
+                    trackingDay = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
 
                     // Only query UsageStatsManager on true cold start (no persisted state
                     // for the current logical day). Restored state is more reliable than
@@ -332,7 +326,6 @@ class LimitService : Service() {
         enforceNuclearNotificationMuting()
 
         val calReset = Calendar.getInstance()
-        calReset.add(Calendar.HOUR_OF_DAY, -2)
         val logicalToday = calReset.get(Calendar.DAY_OF_YEAR)
         if (logicalToday != trackingDay) {
             trackingDay = logicalToday
@@ -581,7 +574,6 @@ class LimitService : Service() {
         }
         val limit = limitsByPackage[packageName] ?: return false
         val calDw = Calendar.getInstance()
-        calDw.add(Calendar.HOUR_OF_DAY, -2)
         val dayOfWeek = calDw.get(Calendar.DAY_OF_WEEK) - 1
         if (dayOfWeek !in limit.allowedDays) return true
         if (!limit.allDay) {
