@@ -43,6 +43,7 @@ class MainActivity : Activity() {
     private var isManualGuideOpen = false
     private lateinit var dashboardContainer: LinearLayout
     private lateinit var delayContainer: LinearLayout
+    private lateinit var adBannerHost: LinearLayout
     private lateinit var nuclearStatusContainer: LinearLayout
     private lateinit var nuclearSetupContainer: LinearLayout
     private lateinit var nuclearCountdownText: TextView
@@ -248,8 +249,16 @@ class MainActivity : Activity() {
             onClickListener = { zoomCanvas.zoomInto(this) }
         }
         delayContainer = createContainer()
+        adBannerHost = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, dp(8), 0, dp(8)) }
+        }
         securityCircle.addContent(sectionTitleWithHelp("Security & Delay", HELP_DELAY))
         securityCircle.addContent(delayContainer)
+        securityCircle.addContent(adBannerHost)
 
         // =============================================
         //  SATELLITE 1: App Limits (top-left)
@@ -607,7 +616,7 @@ class MainActivity : Activity() {
         // Delay Config
         val delayText = TextView(this).apply {
             text = "Current Delay: ${formatTime(effectiveDelay)} (base ${formatTime(delayState.globalDelaySeconds)})"
-            setTextColor(Color.WHITE)
+            setTextColor(Color.parseColor("#0F172A"))
             textSize = 16f
             setPadding(0, dp(8), 0, dp(8))
         }
@@ -662,7 +671,7 @@ class MainActivity : Activity() {
         }
         proCard.addView(TextView(this).apply {
             text = if (isPro) "✅ Custos Pro Active — Ads Removed" else "✨ Custos Free Edition"
-            setTextColor(Color.parseColor(if (isPro) "#69F0AE" else "#FFFFFF"))
+            setTextColor(Color.parseColor(if (isPro) "#047857" else "#0F172A"))
             textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
         })
@@ -683,7 +692,7 @@ class MainActivity : Activity() {
                 proCard.addView(Button(this).apply {
                     text = "Ad Privacy Choices (GDPR)"
                     background = roundedBackground(Color.parseColor("#4F46E5"))
-                    setTextColor(Color.parseColor("#475569"))
+                    setTextColor(Color.WHITE)
                     val lp = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
@@ -697,7 +706,7 @@ class MainActivity : Activity() {
             proCard.addView(Button(this).apply {
                 text = if (isPro) "[DEBUG] Switch to Free (Test Ads)" else "[DEBUG] Simulate Pro Unlock"
                 background = roundedBackground(Color.parseColor("#F1F5F9"))
-                setTextColor(Color.parseColor("#80CBC4"))
+                setTextColor(Color.parseColor("#4F46E5"))
                 val lp = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -711,15 +720,9 @@ class MainActivity : Activity() {
         }
         delayContainer.addView(proCard)
 
-        val bannerHost = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, dp(6), 0, dp(6)) }
+        if (::adBannerHost.isInitialized) {
+            MonetizationManager.syncBannerInto(this, adBannerHost)
         }
-        delayContainer.addView(bannerHost)
-        MonetizationManager.syncBannerInto(this, bannerHost)
 
         if (delayState.delaySchedule.isNotEmpty()) {
             delayContainer.addView(TextView(this).apply {
