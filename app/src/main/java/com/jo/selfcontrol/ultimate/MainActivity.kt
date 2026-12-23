@@ -558,6 +558,26 @@ class MainActivity : Activity() {
 
         rootContainer.addView(zoomCanvas)
 
+        // Floating "? Guide" pill at the top-right of the Hub for beginners
+        val guideBtn = TextView(this).apply {
+            text = "ⓘ  Guide"
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#F4F4F5"))
+            background = roundedBackground(Color.parseColor("#1C1C21"))
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            elevation = 6f * resources.displayMetrics.density
+            setOnClickListener { showFullWalkthroughDialog() }
+        }
+        zoomCanvas.addView(guideBtn, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.END
+            topMargin = dp(14)
+            marginEnd = dp(16)
+        })
+
         setupScreenManager = SetupScreenManager(this) {
             dismissSetupScreen()
         }
@@ -2064,8 +2084,9 @@ class MainActivity : Activity() {
             } else {
                 buttonRow.addView(Button(this@MainActivity).apply {
                     text = "Edit"
+                    isAllCaps = false
                     setTextColor(Color.WHITE)
-                    background = roundedBackground(Color.parseColor("#DC2626"))
+                    background = roundedBackground(Color.parseColor("#27272A"))
                     layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                         marginEnd = dp(4)
                     }
@@ -2260,11 +2281,13 @@ class MainActivity : Activity() {
                 minValue = 0
                 maxValue = 23
                 value = defH
+                setFormatter { String.format(java.util.Locale.US, "%02d", it) }
             }
             val m = NumberPicker(this).apply {
                 minValue = 0
                 maxValue = 59
                 value = defM
+                setFormatter { String.format(java.util.Locale.US, "%02d", it) }
             }
             row.addView(h)
             row.addView(TextView(this).apply {
@@ -4394,31 +4417,52 @@ class MainActivity : Activity() {
     }
 
     private fun showFullWalkthroughDialog() {
-        val allHelp = listOf(HELP_DELAY, HELP_APP_LIMITS, HELP_CURFEW, HELP_NUCLEAR)
+        val allHelp = listOf(
+            HELP_DELAY,
+            HELP_APP_LIMITS,
+            HELP_CURFEW,
+            HELP_WHITELIST,
+            HELP_NUCLEAR,
+            HELP_PARTIAL_ACCESS
+        )
         var currentPage = 0
 
-        fun buildPage(help: HelpContent): LinearLayout {
+        fun buildPage(help: HelpContent): ScrollView {
+            val scroll = ScrollView(this).apply {
+                isVerticalScrollBarEnabled = false
+            }
             val page = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(24), dp(16), dp(24), dp(8))
+                setPadding(dp(20), dp(12), dp(20), dp(8))
             }
 
             // Emoji + title
             page.addView(TextView(this).apply {
                 text = "${help.emoji}  ${help.title}"
-                textSize = 22f
+                textSize = 20f
                 setTextColor(Color.WHITE)
                 typeface = Typeface.DEFAULT_BOLD
                 gravity = Gravity.CENTER
-                setPadding(0, dp(8), 0, dp(16))
+                setPadding(0, dp(4), 0, dp(10))
             })
+
+            // Live animated mini-demo (like a looping GIF inside the dialog)
+            if (help.demoType != null) {
+                page.addView(com.jo.selfcontrol.ultimate.ui.TutorialDemoView(this).apply {
+                    demoType = help.demoType
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = dp(12) }
+                })
+            }
 
             // Summary
             page.addView(TextView(this).apply {
                 text = help.summary
-                textSize = 15f
+                textSize = 14f
                 setTextColor(Color.parseColor("#D4D4D8"))
-                setPadding(0, 0, 0, dp(12))
+                setPadding(0, 0, 0, dp(10))
             })
 
             // Steps
@@ -4429,9 +4473,9 @@ class MainActivity : Activity() {
                     span.setSpan(ForegroundColorSpan(Color.parseColor("#EF4444")), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     span.setSpan(StyleSpan(Typeface.BOLD), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     this.text = span
-                    textSize = 14f
+                    textSize = 13f
                     setTextColor(Color.parseColor("#A1A1AA"))
-                    setPadding(dp(4), dp(3), 0, dp(3))
+                    setPadding(dp(4), dp(2), 0, dp(2))
                 })
             }
 
@@ -4441,7 +4485,7 @@ class MainActivity : Activity() {
                 background = roundedBackground(Color.parseColor("#0F2418"))
                 setPadding(dp(12), dp(10), dp(12), dp(10))
                 val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                lp.topMargin = dp(12)
+                lp.topMargin = dp(10)
                 layoutParams = lp
             }
             tipBox.addView(TextView(this).apply {
@@ -4451,7 +4495,7 @@ class MainActivity : Activity() {
             })
             tipBox.addView(TextView(this).apply {
                 text = help.tip
-                textSize = 13f
+                textSize = 12f
                 setTextColor(Color.parseColor("#22C55E"))
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
@@ -4461,13 +4505,14 @@ class MainActivity : Activity() {
             page.addView(TextView(this).apply {
                 val pageNum = allHelp.indexOf(help) + 1
                 text = "$pageNum / ${allHelp.size}"
-                textSize = 13f
-                setTextColor(Color.parseColor("#666666"))
+                textSize = 12f
+                setTextColor(Color.parseColor("#71717A"))
                 gravity = Gravity.CENTER
-                setPadding(0, dp(16), 0, dp(4))
+                setPadding(0, dp(12), 0, dp(4))
             })
 
-            return page
+            scroll.addView(page)
+            return scroll
         }
 
         val container = FrameLayout(this)

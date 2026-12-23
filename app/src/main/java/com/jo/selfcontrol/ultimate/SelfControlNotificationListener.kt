@@ -120,7 +120,13 @@ class SelfControlNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         instance = this
-        Log.i(TAG, "NotificationListener connected")
+        val restored = BlockedNotificationManager.getCurrentlyMutedBySelfControl(this)
+        if (restored.isNotEmpty()) {
+            mutedPackages.addAll(restored)
+            Log.i(TAG, "NotificationListener connected — restored ${restored.size} muted package(s)")
+        } else {
+            Log.i(TAG, "NotificationListener connected")
+        }
     }
 
     override fun onListenerDisconnected() {
