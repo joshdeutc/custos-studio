@@ -348,7 +348,7 @@ class SetupScreenManager(
             title = "5. Do Not Disturb Access",
             badge = "OPTIONAL",
             badgeColor = Color.parseColor("#757575"),
-            subtitle = "Automatically enables Do Not Disturb mode during scheduled curfews and Nuclear Mode.",
+            subtitle = "Automatically enables Do Not Disturb mode during scheduled curfews and Focus Mode.",
             actionLabel = "Enable",
             onAction = { PermissionHelper.requestNotificationPolicyPermission(activity) }
         )
@@ -446,15 +446,17 @@ class SetupScreenManager(
             setPadding(0, 0, dp(10), 0)
         }
         val titleCol = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.START
+            val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dp(8)
+            }
             layoutParams = lp
         }
         val titleView = TextView(activity).apply {
             text = title
-            setTextColor(Color.WHITE)
-            textSize = 15.5f
+            setTextColor(Color.parseColor("#F4F4F5"))
+            textSize = 15f
             typeface = Typeface.DEFAULT_BOLD
         }
         val badgeView = TextView(activity).apply {
@@ -463,11 +465,12 @@ class SetupScreenManager(
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(badgeColor)
             background = roundedBackground(Color.argb(40, Color.red(badgeColor), Color.green(badgeColor), Color.blue(badgeColor)), 6)
-            setPadding(dp(6), dp(2), dp(6), dp(2))
+            setPadding(dp(7), dp(2), dp(7), dp(2))
+            visibility = if (badge.isBlank()) View.GONE else View.VISIBLE
             val lp = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(dp(8), 0, 0, 0) }
+            ).apply { setMargins(0, dp(4), 0, 0) }
             layoutParams = lp
         }
         titleCol.addView(titleView)

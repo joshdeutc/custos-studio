@@ -113,7 +113,22 @@ class MainActivity : Activity() {
         requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
         Log.i(TAG, "MainActivity started")
         LimitService.start(this)
-        setContentView(buildUI())
+        val rootView = buildUI().apply {
+            fitsSystemWindows = true
+            setBackgroundColor(Color.parseColor("#09090B"))
+        }
+        setContentView(rootView)
+        window.statusBarColor = Color.parseColor("#09090B")
+        window.navigationBarColor = Color.parseColor("#09090B")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.decorView.post {
+                window.insetsController?.setSystemBarsAppearance(
+                    0,
+                    android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                        android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                )
+            }
+        }
         registerBackNavigationHandler()
         Thread {
             try {
