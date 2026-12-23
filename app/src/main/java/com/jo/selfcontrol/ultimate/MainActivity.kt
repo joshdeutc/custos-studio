@@ -639,7 +639,7 @@ class MainActivity : Activity() {
 
         val editDelayBtn = Button(this).apply {
             text = "Change Delay"
-            background = roundedBackground(Color.parseColor("#A1A1AA"))
+            background = roundedBackground(Color.parseColor("#27272A"))
             setTextColor(Color.WHITE)
             setOnClickListener { showChangeDelayDialog() }
         }
@@ -647,7 +647,7 @@ class MainActivity : Activity() {
 
         delayContainer.addView(Button(this).apply {
             text = "Add Scheduled Delay Rule"
-            background = roundedBackground(Color.parseColor("#A1A1AA"))
+            background = roundedBackground(Color.parseColor("#27272A"))
             setTextColor(Color.WHITE)
             setOnClickListener { showAddDelayScheduleRuleDialog() }
         })
@@ -1058,7 +1058,7 @@ class MainActivity : Activity() {
                 })
                 delayContainer.addView(Button(this).apply {
                     text = "Lock Settings"
-                    background = roundedBackground(Color.parseColor("#A1A1AA"))
+                    background = roundedBackground(Color.parseColor("#27272A"))
                     setTextColor(Color.WHITE)
                     setOnClickListener { DelayManager.cancelSettingsUnlock(this@MainActivity) }
                 })
@@ -1085,7 +1085,7 @@ class MainActivity : Activity() {
                 layoutParams = lp
                 if (eligibility.first) {
                     text = "Request Settings Unlock (to Uninstall)"
-                    background = roundedBackground(Color.parseColor("#A1A1AA"))
+                    background = roundedBackground(Color.parseColor("#27272A"))
                     setTextColor(Color.WHITE)
                     setOnClickListener {
                         val res = DelayManager.requestSettingsUnlock(this@MainActivity)
@@ -2211,7 +2211,7 @@ class MainActivity : Activity() {
         wrap.addView(Button(this).apply {
             text = "Select days"
             setTextColor(Color.WHITE)
-            background = roundedBackground(Color.parseColor("#A1A1AA"))
+            background = roundedBackground(Color.parseColor("#27272A"))
             setOnClickListener {
                 AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle("Curfew days")
@@ -3626,7 +3626,7 @@ class MainActivity : Activity() {
                 controls.addView(Button(this).apply {
                     text = "Keep Focus Mode"
                     setTextColor(Color.WHITE)
-                    background = roundedBackground(Color.parseColor("#A1A1AA"))
+                    background = roundedBackground(Color.parseColor("#27272A"))
                     setOnClickListener { LimitService.cancelPendingNuclearCancel() }
                 })
             } else {
@@ -4126,7 +4126,7 @@ class MainActivity : Activity() {
             text = "Change"
             textSize = 12f
             setTextColor(Color.WHITE)
-            background = roundedBackground(Color.parseColor("#A1A1AA"))
+            background = roundedBackground(Color.parseColor("#27272A"))
             setOnClickListener {
                 showProtectionTimerDialog(current) { picked ->
                     current = picked
@@ -4487,15 +4487,17 @@ class MainActivity : Activity() {
     private fun roundedBackground(color: Int): GradientDrawable {
         return GradientDrawable().apply {
             setColor(color)
-            if (color == Color.WHITE || color == Color.parseColor("#F8FAFC") || color == Color.parseColor("#1C1C21")) {
+            if (color == Color.parseColor("#141417") || color == Color.parseColor("#1C1C21")) {
                 setStroke((1f * resources.displayMetrics.density).toInt().coerceAtLeast(1), Color.parseColor("#27272A"))
+            } else if (color == Color.parseColor("#27272A")) {
+                setStroke((1f * resources.displayMetrics.density).toInt().coerceAtLeast(1), Color.parseColor("#3F3F46"))
             }
             cornerRadius = 12f * resources.displayMetrics.density
         }
     }
 
     // ──────────────────────────────────────
-    //  Dialog Styling (uniform light theme)
+    //  Dialog Styling (uniform black & red theme)
     // ──────────────────────────────────────
 
     private fun forceNumberPickerWhite(picker: NumberPicker) {
@@ -4934,7 +4936,7 @@ class MainActivity : Activity() {
                             text = "Timer"
                             textSize = 12f
                             setTextColor(Color.WHITE)
-                            background = roundedBackground(Color.parseColor("#A1A1AA"))
+                            background = roundedBackground(Color.parseColor("#27272A"))
                             setOnClickListener {
                                 showProtectionTimerDialog(rule.protectionDelaySec) { picked ->
                                     val outcome = ScreenRuleManager.requestUpdateProtectionDelay(this@MainActivity, rule.name, picked)
