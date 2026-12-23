@@ -12,8 +12,13 @@
                 android:startY="0"
                 android:endX="108"
                 android:endY="108"
-                android:startColor="#6366F1"
-                android:endColor="#9333EA" />
+                android:startColor="#0A0A0C"
+                android:endColor="#1A090D" />
         </aapt:attr>
     </path>
+    <path
+        android:pathData="M14,14h80v80h-80z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#3F1D24"
+        android:fillColor="#00000000" />
 </vector>

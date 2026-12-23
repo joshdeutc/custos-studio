@@ -1,4 +1,4 @@
-package com.jo.selfcontrol.ultimate
+﻿package com.jo.selfcontrol.ultimate
 
 import android.app.Activity
 import android.graphics.Color
@@ -76,13 +76,13 @@ class SetupScreenManager(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
-            setBackgroundColor(Color.BLACK)
+            setBackgroundColor(Color.parseColor("#09090B"))
             isVerticalScrollBarEnabled = false
         }
 
         contentContainer = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(48), dp(20), dp(48))
+            setPadding(dp(20), dp(48), dp(20), dp(96))
         }
         rootView.addView(contentContainer)
 
@@ -126,7 +126,7 @@ class SetupScreenManager(
     private fun buildRestrictedSettingsSection() {
         val card = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            background = roundedBackground(Color.parseColor("#15171C"), 18, Color.parseColor("#2A2E39"), 1)
+            background = roundedBackground(Color.parseColor("#141417"), 18, Color.parseColor("#3F1D24"), 1)
             setPadding(dp(18), dp(18), dp(18), dp(18))
         }
 
@@ -141,7 +141,7 @@ class SetupScreenManager(
         }
         val cardTitle = TextView(activity).apply {
             text = "Restricted Settings (Android 13+)"
-            setTextColor(Color.parseColor("#FFCC00"))
+            setTextColor(Color.parseColor("#EF4444"))
             textSize = 17f
             typeface = Typeface.DEFAULT_BOLD
         }
@@ -193,7 +193,7 @@ class SetupScreenManager(
         // Brand instruction box
         val instructionBox = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            background = roundedBackground(Color.parseColor("#1C202A"), 12)
+            background = roundedBackground(Color.parseColor("#1C1C21"), 12)
             setPadding(dp(14), dp(14), dp(14), dp(14))
         }
         brandInstructionsText = TextView(activity).apply {
@@ -207,7 +207,7 @@ class SetupScreenManager(
         // Direct App Settings button
         val appSettingsBtn = Button(activity).apply {
             text = "⚙️ Open Custos App Settings"
-            background = roundedBackground(Color.parseColor("#2F3BFF"), 12)
+            background = roundedBackground(Color.parseColor("#DC2626"), 12)
             setTextColor(Color.WHITE)
             textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
@@ -244,7 +244,7 @@ class SetupScreenManager(
                 pill.background = roundedBackground(Color.WHITE, 16)
                 pill.setTextColor(Color.BLACK)
             } else {
-                pill.background = roundedBackground(Color.parseColor("#232733"), 16)
+                pill.background = roundedBackground(Color.parseColor("#1C1C21"), 16)
                 pill.setTextColor(Color.parseColor("#8E92A4"))
             }
         }
@@ -252,7 +252,7 @@ class SetupScreenManager(
         brandInstructionsText.text = when (selectedBrand) {
             PermissionHelper.DeviceBrand.PIXEL ->
                 "📱 On Google Pixel / Stock Android:\n\n" +
-                        "1. ⚠️ FIRST OF ALL: Tap the blue button below \"Open Custos App Settings\".\n" +
+                        "1. ⚠️ FIRST OF ALL: Tap the red button below \"Open Custos App Settings\".\n" +
                         "2. At the top right, tap the 3-dot menu (⋮) > \"Allow restricted settings\" (confirm with your PIN or fingerprint).\n" +
                         "   (Essential: otherwise Android blocks access to Notifications, Battery, and Accessibility).\n" +
                         "3. Return to Custos and grant permissions 1 to 5 (Usage Access, Notifications, Unrestricted Battery).\n" +
@@ -299,7 +299,7 @@ class SetupScreenManager(
             icon = "⏱️",
             title = "1. Usage Access",
             badge = "REQUIRED",
-            badgeColor = Color.parseColor("#FF5252"),
+            badgeColor = Color.parseColor("#EF4444"),
             subtitle = "Needed to measure time spent in each app and enforce your daily limits.",
             actionLabel = "Allow",
             onAction = { PermissionHelper.requestUsageStatsPermission(activity) }
@@ -311,7 +311,7 @@ class SetupScreenManager(
             icon = "🔔",
             title = "2. App Notifications",
             badge = "REQUIRED",
-            badgeColor = Color.parseColor("#FF5252"),
+            badgeColor = Color.parseColor("#EF4444"),
             subtitle = "Keeps the background protection service active and displays time alerts.",
             actionLabel = "Allow",
             onAction = { PermissionHelper.requestPostNotificationsPermission(activity) }
@@ -323,7 +323,7 @@ class SetupScreenManager(
             icon = "⚡",
             title = "3. Unrestricted Battery",
             badge = "RECOMMENDED",
-            badgeColor = Color.parseColor("#2F3BFF"),
+            badgeColor = Color.parseColor("#DC2626"),
             subtitle = "Prevents Android from stopping the protection service during deep sleep.",
             actionLabel = "Configure",
             onAction = { PermissionHelper.requestIgnoreBatteryOptimizations(activity) }
@@ -335,7 +335,7 @@ class SetupScreenManager(
             icon = "🔕",
             title = "4. Notification Access",
             badge = "RECOMMENDED",
-            badgeColor = Color.parseColor("#2F3BFF"),
+            badgeColor = Color.parseColor("#DC2626"),
             subtitle = "Allows Custos to mute and hide notifications from apps blocked by a curfew.",
             actionLabel = "Enable",
             onAction = { PermissionHelper.requestNotificationListenerPermission(activity) }
@@ -386,7 +386,7 @@ class SetupScreenManager(
             icon = "🛡️",
             title = "6. Accessibility Service",
             badge = "ENABLE LAST",
-            badgeColor = Color.parseColor("#FF5252"),
+            badgeColor = Color.parseColor("#EF4444"),
             subtitle = "Blocks access to limited apps, enforces curfews, and protects your configured settings.",
             actionLabel = "Enable",
             onAction = { showAccessibilityDisclosureDialog() }
@@ -426,7 +426,7 @@ class SetupScreenManager(
     ): PermissionRow {
         val container = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            background = roundedBackground(Color.parseColor("#14161C"), 14, Color.parseColor("#222631"), 1)
+            background = roundedBackground(Color.parseColor("#141417"), 14, Color.parseColor("#27272A"), 1)
             setPadding(dp(16), dp(14), dp(16), dp(14))
             val lp = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -482,7 +482,7 @@ class SetupScreenManager(
         }
         val actionBtn = Button(activity).apply {
             text = actionLabel
-            background = roundedBackground(Color.parseColor("#2F3BFF"), 10)
+            background = roundedBackground(Color.parseColor("#DC2626"), 10)
             setTextColor(Color.WHITE)
             textSize = 12.5f
             typeface = Typeface.DEFAULT_BOLD
@@ -517,7 +517,7 @@ class SetupScreenManager(
 
         statusBannerText = TextView(activity).apply {
             text = "Please grant all required permissions to continue..."
-            setTextColor(Color.parseColor("#FFCC00"))
+            setTextColor(Color.parseColor("#EF4444"))
             textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER_HORIZONTAL
@@ -581,11 +581,11 @@ class SetupScreenManager(
             finishButton.setTextColor(Color.BLACK)
         } else {
             statusBannerText.text = "⏳ ${mandatoryMissing.size} required step(s) remaining: ${mandatoryMissing.joinToString(", ")}"
-            statusBannerText.setTextColor(Color.parseColor("#FF5252"))
+            statusBannerText.setTextColor(Color.parseColor("#EF4444"))
             finishButton.isEnabled = false
             finishButton.alpha = 0.4f
             finishButton.text = "Setup incomplete"
-            finishButton.background = roundedBackground(Color.parseColor("#2A2E39"), 14)
+            finishButton.background = roundedBackground(Color.parseColor("#3F1D24"), 14)
             finishButton.setTextColor(Color.parseColor("#8E92A4"))
         }
     }
@@ -598,7 +598,7 @@ class SetupScreenManager(
         } else {
             row.statusText.visibility = View.GONE
             row.actionButton.visibility = View.VISIBLE
-            row.container.background = roundedBackground(Color.parseColor("#14161C"), 14, Color.parseColor("#222631"), 1)
+            row.container.background = roundedBackground(Color.parseColor("#141417"), 14, Color.parseColor("#27272A"), 1)
         }
     }
 }

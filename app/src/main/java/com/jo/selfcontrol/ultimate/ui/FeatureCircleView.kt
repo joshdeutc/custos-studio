@@ -20,36 +20,36 @@ class FeatureCircleView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
-    // Subtle refined border stroke
+    // Subtle crimson-slate border stroke
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#CBD5E1")
+        color = Color.parseColor("#3F1D24")
         style = Paint.Style.STROKE
         strokeWidth = 2.5f
     }
 
-    // Crisp white fill with subtle elevation shadow
+    // Dark obsidian card fill
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
+        color = Color.parseColor("#141417")
         style = Paint.Style.FILL
     }
 
-    // Soft tinted circular badge behind icon
+    // Soft crimson circular badge behind icon
     private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#EEF2FF")
+        color = Color.parseColor("#2A1215")
         style = Paint.Style.FILL
     }
 
-    // Title: dark slate
+    // Title: crisp off-white
     private val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#0F172A")
+        color = Color.parseColor("#F4F4F5")
         textSize = 42f
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
     }
 
-    // Subtitle: muted slate
+    // Subtitle: muted zinc
     private val subtitlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#64748B")
+        color = Color.parseColor("#A1A1AA")
         textSize = 22f
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create("sans-serif", Typeface.NORMAL)
@@ -58,9 +58,9 @@ class FeatureCircleView @JvmOverloads constructor(
     private var featureTitle = ""
     private var summaryText = ""
     private var featureIcon: Drawable? = null
-    private var accentColor: Int = Color.parseColor("#4F46E5")
-    private var badgeBgColor: Int = Color.parseColor("#EEF2FF")
-    private var strokeBaseColor: Int = Color.parseColor("#CBD5E1")
+    private var accentColor: Int = Color.parseColor("#EF4444")
+    private var badgeBgColor: Int = Color.parseColor("#2A1215")
+    private var strokeBaseColor: Int = Color.parseColor("#3F1D24")
     var summaryTextColor: Int? = null
         set(value) {
             field = value
@@ -177,7 +177,7 @@ class FeatureCircleView @JvmOverloads constructor(
         if (isZoomedIn) {
             // Zoomed: icon + title centered at top
             titlePaint.textSize = 18f * density
-            titlePaint.color = Color.parseColor("#0F172A")
+            titlePaint.color = Color.parseColor("#F4F4F5")
             val icon = featureIcon
             if (icon != null) {
                 val iconSize = (18f * density).toInt()
@@ -215,7 +215,7 @@ class FeatureCircleView @JvmOverloads constructor(
 
             var titleSize = if (isHub) 14.5f * density else 11.5f * density
             titlePaint.textSize = titleSize
-            titlePaint.color = Color.parseColor("#0F172A")
+            titlePaint.color = Color.parseColor("#F4F4F5")
             val maxTitleW = (Math.min(w, h) * 0.84f) - pad * 2
             val measuredTitleW = titlePaint.measureText(featureTitle)
             if (measuredTitleW > maxTitleW && measuredTitleW > 0) {
@@ -248,7 +248,7 @@ class FeatureCircleView @JvmOverloads constructor(
 
                 if (summaryText.isNotEmpty() && morphProgress < 0.3f) {
                     val subAlpha = (1f - morphProgress / 0.3f).coerceIn(0f, 1f)
-                    val baseColor = summaryTextColor ?: Color.parseColor("#64748B")
+                    val baseColor = summaryTextColor ?: Color.parseColor("#A1A1AA")
                     subtitlePaint.color = baseColor
                     subtitlePaint.alpha = (subAlpha * 230).toInt()
 
@@ -268,7 +268,7 @@ class FeatureCircleView @JvmOverloads constructor(
 
                 if (summaryText.isNotEmpty() && morphProgress < 0.3f) {
                     val subAlpha = (1f - morphProgress / 0.3f).coerceIn(0f, 1f)
-                    val baseColor = summaryTextColor ?: Color.parseColor("#64748B")
+                    val baseColor = summaryTextColor ?: Color.parseColor("#A1A1AA")
                     subtitlePaint.color = baseColor
                     subtitlePaint.alpha = (subAlpha * 230).toInt()
 

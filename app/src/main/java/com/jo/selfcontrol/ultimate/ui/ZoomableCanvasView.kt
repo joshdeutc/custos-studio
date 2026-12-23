@@ -43,19 +43,19 @@ class ZoomableCanvasView @JvmOverloads constructor(
     private var isFloating = false
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#CBD5E1")
+        color = Color.parseColor("#5C1D28")
         strokeWidth = 3f
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
     }
 
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#94A3B8")
+        color = Color.parseColor("#EF4444")
         style = Paint.Style.FILL
     }
 
     init {
-        setBackgroundColor(Color.parseColor("#F8FAFC"))
+        setBackgroundColor(Color.parseColor("#09090B"))
         clipChildren = false
         setWillNotDraw(false)
     }
