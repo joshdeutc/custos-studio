@@ -21,8 +21,10 @@ enum class TutorialDemoType {
 }
 
 /**
- * Lightweight looping vector animation shown inside each feature's "How it works" dialog,
- * like a mini video-game tutorial explaining the concept visually without static screenshots.
+ * Looping animated mini-smartphone walkthrough shown inside each feature's
+ * "How it works" dialog and the 6-page Beginner Guide.
+ * Simulates a fake phone + fake app + animated touch cursor tapping buttons
+ * so anyone immediately understands how each feature works — zero APK bloat.
  */
 class TutorialDemoView @JvmOverloads constructor(
     context: Context,
@@ -51,8 +53,17 @@ class TutorialDemoView @JvmOverloads constructor(
         style = Paint.Style.STROKE
         strokeWidth = dp(1.2f)
     }
-    private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#1C1C21")
+    private val phoneBodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#09090B")
+        style = Paint.Style.FILL
+    }
+    private val phoneBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#3F3F46")
+        style = Paint.Style.STROKE
+        strokeWidth = dp(2f)
+    }
+    private val phoneScreenPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#141417")
         style = Paint.Style.FILL
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -75,6 +86,8 @@ class TutorialDemoView @JvmOverloads constructor(
 
     private val rect = RectF()
     private val tmpRect = RectF()
+    private val phoneRect = RectF()
+    private val screenRect = RectF()
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -89,7 +102,7 @@ class TutorialDemoView @JvmOverloads constructor(
     private fun startAnim() {
         if (animator != null) return
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 4200L
+            duration = 4600L
             repeatCount = ValueAnimator.INFINITE
             interpolator = LinearInterpolator()
             addUpdateListener {
@@ -107,7 +120,7 @@ class TutorialDemoView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        val h = dp(156f).toInt()
+        val h = dp(186f).toInt()
         setMeasuredDimension(w, h)
     }
 
@@ -117,22 +130,71 @@ class TutorialDemoView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
 
-        // Soft rounded stage container
+        // Outer obsidian stage
         rect.set(dp(1f), dp(1f), w - dp(1f), h - dp(1f))
         canvas.drawRoundRect(rect, dp(16f), dp(16f), bgPaint)
         canvas.drawRoundRect(rect, dp(16f), dp(16f), borderPaint)
 
+        // Centered mini smartphone frame (left side of stage) with narration on right
+        val phoneW = dp(92f)
+        val phoneH = h - dp(24f)
+        val px = dp(16f)
+        val py = dp(12f)
+        phoneRect.set(px, py, px + phoneW, py + phoneH)
+        canvas.drawRoundRect(phoneRect, dp(14f), dp(14f), phoneBodyPaint)
+        canvas.drawRoundRect(phoneRect, dp(14f), dp(14f), phoneBorderPaint)
+
+        val padS = dp(4f)
+        screenRect.set(px + padS, py + dp(10f), px + phoneW - padS, py + phoneH - dp(8f))
+        canvas.drawRoundRect(screenRect, dp(9f), dp(9f), phoneScreenPaint)
+
+        // Tiny speaker notch
+        tmpRect.set(px + phoneW / 2f - dp(10f), py + dp(4f), px + phoneW / 2f + dp(10f), py + dp(6.5f))
+        fillPaint.color = Color.parseColor("#27272A")
+        canvas.drawRoundRect(tmpRect, dp(2f), dp(2f), fillPaint)
+
+        // Tiny home indicator bar
+        tmpRect.set(px + phoneW / 2f - dp(12f), py + phoneH - dp(5f), px + phoneW / 2f + dp(12f), py + phoneH - dp(3f))
+        canvas.drawRoundRect(tmpRect, dp(1.5f), dp(1.5f), fillPaint)
+
+        // Right-side explanation panel bounds
+        val infoX = px + phoneW + dp(16f)
+        val infoW = w - infoX - dp(14f)
+
         when (demoType) {
-            TutorialDemoType.DELAY -> drawDelayDemo(canvas, w, h)
-            TutorialDemoType.APP_LIMITS -> drawAppLimitsDemo(canvas, w, h)
-            TutorialDemoType.CURFEW -> drawCurfewDemo(canvas, w, h)
-            TutorialDemoType.WHITELIST -> drawWhitelistDemo(canvas, w, h)
-            TutorialDemoType.FOCUS -> drawFocusDemo(canvas, w, h)
-            TutorialDemoType.PARTIAL_ACCESS -> drawPartialAccessDemo(canvas, w, h)
+            TutorialDemoType.DELAY -> drawDelayPhoneDemo(canvas, screenRect, infoX, infoW, h)
+            TutorialDemoType.APP_LIMITS -> drawAppLimitsPhoneDemo(canvas, screenRect, infoX, infoW, h)
+            TutorialDemoType.CURFEW -> drawCurfewPhoneDemo(canvas, screenRect, infoX, infoW, h)
+            TutorialDemoType.WHITELIST -> drawWhitelistPhoneDemo(canvas, screenRect, infoX, infoW, h)
+            TutorialDemoType.FOCUS -> drawFocusPhoneDemo(canvas, screenRect, infoX, infoW, h)
+            TutorialDemoType.PARTIAL_ACCESS -> drawPartialAccessPhoneDemo(canvas, screenRect, infoX, infoW, h)
         }
     }
 
-    private fun drawPill(canvas: Canvas, cx: Float, cy: Float, pw: Float, ph: Float, bg: Int, fg: Int, label: String, textSizeDp: Float = 11f) {
+    private fun drawTapCursor(canvas: Canvas, cx: Float, cy: Float, pulse: Float) {
+        val p = pulse.coerceIn(0f, 1f)
+        // Expanding ripple
+        fillPaint.color = Color.argb(((1f - p) * 140).toInt(), 239, 68, 68)
+        canvas.drawCircle(cx, cy, dp(5f + p * 10f), fillPaint)
+        // Finger dot
+        fillPaint.color = Color.argb(230, 255, 255, 255)
+        canvas.drawCircle(cx, cy, dp(4.5f), fillPaint)
+        strokePaint.color = Color.parseColor("#EF4444")
+        strokePaint.strokeWidth = dp(1.6f)
+        canvas.drawCircle(cx, cy, dp(4.5f), strokePaint)
+    }
+
+    private fun drawPill(
+        canvas: Canvas,
+        cx: Float,
+        cy: Float,
+        pw: Float,
+        ph: Float,
+        bg: Int,
+        fg: Int,
+        label: String,
+        textSizeDp: Float = 9f
+    ) {
         tmpRect.set(cx - pw / 2f, cy - ph / 2f, cx + pw / 2f, cy + ph / 2f)
         fillPaint.color = bg
         canvas.drawRoundRect(tmpRect, ph / 2f, ph / 2f, fillPaint)
@@ -142,312 +204,351 @@ class TutorialDemoView @JvmOverloads constructor(
         canvas.drawText(label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
     }
 
-    // 1. DELAY: Left card "Tighten -> Instant", Right card "Relax -> Wait timer"
-    private fun drawDelayDemo(canvas: Canvas, w: Float, h: Float) {
-        val gap = dp(10f)
-        val cardW = (w - dp(32f) - gap) / 2f
-        val top = dp(20f)
-        val bot = h - dp(20f)
-
-        // Left card: Tighten (applied instantly in first half)
-        val lx = dp(16f)
-        tmpRect.set(lx, top, lx + cardW, bot)
-        canvas.drawRoundRect(tmpRect, dp(12f), dp(12f), cardPaint)
-        canvas.drawRoundRect(tmpRect, dp(12f), dp(12f), borderPaint)
-
-        val tightenActive = t < 0.5f
-        val leftCx = lx + cardW / 2f
-        textPaint.color = Color.parseColor("#F4F4F5")
-        textPaint.textSize = dp(12f)
-        canvas.drawText("Tighten rule", leftCx, top + dp(26f), textPaint)
-        subPaint.textSize = dp(10f)
-        canvas.drawText("60m → 30m", leftCx, top + dp(43f), subPaint)
-
-        val instantProgress = (t * 4f).coerceIn(0f, 1f)
-        val greenBg = if (tightenActive || instantProgress >= 1f) Color.parseColor("#0F2418") else Color.parseColor("#141417")
-        val greenFg = Color.parseColor("#22C55E")
-        drawPill(canvas, leftCx, bot - dp(28f), cardW - dp(22f), dp(26f), greenBg, greenFg, "✓ Instant", 11f)
-
-        // Right card: Relax (locked behind countdown ring)
-        val rx = lx + cardW + gap
-        tmpRect.set(rx, top, rx + cardW, bot)
-        canvas.drawRoundRect(tmpRect, dp(12f), dp(12f), cardPaint)
-        canvas.drawRoundRect(tmpRect, dp(12f), dp(12f), borderPaint)
-
-        val rightCx = rx + cardW / 2f
-        textPaint.color = Color.parseColor("#F4F4F5")
-        textPaint.textSize = dp(12f)
-        canvas.drawText("Relax / Delete", rightCx, top + dp(26f), textPaint)
-        subPaint.textSize = dp(10f)
-        canvas.drawText("30m → 60m", rightCx, top + dp(43f), subPaint)
-
-        // Animated ring
-        val cy = top + dp(76f)
-        val r = dp(16f)
-        strokePaint.strokeWidth = dp(4f)
-        strokePaint.color = Color.parseColor("#27272A")
-        canvas.drawCircle(rightCx, cy, r, strokePaint)
-        strokePaint.color = Color.parseColor("#EF4444")
-        tmpRect.set(rightCx - r, cy - r, rightCx + r, cy + r)
-        canvas.drawArc(tmpRect, -90f, t * 360f, false, strokePaint)
-        textPaint.color = Color.parseColor("#EF4444")
-        textPaint.textSize = dp(9f)
-        val minsLeft = ((1f - t) * 12f).toInt().coerceAtLeast(1)
-        canvas.drawText("${minsLeft}h", rightCx, cy + dp(3.2f), textPaint)
-    }
-
-    // 2. APP LIMITS: Daily budget bar filling up -> turns red & locks
-    private fun drawAppLimitsDemo(canvas: Canvas, w: Float, h: Float) {
-        val pad = dp(18f)
-        tmpRect.set(pad, dp(22f), w - pad, h - dp(22f))
-        canvas.drawRoundRect(tmpRect, dp(14f), dp(14f), cardPaint)
-        canvas.drawRoundRect(tmpRect, dp(14f), dp(14f), borderPaint)
-
-        val barL = pad + dp(18f)
-        val barR = w - pad - dp(18f)
-        val barW = barR - barL
-        val barTop = dp(76f)
-        val barH = dp(18f)
-
-        val fillP = (t * 1.25f).coerceIn(0f, 1f)
-        val isBlocked = fillP >= 0.99f
-        val mins = (fillP * 30f).toInt()
-
+    private fun drawInfoPanel(
+        canvas: Canvas,
+        x: Float,
+        w: Float,
+        h: Float,
+        stepTag: String,
+        title: String,
+        line1: String,
+        line2: String,
+        badgeText: String,
+        badgeBg: Int,
+        badgeFg: Int
+    ) {
+        val prevAlign = textPaint.textAlign
         textPaint.textAlign = Paint.Align.LEFT
-        textPaint.color = Color.parseColor("#F4F4F5")
-        textPaint.textSize = dp(13f)
-        canvas.drawText("Social App", barL, dp(50f), textPaint)
+        subPaint.textAlign = Paint.Align.LEFT
 
-        textPaint.textAlign = Paint.Align.RIGHT
-        textPaint.color = if (isBlocked) Color.parseColor("#F87171") else Color.parseColor("#EF4444")
-        textPaint.textSize = dp(12f)
-        canvas.drawText(if (isBlocked) "30 / 30 min • Blocked" else "$mins / 30 min", barR, dp(50f), textPaint)
-        textPaint.textAlign = Paint.Align.CENTER
+        textPaint.color = Color.parseColor("#EF4444")
+        textPaint.textSize = dp(9.5f)
+        canvas.drawText(stepTag, x, dp(36f), textPaint)
 
-        // Track
-        tmpRect.set(barL, barTop, barR, barTop + barH)
-        fillPaint.color = Color.parseColor("#27272A")
-        canvas.drawRoundRect(tmpRect, barH / 2f, barH / 2f, fillPaint)
-
-        // Fill
-        val barColor = when {
-            isBlocked -> Color.parseColor("#EF4444")
-            fillP > 0.72f -> Color.parseColor("#D97706")
-            else -> Color.parseColor("#EF4444")
-        }
-        if (fillP > 0.02f) {
-            tmpRect.set(barL, barTop, barL + barW * fillP, barTop + barH)
-            fillPaint.color = barColor
-            canvas.drawRoundRect(tmpRect, barH / 2f, barH / 2f, fillPaint)
-        }
-
-        // Status pill
-        val statusBg = if (isBlocked) Color.parseColor("#2A1215") else Color.parseColor("#2A1215")
-        val statusFg = if (isBlocked) Color.parseColor("#F87171") else Color.parseColor("#EF4444")
-        val label = if (isBlocked) "🔒 Blocked until midnight (00:00)" else "⏱ Counting foreground time..."
-        drawPill(canvas, w / 2f, h - dp(40f), barW, dp(24f), statusBg, statusFg, label, 10.5f)
-    }
-
-    // 3. CURFEW: Moving dot across 24h bar entering purple night zone (locked + muted)
-    private fun drawCurfewDemo(canvas: Canvas, w: Float, h: Float) {
-        val pad = dp(20f)
-        tmpRect.set(pad, dp(20f), w - pad, h - dp(20f))
-        canvas.drawRoundRect(tmpRect, dp(14f), dp(14f), cardPaint)
-        canvas.drawRoundRect(tmpRect, dp(14f), dp(14f), borderPaint)
-
-        val trackL = pad + dp(20f)
-        val trackR = w - pad - dp(20f)
-        val trackW = trackR - trackL
-        val trackY = dp(76f)
-
-        // Base day track
-        strokePaint.color = Color.parseColor("#27272A")
-        strokePaint.strokeWidth = dp(10f)
-        canvas.drawLine(trackL, trackY, trackR, trackY, strokePaint)
-
-        // Night curfew zone (middle 45% of track)
-        val zoneL = trackL + trackW * 0.30f
-        val zoneR = trackL + trackW * 0.78f
-        strokePaint.color = Color.parseColor("#EF4444")
-        canvas.drawLine(zoneL, trackY, zoneR, trackY, strokePaint)
-
-        // Moving sun/moon marker
-        val markerX = trackL + trackW * t
-        val inCurfew = markerX in zoneL..zoneR
-        fillPaint.color = Color.parseColor("#1C1C21")
-        canvas.drawCircle(markerX, trackY, dp(11f), fillPaint)
-        strokePaint.color = if (inCurfew) Color.parseColor("#EF4444") else Color.parseColor("#F59E0B")
-        strokePaint.strokeWidth = dp(3f)
-        canvas.drawCircle(markerX, trackY, dp(11f), strokePaint)
-
-        subPaint.textSize = dp(10f)
-        canvas.drawText("22:00", zoneL, trackY - dp(18f), subPaint)
-        canvas.drawText("07:00", zoneR, trackY - dp(18f), subPaint)
-
-        textPaint.color = Color.parseColor("#F4F4F5")
-        textPaint.textSize = dp(12.5f)
-        canvas.drawText(if (inCurfew) "Night Curfew Active" else "Daytime — Allowed", w / 2f, dp(42f), textPaint)
-
-        drawPill(
-            canvas,
-            w / 2f,
-            h - dp(40f),
-            trackW,
-            dp(24f),
-            if (inCurfew) Color.parseColor("#2A1215") else Color.parseColor("#0F2418"),
-            if (inCurfew) Color.parseColor("#F87171") else Color.parseColor("#22C55E"),
-            if (inCurfew) "🌙 Apps locked & notifications muted" else "☀️ Apps available normally",
-            10.5f
-        )
-    }
-
-    // 4. WHITELIST: New app arrives -> blocked in quarantine -> approved after delay
-    private fun drawWhitelistDemo(canvas: Canvas, w: Float, h: Float) {
-        val cy = h / 2f - dp(4f)
-        val startX = dp(46f)
-        val gateX = w / 2f
-        val endX = w - dp(46f)
-
-        // Dotted path
-        strokePaint.color = Color.parseColor("#3F1D24")
-        strokePaint.strokeWidth = dp(2.5f)
-        canvas.drawLine(startX, cy, endX, cy, strokePaint)
-
-        // Shield gate in the middle
-        tmpRect.set(gateX - dp(26f), cy - dp(28f), gateX + dp(26f), cy + dp(28f))
-        fillPaint.color = Color.parseColor("#0F2418")
-        canvas.drawRoundRect(tmpRect, dp(12f), dp(12f), fillPaint)
-        strokePaint.color = Color.parseColor("#22C55E")
-        strokePaint.strokeWidth = dp(2f)
-        canvas.drawRoundRect(tmpRect, dp(12f), dp(12f), strokePaint)
-        textPaint.color = Color.parseColor("#22C55E")
-        textPaint.textSize = dp(16f)
-        canvas.drawText("🛡", gateX, cy + dp(6f), textPaint)
-
-        // Moving app token: approaches gate (0..0.3), waits in quarantine (0.3..0.75), passes (0.75..1.0)
-        val tokenX = when {
-            t < 0.30f -> startX + (gateX - dp(38f) - startX) * (t / 0.30f)
-            t < 0.75f -> gateX - dp(38f)
-            else -> (gateX - dp(38f)) + (endX - (gateX - dp(38f))) * ((t - 0.75f) / 0.25f)
-        }
-        val approved = t >= 0.75f
-        val waiting = t in 0.30f..0.75f
-
-        tmpRect.set(tokenX - dp(18f), cy - dp(18f), tokenX + dp(18f), cy + dp(18f))
-        fillPaint.color = if (approved) Color.parseColor("#22C55E") else Color.parseColor("#EF4444")
-        canvas.drawRoundRect(tmpRect, dp(10f), dp(10f), fillPaint)
-        textPaint.color = Color.WHITE
-        textPaint.textSize = dp(10f)
-        canvas.drawText("NEW", tokenX, cy + dp(3.5f), textPaint)
-
-        val msg = when {
-            approved -> "✓ Approved — now usable"
-            waiting -> "⏳ Quarantine delay running..."
-            else -> "New app installed → blocked by default"
-        }
-        drawPill(
-            canvas,
-            w / 2f,
-            h - dp(26f),
-            w - dp(40f),
-            dp(24f),
-            if (approved) Color.parseColor("#0F2418") else Color.parseColor("#2A1215"),
-            if (approved) Color.parseColor("#22C55E") else Color.parseColor("#EF4444"),
-            msg,
-            10.5f
-        )
-    }
-
-    // 5. FOCUS: Countdown ring locking apps + DND
-    private fun drawFocusDemo(canvas: Canvas, w: Float, h: Float) {
-        val cx = w / 2f
-        val cy = dp(66f)
-        val r = dp(34f)
-
-        strokePaint.strokeWidth = dp(7f)
-        strokePaint.color = Color.parseColor("#3F1D24")
-        canvas.drawCircle(cx, cy, r, strokePaint)
-
-        strokePaint.color = Color.parseColor("#EF4444")
-        tmpRect.set(cx - r, cy - r, cx + r, cy + r)
-        canvas.drawArc(tmpRect, -90f, (1f - t) * 360f, false, strokePaint)
-
-        val mins = ((1f - t) * 60f).toInt()
         textPaint.color = Color.parseColor("#F4F4F5")
         textPaint.textSize = dp(14f)
-        canvas.drawText(String.format("00:%02d", mins), cx, cy + dp(5f), textPaint)
+        canvas.drawText(title, x, dp(58f), textPaint)
 
-        drawPill(
-            canvas,
-            cx,
-            h - dp(26f),
-            w - dp(44f),
-            dp(24f),
-            Color.parseColor("#2A1215"),
-            Color.parseColor("#F87171"),
-            "🔥 Locked + Do Not Disturb until timer ends",
-            10.5f
-        )
+        subPaint.color = Color.parseColor("#A1A1AA")
+        subPaint.textSize = dp(10.5f)
+        canvas.drawText(line1, x, dp(82f), subPaint)
+        canvas.drawText(line2, x, dp(98f), subPaint)
+
+        textPaint.textAlign = Paint.Align.CENTER
+        subPaint.textAlign = Paint.Align.CENTER
+        drawPill(canvas, x + w / 2f, h - dp(40f), w, dp(28f), badgeBg, badgeFg, badgeText, 10f)
+
+        textPaint.textAlign = prevAlign
     }
 
-    // 6. PARTIAL ACCESS: Mini phone switches to forbidden tab -> instant redirect back
-    private fun drawPartialAccessDemo(canvas: Canvas, w: Float, h: Float) {
-        val phoneW = dp(92f)
-        val phoneH = dp(104f)
-        val px = w / 2f - phoneW / 2f
-        val py = dp(12f)
+    // 1. DELAY: Tap "Lower limit" (instant) vs Tap "Delete rule" (wait timer)
+    private fun drawDelayPhoneDemo(canvas: Canvas, s: RectF, infoX: Float, infoW: Float, h: Float) {
+        val cx = s.centerX()
+        val phase2 = t >= 0.5f
+        val local = if (phase2) (t - 0.5f) * 2f else t * 2f
 
-        tmpRect.set(px, py, px + phoneW, py + phoneH)
-        canvas.drawRoundRect(tmpRect, dp(14f), dp(14f), cardPaint)
-        strokePaint.color = Color.parseColor("#3F1D24")
-        strokePaint.strokeWidth = dp(2f)
-        canvas.drawRoundRect(tmpRect, dp(14f), dp(14f), strokePaint)
+        textPaint.color = Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(8.5f)
+        canvas.drawText("Custos Rules", cx, s.top + dp(16f), textPaint)
 
-        val inForbidden = t in 0.35f..0.62f
-        val redirected = t > 0.62f
-
-        // Screen content
-        tmpRect.set(px + dp(8f), py + dp(12f), px + phoneW - dp(8f), py + phoneH - dp(24f))
-        fillPaint.color = when {
-            inForbidden -> Color.parseColor("#3F1D24")
-            else -> Color.parseColor("#2A1215")
-        }
-        canvas.drawRoundRect(tmpRect, dp(8f), dp(8f), fillPaint)
-
-        textPaint.textSize = dp(10f)
-        textPaint.color = if (inForbidden) Color.parseColor("#F87171") else Color.parseColor("#F87171")
-        canvas.drawText(
-            when {
-                inForbidden -> "⛔ Shorts"
-                else -> "✓ Home"
-            },
-            w / 2f,
-            py + dp(46f),
-            textPaint
-        )
-
-        // Bottom tab bar hint
-        val tabY = py + phoneH - dp(13f)
-        fillPaint.color = if (!inForbidden) Color.parseColor("#EF4444") else Color.parseColor("#3F1D24")
-        canvas.drawCircle(w / 2f - dp(18f), tabY, dp(4f), fillPaint)
-        fillPaint.color = if (inForbidden) Color.parseColor("#EF4444") else Color.parseColor("#3F1D24")
-        canvas.drawCircle(w / 2f + dp(18f), tabY, dp(4f), fillPaint)
-
-        val label = when {
-            inForbidden -> "Blocked tab detected → redirecting!"
-            redirected -> "↩ Safely back on useful screen"
-            else -> "Keep Home / Chats, block addictive tabs"
-        }
+        // Two buttons inside fake phone
+        val btn1Y = s.top + dp(46f)
+        val btn2Y = s.top + dp(84f)
+        val btnW = s.width() - dp(12f)
         drawPill(
-            canvas,
-            w / 2f,
-            h - dp(20f),
-            w - dp(36f),
-            dp(22f),
-            if (inForbidden) Color.parseColor("#2A1215") else Color.parseColor("#2A1215"),
-            if (inForbidden) Color.parseColor("#F87171") else Color.parseColor("#F87171"),
-            label,
-            10f
+            canvas, cx, btn1Y, btnW, dp(22f),
+            if (!phase2 && local > 0.35f) Color.parseColor("#14532D") else Color.parseColor("#27272A"),
+            if (!phase2 && local > 0.35f) Color.parseColor("#4ADE80") else Color.parseColor("#F4F4F5"),
+            "60m → 30m", 8f
         )
+        drawPill(
+            canvas, cx, btn2Y, btnW, dp(22f),
+            if (phase2 && local > 0.35f) Color.parseColor("#450A0A") else Color.parseColor("#27272A"),
+            if (phase2 && local > 0.35f) Color.parseColor("#F87171") else Color.parseColor("#F4F4F5"),
+            "Delete rule", 8f
+        )
+
+        if (!phase2) {
+            if (local < 0.6f) drawTapCursor(canvas, cx + dp(14f), btn1Y + dp(2f), local / 0.6f)
+            drawPill(canvas, cx, s.bottom - dp(20f), btnW, dp(18f), Color.parseColor("#0F2418"), Color.parseColor("#22C55E"), "✓ Instant!", 7.5f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "STEP 1 / 2 · TIGHTEN",
+                "Stricter = Instant",
+                "Tap 60m → 30m inside",
+                "the app: applied right away.",
+                "✓ No waiting to protect yourself",
+                Color.parseColor("#0F2418"), Color.parseColor("#22C55E")
+            )
+        } else {
+            // Countdown ring
+            val ry = s.bottom - dp(22f)
+            val r = dp(10f)
+            strokePaint.strokeWidth = dp(2.5f)
+            strokePaint.color = Color.parseColor("#27272A")
+            canvas.drawCircle(cx, ry, r, strokePaint)
+            strokePaint.color = Color.parseColor("#EF4444")
+            tmpRect.set(cx - r, ry - r, cx + r, ry + r)
+            canvas.drawArc(tmpRect, -90f, local * 360f, false, strokePaint)
+            if (local < 0.6f) drawTapCursor(canvas, cx + dp(14f), btn2Y + dp(2f), local / 0.6f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "STEP 2 / 2 · RELAX",
+                "Delete = Wait Timer",
+                "Tap Delete rule: Custos",
+                "starts your cooling-off timer.",
+                "⏳ Stops impulsive unlocking",
+                Color.parseColor("#2A1215"), Color.parseColor("#F87171")
+            )
+        }
+    }
+
+    // 2. APP LIMITS: Fake phone opens Social App -> progress bar fills -> bounced home
+    private fun drawAppLimitsPhoneDemo(canvas: Canvas, s: RectF, infoX: Float, infoW: Float, h: Float) {
+        val cx = s.centerX()
+        val blocked = t >= 0.72f
+        val barP = (t / 0.72f).coerceIn(0f, 1f)
+
+        if (!blocked) {
+            textPaint.color = Color.parseColor("#F4F4F5")
+            textPaint.textSize = dp(8.5f)
+            canvas.drawText("Fake Social", cx, s.top + dp(18f), textPaint)
+
+            // Fake feed cards
+            for (i in 0..1) {
+                val fy = s.top + dp(32f + i * 36f)
+                tmpRect.set(s.left + dp(8f), fy, s.right - dp(8f), fy + dp(28f))
+                fillPaint.color = Color.parseColor("#27272A")
+                canvas.drawRoundRect(tmpRect, dp(6f), dp(6f), fillPaint)
+            }
+
+            // Progress bar inside phone
+            val barL = s.left + dp(8f)
+            val barR = s.right - dp(8f)
+            val barY = s.bottom - dp(26f)
+            tmpRect.set(barL, barY, barR, barY + dp(8f))
+            fillPaint.color = Color.parseColor("#27272A")
+            canvas.drawRoundRect(tmpRect, dp(4f), dp(4f), fillPaint)
+            tmpRect.set(barL, barY, barL + (barR - barL) * barP, barY + dp(8f))
+            fillPaint.color = Color.parseColor("#EF4444")
+            canvas.drawRoundRect(tmpRect, dp(4f), dp(4f), fillPaint)
+
+            subPaint.textSize = dp(7.5f)
+            canvas.drawText("${(barP * 30).toInt()} / 30 min", cx, s.bottom - dp(8f), subPaint)
+
+            drawTapCursor(canvas, cx + dp(10f), s.top + dp(66f), (t * 3f) % 1f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "USING THE APP",
+                "Daily Budget Counting",
+                "Time counts only while",
+                "the app is open on screen.",
+                "⏱ Resets daily at 00:00",
+                Color.parseColor("#1C1C21"), Color.parseColor("#F4F4F5")
+            )
+        } else {
+            // Bounced / blocked screen
+            fillPaint.color = Color.parseColor("#2A1215")
+            canvas.drawCircle(cx, s.centerY() - dp(10f), dp(18f), fillPaint)
+            textPaint.textSize = dp(16f)
+            textPaint.color = Color.parseColor("#EF4444")
+            canvas.drawText("🔒", cx, s.centerY() - dp(4f), textPaint)
+            textPaint.textSize = dp(8.5f)
+            textPaint.color = Color.parseColor("#F4F4F5")
+            canvas.drawText("Time's up!", cx, s.centerY() + dp(22f), textPaint)
+            subPaint.textSize = dp(7f)
+            canvas.drawText("Back to Home", cx, s.centerY() + dp(34f), subPaint)
+
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "LIMIT REACHED",
+                "App Blocked Instantly",
+                "Custos closes the app and",
+                "sends you back home.",
+                "🔒 Locked until midnight (00:00)",
+                Color.parseColor("#2A1215"), Color.parseColor("#F87171")
+            )
+        }
+    }
+
+    // 3. CURFEW: Night hits -> app locked + notifications muted
+    private fun drawCurfewPhoneDemo(canvas: Canvas, s: RectF, infoX: Float, infoW: Float, h: Float) {
+        val cx = s.centerX()
+        val isNight = t >= 0.45f
+        val hour = if (!isNight) 20 + (t * 4.5f).toInt() else 22
+
+        textPaint.color = if (isNight) Color.parseColor("#EF4444") else Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(11f)
+        canvas.drawText(String.format("%02d:00", hour), cx, s.top + dp(22f), textPaint)
+
+        // Fake app icon
+        val iy = s.centerY() - dp(4f)
+        tmpRect.set(cx - dp(18f), iy - dp(18f), cx + dp(18f), iy + dp(18f))
+        fillPaint.color = if (isNight) Color.parseColor("#2A1215") else Color.parseColor("#27272A")
+        canvas.drawRoundRect(tmpRect, dp(10f), dp(10f), fillPaint)
+        textPaint.textSize = dp(14f)
+        canvas.drawText(if (isNight) "🌙" else "📱", cx, iy + dp(5f), textPaint)
+
+        if (!isNight) {
+            drawPill(canvas, cx, s.bottom - dp(22f), s.width() - dp(14f), dp(18f), Color.parseColor("#0F2418"), Color.parseColor("#22C55E"), "Allowed", 7.5f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "DAYTIME",
+                "Apps Work Normally",
+                "Before your curfew hour,",
+                "everything opens as usual.",
+                "☀️ Schedule: 22:00 → 07:00",
+                Color.parseColor("#1C1C21"), Color.parseColor("#F4F4F5")
+            )
+        } else {
+            drawPill(canvas, cx, s.bottom - dp(22f), s.width() - dp(14f), dp(18f), Color.parseColor("#2A1215"), Color.parseColor("#F87171"), "🔕 Muted", 7.5f)
+            if (t < 0.75f) drawTapCursor(canvas, cx, iy, (t - 0.45f) / 0.3f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "CURFEW ACTIVE",
+                "Locked + Notifs Muted",
+                "Tapping the app returns you",
+                "home & silences alerts.",
+                "🌙 Sleep peacefully",
+                Color.parseColor("#2A1215"), Color.parseColor("#F87171")
+            )
+        }
+    }
+
+    // 4. WHITELIST: New app installed -> quarantined unless allowed
+    private fun drawWhitelistPhoneDemo(canvas: Canvas, s: RectF, infoX: Float, infoW: Float, h: Float) {
+        val cx = s.centerX()
+        val quarantined = t >= 0.42f
+
+        textPaint.color = Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(8f)
+        canvas.drawText("Play Store", cx, s.top + dp(16f), textPaint)
+
+        // New app icon card
+        val iy = s.centerY() - dp(12f)
+        tmpRect.set(s.left + dp(8f), iy - dp(18f), s.right - dp(8f), iy + dp(18f))
+        fillPaint.color = if (quarantined) Color.parseColor("#2A1215") else Color.parseColor("#27272A")
+        canvas.drawRoundRect(tmpRect, dp(8f), dp(8f), fillPaint)
+        textPaint.textSize = dp(8.5f)
+        textPaint.color = Color.parseColor("#F4F4F5")
+        canvas.drawText(if (quarantined) "🛡️ Held" else "New App", cx, iy + dp(3f), textPaint)
+
+        val btnY = s.bottom - dp(24f)
+        if (!quarantined) {
+            drawPill(canvas, cx, btnY, s.width() - dp(14f), dp(20f), Color.parseColor("#DC2626"), Color.WHITE, "Install", 8f)
+            drawTapCursor(canvas, cx + dp(12f), btnY, t / 0.42f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "NEW INSTALL",
+                "You Tap Install",
+                "Default delay is 0h &",
+                "Whitelist starts OFF.",
+                "🛡️ Enable it when ready",
+                Color.parseColor("#1C1C21"), Color.parseColor("#F4F4F5")
+            )
+        } else {
+            drawPill(canvas, cx, btnY, s.width() - dp(14f), dp(20f), Color.parseColor("#0F2418"), Color.parseColor("#22C55E"), "Request", 8f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "ZERO-TRUST MODE",
+                "Quarantined Until OK",
+                "When enabled, new apps",
+                "wait for your chosen delay.",
+                "✓ Request access anytime",
+                Color.parseColor("#0F2418"), Color.parseColor("#22C55E")
+            )
+        }
+    }
+
+    // 5. FOCUS MODE: One tap locks distractions + turns on DND
+    private fun drawFocusPhoneDemo(canvas: Canvas, s: RectF, infoX: Float, infoW: Float, h: Float) {
+        val cx = s.centerX()
+        val active = t >= 0.4f
+
+        textPaint.color = Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(8.5f)
+        canvas.drawText("Focus Mode", cx, s.top + dp(18f), textPaint)
+
+        val btnY = s.centerY() - dp(4f)
+        fillPaint.color = if (active) Color.parseColor("#DC2626") else Color.parseColor("#27272A")
+        canvas.drawCircle(cx, btnY, dp(22f), fillPaint)
+        textPaint.textSize = dp(15f)
+        canvas.drawText(if (active) "🔥" else "▶", cx, btnY + dp(5f), textPaint)
+
+        if (!active) {
+            drawTapCursor(canvas, cx + dp(8f), btnY + dp(6f), t / 0.4f)
+            drawPill(canvas, cx, s.bottom - dp(20f), s.width() - dp(14f), dp(18f), Color.parseColor("#27272A"), Color.parseColor("#A1A1AA"), "Tap Start", 7.5f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "DEEP WORK",
+                "Start a Focus Session",
+                "Pick your distracting apps",
+                "and duration (e.g. 45 min).",
+                "▶ One tap to lock in",
+                Color.parseColor("#1C1C21"), Color.parseColor("#F4F4F5")
+            )
+        } else {
+            drawPill(canvas, cx, s.bottom - dp(20f), s.width() - dp(14f), dp(18f), Color.parseColor("#2A1215"), Color.parseColor("#F87171"), "DND ON", 7.5f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "LOCKED IN",
+                "Distractions Blocked",
+                "Selected apps are closed &",
+                "Do Not Disturb turns ON.",
+                "🔥 Zero interruptions",
+                Color.parseColor("#2A1215"), Color.parseColor("#F87171")
+            )
+        }
+    }
+
+    // 6. PARTIAL ACCESS: Inside an app, keep DMs, block Reels tab
+    private fun drawPartialAccessPhoneDemo(canvas: Canvas, s: RectF, infoX: Float, infoW: Float, h: Float) {
+        val cx = s.centerX()
+        val tapReels = t >= 0.45f
+
+        textPaint.color = Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(8.5f)
+        canvas.drawText("Fake Social", cx, s.top + dp(16f), textPaint)
+
+        // Screen body
+        tmpRect.set(s.left + dp(8f), s.top + dp(26f), s.right - dp(8f), s.bottom - dp(30f))
+        fillPaint.color = if (tapReels) Color.parseColor("#2A1215") else Color.parseColor("#0F2418")
+        canvas.drawRoundRect(tmpRect, dp(8f), dp(8f), fillPaint)
+        textPaint.textSize = dp(9f)
+        textPaint.color = if (tapReels) Color.parseColor("#F87171") else Color.parseColor("#22C55E")
+        canvas.drawText(if (tapReels) "✂ Reels" else "💬 Messages", cx, s.centerY() - dp(2f), textPaint)
+        subPaint.textSize = dp(7.5f)
+        canvas.drawText(if (tapReels) "Blocked!" else "Allowed ✓", cx, s.centerY() + dp(12f), subPaint)
+
+        // Bottom tab bar inside fake phone
+        val tabY = s.bottom - dp(16f)
+        val dmX = s.left + s.width() * 0.28f
+        val reelX = s.left + s.width() * 0.72f
+        drawPill(canvas, dmX, tabY, dp(32f), dp(14f), if (!tapReels) Color.parseColor("#14532D") else Color.parseColor("#27272A"), Color.WHITE, "DMs", 6.5f)
+        drawPill(canvas, reelX, tabY, dp(32f), dp(14f), if (tapReels) Color.parseColor("#DC2626") else Color.parseColor("#27272A"), Color.WHITE, "Reels", 6.5f)
+
+        if (!tapReels) {
+            drawTapCursor(canvas, dmX, tabY, t / 0.45f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "KEEP WHAT'S USEFUL",
+                "Messages Stay Open",
+                "Use DMs or Search normally",
+                "inside the same app.",
+                "✓ Only bad tabs blocked",
+                Color.parseColor("#0F2418"), Color.parseColor("#22C55E")
+            )
+        } else {
+            drawTapCursor(canvas, reelX, tabY, (t - 0.45f) / 0.55f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "SURGICAL BLOCK",
+                "Reels Tab Kicked Back",
+                "Tapping the blocked tab",
+                "instantly bounces you out.",
+                "✂ Stop doomscrolling",
+                Color.parseColor("#2A1215"), Color.parseColor("#F87171")
+            )
+        }
     }
 }

@@ -2582,10 +2582,10 @@ class MainActivity : Activity() {
 
         // 0. Quarantine Delay Configuration
         val effectiveHours = WhitelistManager.getEffectiveQuarantineDelayHours(this)
-        val delayDesc = if (state.useGlobalDelay) {
-            "${effectiveHours}h (Aligned with global delay)"
-        } else {
-            "${effectiveHours}h"
+        val delayDesc = when {
+            state.useGlobalDelay -> "${effectiveHours}h (Aligned with global delay)"
+            effectiveHours == 0 -> "0h (instant)"
+            else -> "${effectiveHours}h"
         }
 
         val delayCard = LinearLayout(this).apply {
@@ -2979,9 +2979,9 @@ class MainActivity : Activity() {
         }
 
         val picker = NumberPicker(this).apply {
-            minValue = 1
+            minValue = 0
             maxValue = 720
-            value = WhitelistManager.getEffectiveQuarantineDelayHours(this@MainActivity)
+            value = WhitelistManager.getEffectiveQuarantineDelayHours(this@MainActivity).coerceAtLeast(0)
             wrapSelectorWheel = false
         }
         layout.addView(picker)

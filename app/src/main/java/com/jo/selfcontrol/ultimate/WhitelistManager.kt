@@ -33,7 +33,7 @@ object WhitelistManager {
     private const val TAG = "SelfControl.Whitelist"
     private const val STATE_FILE = "whitelist_state.json"
     private const val HIDDEN_STATE_FILE = "whitelist_hidden.json"
-    const val DEFAULT_DELAY_HOURS = 24
+    const val DEFAULT_DELAY_HOURS = 0
 
     /**
      * Set to true if unauthorized apps should also be uninstalled silently.
@@ -580,9 +580,9 @@ object WhitelistManager {
     fun getEffectiveQuarantineDelaySeconds(ctx: Context): Long {
         val state = loadState(ctx)
         return if (state.useGlobalDelay) {
-            DelayManager.getCurrentEffectiveDelaySeconds(ctx).toLong().coerceAtLeast(60L)
+            DelayManager.getCurrentEffectiveDelaySeconds(ctx).toLong().coerceAtLeast(0L)
         } else {
-            (state.quarantineDelayHours * 3600L).coerceAtLeast(60L)
+            (state.quarantineDelayHours * 3600L).coerceAtLeast(0L)
         }
     }
 
@@ -591,7 +591,7 @@ object WhitelistManager {
      */
     fun getEffectiveQuarantineDelayHours(ctx: Context): Int {
         val sec = getEffectiveQuarantineDelaySeconds(ctx)
-        return (sec / 3600L).toInt().coerceAtLeast(1)
+        return (sec / 3600L).toInt().coerceAtLeast(0)
     }
 
     /**
@@ -604,9 +604,9 @@ object WhitelistManager {
         val state = loadState(ctx)
         val currentSec = getEffectiveQuarantineDelaySeconds(ctx)
         val newSec = if (useGlobal) {
-            DelayManager.getCurrentEffectiveDelaySeconds(ctx).toLong().coerceAtLeast(60L)
+            DelayManager.getCurrentEffectiveDelaySeconds(ctx).toLong().coerceAtLeast(0L)
         } else {
-            (newHours * 3600L).coerceAtLeast(60L)
+            (newHours * 3600L).coerceAtLeast(0L)
         }
 
         val now = System.currentTimeMillis()
@@ -614,7 +614,7 @@ object WhitelistManager {
 
         if (newSec >= currentSec || DelayManager.isSettingsUnlocked(ctx)) {
             val updated = state.copy(
-                quarantineDelayHours = if (newHours > 0) newHours else state.quarantineDelayHours,
+                quarantineDelayHours = newHours.coerceAtLeast(0),
                 useGlobalDelay = useGlobal,
                 pendingDelayHours = null,
                 pendingDelayUseGlobal = false,

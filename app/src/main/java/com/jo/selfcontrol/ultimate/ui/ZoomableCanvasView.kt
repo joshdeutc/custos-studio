@@ -26,6 +26,7 @@ class ZoomableCanvasView @JvmOverloads constructor(
 
     data class CircleBounds(val leftMargin: Int, val topMargin: Int, val width: Int, val height: Int)
     private val initialBoundsMap = mutableMapOf<FeatureCircleView, CircleBounds>()
+    private var hubCircle: FeatureCircleView? = null
     private var zoomAnimator: ValueAnimator? = null
 
     // Saved original layout params for zoom-out restore
@@ -68,23 +69,23 @@ class ZoomableCanvasView @JvmOverloads constructor(
     private fun drawConnectionLines(canvas: Canvas) {
         if (lineDrawProgress <= 0f) return
 
-        val circles = mutableListOf<FeatureCircleView>()
+        val hub = hubCircle ?: return
+        val satellites = mutableListOf<FeatureCircleView>()
         for (i in 0 until childCount) {
             val child = getChildAt(i)
-            if (child is FeatureCircleView) {
-                circles.add(child)
+            if (child is FeatureCircleView && child !== hub) {
+                satellites.add(child)
             }
         }
-        if (circles.size < 2) return
+        if (satellites.isEmpty()) return
 
-        val hub = circles[0]
         val hx = hub.x + hub.width / 2f
         val hy = hub.y + hub.height / 2f
         val hubRadius = Math.min(hub.width, hub.height) / 2f
 
-        val satelliteCount = circles.size - 1
-        for (i in 1 until circles.size) {
-            val sat = circles[i]
+        val satelliteCount = satellites.size
+        for (lineIndex in 0 until satelliteCount) {
+            val sat = satellites[lineIndex]
             val sx = sat.x + sat.width / 2f
             val sy = sat.y + sat.height / 2f
             val satRadius = Math.min(sat.width, sat.height) / 2f
@@ -104,7 +105,6 @@ class ZoomableCanvasView @JvmOverloads constructor(
             val edgeEndX = sx - ux * satRadius
             val edgeEndY = sy - uy * satRadius
 
-            val lineIndex = i - 1
             val lineStart = lineIndex.toFloat() / satelliteCount
             val lineEnd = (lineIndex + 1).toFloat() / satelliteCount
             val localProgress = ((lineDrawProgress - lineStart) / (lineEnd - lineStart)).coerceIn(0f, 1f)
@@ -218,7 +218,7 @@ class ZoomableCanvasView @JvmOverloads constructor(
                 for (i in 0 until childCount) {
                     val child = getChildAt(i)
                     if (child is FeatureCircleView) {
-                        val isHub = circleIdx == 0
+                        val isHub = child === hubCircle
                         val ampY = if (isHub) hubAmpY else satAmpY
                         val ampX = if (isHub) hubAmpX else satAmpX
 
@@ -275,6 +275,9 @@ class ZoomableCanvasView @JvmOverloads constructor(
     override fun addView(child: View?, index: Int, params: android.view.ViewGroup.LayoutParams?) {
         super.addView(child, index, params)
         if (child is FeatureCircleView && params is LayoutParams) {
+            if (hubCircle == null) {
+                hubCircle = child
+            }
             initialBoundsMap[child] = CircleBounds(params.leftMargin, params.topMargin, params.width, params.height)
         }
     }
