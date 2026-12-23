@@ -118,6 +118,17 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.parseColor("#09090B"))
         }
         setContentView(rootView)
+        enforceDarkSystemBars()
+        registerBackNavigationHandler()
+        Thread {
+            try {
+                getInstalledLaunchableApps()
+            } catch (_: Exception) {}
+        }.start()
+        handleIncomingIntent(intent)
+    }
+
+    private fun enforceDarkSystemBars() {
         window.statusBarColor = Color.parseColor("#09090B")
         window.navigationBarColor = Color.parseColor("#09090B")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -129,13 +140,13 @@ class MainActivity : Activity() {
                 )
             }
         }
-        registerBackNavigationHandler()
-        Thread {
-            try {
-                getInstalledLaunchableApps()
-            } catch (_: Exception) {}
-        }.start()
-        handleIncomingIntent(intent)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            enforceDarkSystemBars()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -288,20 +299,22 @@ class MainActivity : Activity() {
             )
             onClickListener = { zoomCanvas.zoomInto(this) }
         }
-        val limitsHeader = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        limitsHeader.addView(sectionTitleWithHelp("App Limits", HELP_APP_LIMITS))
-        limitsHeader.addView(android.widget.Button(this@MainActivity).apply {
-            text = "+"
-            textSize = 18f
+        appLimitsCircle.addContent(sectionTitleWithHelp("App Limits", HELP_APP_LIMITS))
+        appLimitsCircle.addContent(android.widget.Button(this@MainActivity).apply {
+            text = "+ Add app limit"
+            textSize = 14f
+            isAllCaps = false
             setTextColor(Color.WHITE)
             background = roundedBackground(Color.parseColor("#DC2626"))
             setOnClickListener { showAddAppDialog() }
-            layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginStart = dp(16) }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(46)
+            ).apply {
+                topMargin = dp(8)
+                bottomMargin = dp(10)
+            }
         })
-        appLimitsCircle.addContent(limitsHeader)
         dashboardContainer = createContainer()
         appLimitsCircle.addContent(dashboardContainer)
 
@@ -456,20 +469,22 @@ class MainActivity : Activity() {
             )
             onClickListener = { zoomCanvas.zoomInto(this) }
         }
-        val partialAccessHeader = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        partialAccessHeader.addView(sectionTitleWithHelp("Partial Access", HELP_PARTIAL_ACCESS))
-        partialAccessHeader.addView(android.widget.Button(this@MainActivity).apply {
-            text = "+"
-            textSize = 18f
+        partialAccessCircle.addContent(sectionTitleWithHelp("Partial Access", HELP_PARTIAL_ACCESS))
+        partialAccessCircle.addContent(android.widget.Button(this@MainActivity).apply {
+            text = "+ Add partial access rule"
+            textSize = 14f
+            isAllCaps = false
             setTextColor(Color.WHITE)
             background = roundedBackground(Color.parseColor("#DC2626"))
             setOnClickListener { startScreenRuleLearning() }
-            layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginStart = dp(16) }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(46)
+            ).apply {
+                topMargin = dp(8)
+                bottomMargin = dp(10)
+            }
         })
-        partialAccessCircle.addContent(partialAccessHeader)
         partialAccessContainer = createContainer()
         partialAccessCircle.addContent(partialAccessContainer)
 
@@ -2708,16 +2723,16 @@ class MainActivity : Activity() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(10), dp(6), dp(10), dp(6))
-                background = roundedBackground(Color.parseColor("#141417"))
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                background = roundedBackground(Color.parseColor("#1C1C21"))
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = dp(4) }
+                ).apply { bottomMargin = dp(6) }
 
                 val iconView = ImageView(this@MainActivity).apply {
                     setImageDrawable(icon)
-                    layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(8) }
+                    layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(10) }
                 }
                 addView(iconView)
 
@@ -2728,12 +2743,16 @@ class MainActivity : Activity() {
                         text = appLabel
                         textSize = 14f
                         typeface = Typeface.DEFAULT_BOLD
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
                         setTextColor(Color.parseColor("#F4F4F5"))
                     })
                     addView(TextView(this@MainActivity).apply {
                         text = pkg
                         textSize = 11f
-                        setTextColor(Color.parseColor("#757575"))
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                        setTextColor(Color.parseColor("#A1A1AA"))
                     })
                 }
                 addView(textLayout)
@@ -2741,9 +2760,16 @@ class MainActivity : Activity() {
                 if (pkg != packageName) {
                     addView(Button(this@MainActivity).apply {
                         text = "Block"
-                        textSize = 11f
+                        textSize = 12f
+                        isAllCaps = false
                         setTextColor(Color.WHITE)
                         background = roundedBackground(Color.parseColor("#DC2626"))
+                        minWidth = dp(64)
+                        minimumWidth = dp(64)
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                            dp(36)
+                        ).apply { marginStart = dp(8) }
                         setOnClickListener {
                             showConfirmRemoveFromWhitelistDialog(pkg, appLabel)
                         }

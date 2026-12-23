@@ -358,7 +358,7 @@ class SetupScreenManager(
         val a11yWarningBox = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             background = roundedBackground(Color.parseColor("#2A1A05"), 10, Color.parseColor("#E65100"), 1)
-            setPadding(dp(12), dp(10), dp(12), dp(10))
+            setPadding(dp(12), dp(12), dp(12), dp(14))
             val lp = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -375,7 +375,8 @@ class SetupScreenManager(
             setTextColor(Color.parseColor("#FFB74D"))
             textSize = 12f
             typeface = Typeface.DEFAULT_BOLD
-            setLineSpacing(dp(2).toFloat(), 1f)
+            setLineSpacing(dp(3).toFloat(), 1f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         a11yWarningBox.addView(warnIcon)
         a11yWarningBox.addView(warnTxt)
@@ -586,10 +587,10 @@ class SetupScreenManager(
             statusBannerText.text = "⏳ ${mandatoryMissing.size} required step(s) remaining: ${mandatoryMissing.joinToString(", ")}"
             statusBannerText.setTextColor(Color.parseColor("#EF4444"))
             finishButton.isEnabled = false
-            finishButton.alpha = 0.4f
+            finishButton.alpha = 0.85f
             finishButton.text = "Setup incomplete"
-            finishButton.background = roundedBackground(Color.parseColor("#3F1D24"), 14)
-            finishButton.setTextColor(Color.parseColor("#8E92A4"))
+            finishButton.background = roundedBackground(Color.parseColor("#27272A"), 14, Color.parseColor("#3F3F46"), 1)
+            finishButton.setTextColor(Color.parseColor("#A1A1AA"))
         }
     }
 

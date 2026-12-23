@@ -87,6 +87,7 @@ class FeatureCircleView @JvmOverloads constructor(
         scrollView = ScrollView(context).apply {
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
             isNestedScrollingEnabled = true
+            isVerticalScrollBarEnabled = false
             visibility = android.view.View.GONE
         }
 
@@ -95,7 +96,7 @@ class FeatureCircleView @JvmOverloads constructor(
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
             gravity = Gravity.CENTER_HORIZONTAL
             val density = context.resources.displayMetrics.density
-            setPadding((22 * density).toInt(), (58 * density).toInt(), (22 * density).toInt(), (32 * density).toInt())
+            setPadding((20 * density).toInt(), (58 * density).toInt(), (20 * density).toInt(), (44 * density).toInt())
         }
 
         scrollView?.addView(contentLayout)
@@ -216,7 +217,7 @@ class FeatureCircleView @JvmOverloads constructor(
             var titleSize = if (isHub) 14.5f * density else 11.5f * density
             titlePaint.textSize = titleSize
             titlePaint.color = Color.parseColor("#F4F4F5")
-            val maxTitleW = (Math.min(w, h) * 0.84f) - pad * 2
+            val maxTitleW = (Math.min(w, h) * 0.76f) - pad * 2
             val measuredTitleW = titlePaint.measureText(featureTitle)
             if (measuredTitleW > maxTitleW && measuredTitleW > 0) {
                 titleSize = (titleSize * (maxTitleW / measuredTitleW)).coerceAtLeast(8.5f * density)
@@ -254,7 +255,7 @@ class FeatureCircleView @JvmOverloads constructor(
 
                     var subSize = if (isHub) 10.5f * density else 8.8f * density
                     subtitlePaint.textSize = subSize
-                    val maxTextW = (Math.min(w, h) * 0.80f) - pad * 2
+                    val maxTextW = (Math.min(w, h) * 0.66f) - pad * 2
                     val measuredW = subtitlePaint.measureText(summaryText)
                     if (measuredW > maxTextW && measuredW > 0) {
                         subSize = (subSize * (maxTextW / measuredW)).coerceAtLeast(7f * density)
