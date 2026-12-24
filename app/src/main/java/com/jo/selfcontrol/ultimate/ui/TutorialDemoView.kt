@@ -16,6 +16,7 @@ enum class TutorialDemoType {
     DELAY_TIGHTEN,
     DELAY_RELAX,
     DELAY_CURFEW,
+    DELAY_SESSION,
     DELAY_PER_RULE,
     APP_LIMITS,
     CURFEW,
@@ -170,6 +171,7 @@ class TutorialDemoView @JvmOverloads constructor(
             TutorialDemoType.DELAY_TIGHTEN -> drawDelayTightenDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.DELAY_RELAX -> drawDelayRelaxDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.DELAY_CURFEW -> drawDelayCurfewDemo(canvas, screenRect, infoX, infoW, h)
+            TutorialDemoType.DELAY_SESSION -> drawDelaySessionDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.DELAY_PER_RULE -> drawDelayPerRuleDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.APP_LIMITS -> drawAppLimitsPhoneDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.CURFEW -> drawCurfewPhoneDemo(canvas, screenRect, infoX, infoW, h)
@@ -481,6 +483,62 @@ class TutorialDemoView @JvmOverloads constructor(
                 "every minute, no delay needed.",
                 "✓ Zero protection lost",
                 Color.parseColor("#0F2418"), Color.parseColor("#22C55E")
+            )
+        }
+    }
+
+    // 1f. DELAY SESSION: Max session time + cooldown break inside App Limits
+    private fun drawDelaySessionDemo(canvas: Canvas, s: RectF, infoX: Float, infoW: Float, h: Float) {
+        val cx = s.centerX()
+        val cooling = t >= 0.48f
+        val btnW = s.width() - dp(12f)
+
+        textPaint.color = Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(9f)
+        canvas.drawText("Session Limit", cx, s.top + dp(18f), textPaint)
+
+        // Two stacked boxes: session duration + cooldown
+        tmpRect.set(s.left + dp(8f), s.top + dp(34f), s.right - dp(8f), s.top + dp(74f))
+        fillPaint.color = if (!cooling) Color.parseColor("#0F2418") else Color.parseColor("#27272A")
+        canvas.drawRoundRect(tmpRect, dp(9f), dp(9f), fillPaint)
+        subPaint.textSize = dp(7.5f)
+        subPaint.color = Color.parseColor("#A1A1AA")
+        canvas.drawText("Open max", cx, s.top + dp(49f), subPaint)
+        textPaint.textSize = dp(11f)
+        textPaint.color = if (!cooling) Color.parseColor("#4ADE80") else Color.parseColor("#F4F4F5")
+        canvas.drawText(if (!cooling) "5 min" else "0m left", cx, s.top + dp(66f), textPaint)
+
+        tmpRect.set(s.left + dp(8f), s.top + dp(84f), s.right - dp(8f), s.top + dp(124f))
+        fillPaint.color = if (cooling) Color.parseColor("#2A1215") else Color.parseColor("#1C1C21")
+        canvas.drawRoundRect(tmpRect, dp(9f), dp(9f), fillPaint)
+        subPaint.textSize = dp(7.5f)
+        subPaint.color = if (cooling) Color.parseColor("#FCA5A5") else Color.parseColor("#A1A1AA")
+        canvas.drawText("Break cooldown", cx, s.top + dp(99f), subPaint)
+        textPaint.textSize = dp(11f)
+        textPaint.color = if (cooling) Color.parseColor("#EF4444") else Color.parseColor("#F4F4F5")
+        canvas.drawText(if (cooling) "30 min lock" else "Then 30m off", cx, s.top + dp(116f), textPaint)
+
+        if (!cooling) {
+            drawPill(canvas, cx, s.bottom - dp(24f), btnW, dp(22f), Color.parseColor("#0F2418"), Color.parseColor("#22C55E"), "Shorten = Now", 8f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "APP LIMITS · SESSIONS",
+                "Short Bursts Only",
+                "Limit each visit (e.g. 5m)",
+                "then force a 30m break.",
+                "✓ Tighter session = Instant",
+                Color.parseColor("#0F2418"), Color.parseColor("#22C55E")
+            )
+        } else {
+            drawPill(canvas, cx, s.bottom - dp(24f), btnW, dp(22f), Color.parseColor("#2A1215"), Color.parseColor("#F87171"), "Relax = Timer", 8f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "COOLDOWN + DELAY",
+                "Longer Visit = Wait",
+                "Raising 5m → 15m or cutting",
+                "cooldown waits for delay.",
+                "⏳ Stops doomscroll loops",
+                Color.parseColor("#2A1215"), Color.parseColor("#F87171")
             )
         }
     }

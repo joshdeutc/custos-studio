@@ -4233,7 +4233,13 @@ class MainActivity : Activity() {
                     cornerRadius = dp(20).toFloat()
                 }
                 setPadding(dp(12), dp(6), dp(12), dp(6))
-                setOnClickListener { showFeatureHelpDialog(helpContent) }
+                setOnClickListener {
+                    if (helpContent === HELP_DELAY) {
+                        showFullWalkthroughDialog()
+                    } else {
+                        showFeatureHelpDialog(helpContent)
+                    }
+                }
             })
         }
     }
@@ -4271,7 +4277,7 @@ class MainActivity : Activity() {
         summary = "Set a daily time budget for any app. Once your time is up, the app is blocked for the rest of the day.",
         steps = listOf(
             "Tap '+ Add app limit' to pick an app.",
-            "Set a daily time allowance (e.g. 30 minutes).",
+            "Set a daily time allowance (e.g. 30 minutes) and optional per-session cap + cooldown.",
             "Time counts only while the app is open on screen.",
             "When time runs out, the app is blocked until midnight (00:00)."
         ),
@@ -4468,6 +4474,19 @@ class MainActivity : Activity() {
                 ),
                 tip = "Your real protection is calculated minute-by-minute across all active rules.",
                 demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_CURFEW
+            ),
+            HelpContent(
+                title = "App Limit Sessions & Delay",
+                emoji = "⏱️",
+                summary = "Inside App Limits, you can cap each individual visit (session) and enforce a mandatory cooldown break before reopening.",
+                steps = listOf(
+                    "Example: 5 min max per session + 30 min cooldown break.",
+                    "Shortening the session or lengthening the cooldown applies instantly.",
+                    "Raising the session, shortening the cooldown, or adding more sessions waits for your delay timer.",
+                    "Session limits work together with your daily quota — whichever blocks first wins."
+                ),
+                tip = "Great for stopping mindless scrolling loops without banning the app all day.",
+                demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_SESSION
             ),
             HelpContent(
                 title = "Global Delay vs Rule Timer",
