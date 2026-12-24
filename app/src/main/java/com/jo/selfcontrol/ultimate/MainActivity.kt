@@ -264,7 +264,7 @@ class MainActivity : Activity() {
         //  CENTRAL HUB: Delay & Limits (the big one)
         // =============================================
         securityCircle = com.jo.selfcontrol.ultimate.ui.FeatureCircleView(this).apply {
-            setFeatureTitle("Delay & Limits")
+            setFeatureTitle("Delay")
             setSummaryText("Protection active")
             setFeatureIcon(
                 R.drawable.ic_node_lock,
@@ -4234,10 +4234,10 @@ class MainActivity : Activity() {
                 }
                 setPadding(dp(12), dp(6), dp(12), dp(6))
                 setOnClickListener {
-                    if (helpContent === HELP_DELAY) {
-                        showFullWalkthroughDialog()
-                    } else {
-                        showFeatureHelpDialog(helpContent)
+                    when {
+                        helpContent === HELP_DELAY -> showFullWalkthroughDialog()
+                        helpContent === HELP_APP_LIMITS -> showAppLimitsWalkthroughDialog()
+                        else -> showFeatureHelpDialog(helpContent)
                     }
                 }
             })
@@ -4433,6 +4433,26 @@ class MainActivity : Activity() {
         )
     }
 
+    private fun showAppLimitsWalkthroughDialog() {
+        val pages = listOf(
+            HELP_APP_LIMITS,
+            HelpContent(
+                title = "Sessions & Cooldown",
+                emoji = "⏳",
+                summary = "Cap each individual visit (session) and enforce a mandatory break before reopening the app.",
+                steps = listOf(
+                    "Example: 5 min max per session + 30 min cooldown break.",
+                    "Shortening the session or lengthening the cooldown applies instantly.",
+                    "Raising the session or cutting the cooldown waits for your Delay timer.",
+                    "Sessions work alongside your daily quota — whichever blocks first wins."
+                ),
+                tip = "Ideal for stopping mindless scrolling loops without blocking the app all day.",
+                demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_SESSION
+            )
+        )
+        showPagedGuideDialog("App Limits Guide", pages)
+    }
+
     private fun showFullWalkthroughDialog() {
         val allHelp = listOf(
             HELP_DELAY,
@@ -4476,19 +4496,6 @@ class MainActivity : Activity() {
                 demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_CURFEW
             ),
             HelpContent(
-                title = "App Limit Sessions & Delay",
-                emoji = "⏱️",
-                summary = "Inside App Limits, you can cap each individual visit (session) and enforce a mandatory cooldown break before reopening.",
-                steps = listOf(
-                    "Example: 5 min max per session + 30 min cooldown break.",
-                    "Shortening the session or lengthening the cooldown applies instantly.",
-                    "Raising the session, shortening the cooldown, or adding more sessions waits for your delay timer.",
-                    "Session limits work together with your daily quota — whichever blocks first wins."
-                ),
-                tip = "Great for stopping mindless scrolling loops without banning the app all day.",
-                demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_SESSION
-            ),
-            HelpContent(
                 title = "Global Delay vs Rule Timer",
                 emoji = "⚖️",
                 summary = "Every rule can either follow your global delay or lock behind its own custom timer. The strictest always wins.",
@@ -4502,6 +4509,10 @@ class MainActivity : Activity() {
                 demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_PER_RULE
             )
         )
+        showPagedGuideDialog("Delay Guide", allHelp)
+    }
+
+    private fun showPagedGuideDialog(dialogTitle: String, allHelp: List<HelpContent>) {
         var currentPage = 0
 
         fun buildPage(help: HelpContent): ScrollView {
@@ -4596,7 +4607,7 @@ class MainActivity : Activity() {
         container.addView(buildPage(allHelp[0]))
 
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Delay & Limits Guide")
+            .setTitle(dialogTitle)
             .setView(container)
             .setPositiveButton("Next") { _, _ -> }
             .setNeutralButton("Back") { _, _ -> }

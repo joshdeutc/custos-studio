@@ -107,7 +107,7 @@ class TutorialDemoView @JvmOverloads constructor(
     private fun startAnim() {
         if (animator != null) return
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 4600L
+            duration = 9000L
             repeatCount = ValueAnimator.INFINITE
             interpolator = LinearInterpolator()
             addUpdateListener {
