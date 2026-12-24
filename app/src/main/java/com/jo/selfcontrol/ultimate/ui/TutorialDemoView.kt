@@ -13,6 +13,10 @@ import android.view.animation.LinearInterpolator
 
 enum class TutorialDemoType {
     DELAY,
+    DELAY_TIGHTEN,
+    DELAY_RELAX,
+    DELAY_CURFEW,
+    DELAY_PER_RULE,
     APP_LIMITS,
     CURFEW,
     WHITELIST,
@@ -163,6 +167,10 @@ class TutorialDemoView @JvmOverloads constructor(
 
         when (demoType) {
             TutorialDemoType.DELAY -> drawDelayPhoneDemo(canvas, screenRect, infoX, infoW, h)
+            TutorialDemoType.DELAY_TIGHTEN -> drawDelayTightenDemo(canvas, screenRect, infoX, infoW, h)
+            TutorialDemoType.DELAY_RELAX -> drawDelayRelaxDemo(canvas, screenRect, infoX, infoW, h)
+            TutorialDemoType.DELAY_CURFEW -> drawDelayCurfewDemo(canvas, screenRect, infoX, infoW, h)
+            TutorialDemoType.DELAY_PER_RULE -> drawDelayPerRuleDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.APP_LIMITS -> drawAppLimitsPhoneDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.CURFEW -> drawCurfewPhoneDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.WHITELIST -> drawWhitelistPhoneDemo(canvas, screenRect, infoX, infoW, h)
@@ -321,6 +329,208 @@ class TutorialDemoView @JvmOverloads constructor(
                 Color.parseColor("#2A1215"), Color.parseColor("#F87171")
             )
         }
+    }
+
+    // 1b. DELAY TIGHTEN: Lowering a limit (60m -> 30m) or raising delay applies instantly
+    private fun drawDelayTightenDemo(canvas: Canvas, s: RectF, infoX: Float, infoW: Float, h: Float) {
+        val cx = s.centerX()
+        val applied = t >= 0.42f
+        val btnW = s.width() - dp(12f)
+
+        textPaint.color = Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(9f)
+        canvas.drawText("App Limit", cx, s.top + dp(18f), textPaint)
+
+        // Limit badge
+        tmpRect.set(s.left + dp(8f), s.top + dp(32f), s.right - dp(8f), s.top + dp(70f))
+        fillPaint.color = if (applied) Color.parseColor("#0F2418") else Color.parseColor("#27272A")
+        canvas.drawRoundRect(tmpRect, dp(10f), dp(10f), fillPaint)
+        textPaint.color = if (applied) Color.parseColor("#4ADE80") else Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(13f)
+        canvas.drawText(if (applied) "30 min/day" else "60 min/day", cx, s.top + dp(55f), textPaint)
+
+        val btnY = s.top + dp(102f)
+        drawPill(canvas, cx, btnY, btnW, dp(24f), Color.parseColor("#166534"), Color.WHITE, "Make Stricter", 8.5f)
+
+        if (!applied) {
+            drawTapCursor(canvas, cx + dp(10f), btnY + dp(4f), t / 0.42f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "HARDENING · EXAMPLE",
+                "Making It Stricter",
+                "Lower 60m → 30m, add",
+                "curfew hours, or raise delay.",
+                "Tap to tighten → Instant",
+                Color.parseColor("#1C1C21"), Color.parseColor("#F4F4F5")
+            )
+        } else {
+            drawPill(canvas, cx, s.bottom - dp(24f), btnW, dp(22f), Color.parseColor("#0F2418"), Color.parseColor("#22C55E"), "✓ Applied Now", 8f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "HARDENING · INSTANT",
+                "Zero Wait Needed",
+                "Custos never slows you down",
+                "when protecting yourself.",
+                "✓ 30 min active right away",
+                Color.parseColor("#0F2418"), Color.parseColor("#22C55E")
+            )
+        }
+    }
+
+    // 1c. DELAY RELAX: Loosening a rule (30m -> 60m / delete) queues behind countdown ring
+    private fun drawDelayRelaxDemo(canvas: Canvas, s: RectF, infoX: Float, infoW: Float, h: Float) {
+        val cx = s.centerX()
+        val waiting = t >= 0.35f
+        val btnW = s.width() - dp(12f)
+
+        textPaint.color = Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(9f)
+        canvas.drawText("App Limit", cx, s.top + dp(18f), textPaint)
+
+        tmpRect.set(s.left + dp(8f), s.top + dp(32f), s.right - dp(8f), s.top + dp(66f))
+        fillPaint.color = if (waiting) Color.parseColor("#2A1215") else Color.parseColor("#27272A")
+        canvas.drawRoundRect(tmpRect, dp(10f), dp(10f), fillPaint)
+        textPaint.color = if (waiting) Color.parseColor("#F87171") else Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(12f)
+        canvas.drawText("30 min/day", cx, s.top + dp(53f), textPaint)
+
+        val btnY = s.top + dp(94f)
+        drawPill(canvas, cx, btnY, btnW, dp(22f), Color.parseColor("#991B1B"), Color.WHITE, "Raise to 60m", 8.5f)
+
+        if (!waiting) {
+            drawTapCursor(canvas, cx + dp(10f), btnY + dp(4f), t / 0.35f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "RELAXING · EXAMPLE",
+                "Making It Easier",
+                "Raise 30m → 60m, delete a",
+                "rule, or lower your delay.",
+                "Tap to relax → Queued",
+                Color.parseColor("#1C1C21"), Color.parseColor("#F4F4F5")
+            )
+        } else {
+            val localP = ((t - 0.35f) / 0.65f).coerceIn(0f, 1f)
+            val ry = s.bottom - dp(32f)
+            val r = dp(16f)
+            strokePaint.strokeWidth = dp(4f)
+            strokePaint.color = Color.parseColor("#27272A")
+            canvas.drawCircle(cx, ry, r, strokePaint)
+            strokePaint.color = Color.parseColor("#EF4444")
+            tmpRect.set(cx - r, ry - r, cx + r, ry + r)
+            canvas.drawArc(tmpRect, -90f, localP * 360f, false, strokePaint)
+            val minsLeft = ((1f - localP) * 20f).toInt().coerceAtLeast(1)
+            textPaint.color = Color.parseColor("#EF4444")
+            textPaint.textSize = dp(8.5f)
+            canvas.drawText("${minsLeft}m", cx, ry + dp(3f), textPaint)
+
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "RELAXING · PROTECTED",
+                "Cooling-Off Timer",
+                "Rule stays locked at 30m",
+                "until the timer hits zero.",
+                "⏳ Cancel anytime to stay strong",
+                Color.parseColor("#2A1215"), Color.parseColor("#F87171")
+            )
+        }
+    }
+
+    // 1d. DELAY CURFEW: Shortening/deleting waits; duplicate coverage is instant
+    private fun drawDelayCurfewDemo(canvas: Canvas, s: RectF, infoX: Float, infoW: Float, h: Float) {
+        val cx = s.centerX()
+        val phase2 = t >= 0.5f
+        val btnW = s.width() - dp(12f)
+
+        textPaint.color = Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(9f)
+        canvas.drawText("Curfew Rule", cx, s.top + dp(18f), textPaint)
+
+        // Two stacked curfew cards
+        tmpRect.set(s.left + dp(8f), s.top + dp(32f), s.right - dp(8f), s.top + dp(68f))
+        fillPaint.color = if (!phase2) Color.parseColor("#2A1215") else Color.parseColor("#1C1C21")
+        canvas.drawRoundRect(tmpRect, dp(8f), dp(8f), fillPaint)
+        textPaint.color = Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(8.5f)
+        canvas.drawText(if (!phase2) "22:00 → 07:00" else "Sat 23:00 → 13:00", cx, s.top + dp(53f), textPaint)
+
+        if (!phase2) {
+            drawPill(canvas, cx, s.top + dp(96f), btnW, dp(22f), Color.parseColor("#991B1B"), Color.WHITE, "Delete Curfew", 8f)
+            drawPill(canvas, cx, s.bottom - dp(24f), btnW, dp(22f), Color.parseColor("#2A1215"), Color.parseColor("#F87171"), "⏳ Waits 20m", 8f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "CURFEW + DELAY",
+                "Losing Blocked Time",
+                "Shortening or deleting a",
+                "unique curfew waits first.",
+                "⏳ Old schedule stays active",
+                Color.parseColor("#2A1215"), Color.parseColor("#F87171")
+            )
+        } else {
+            tmpRect.set(s.left + dp(8f), s.top + dp(76f), s.right - dp(8f), s.top + dp(112f))
+            fillPaint.color = Color.parseColor("#0F2418")
+            canvas.drawRoundRect(tmpRect, dp(8f), dp(8f), fillPaint)
+            textPaint.color = Color.parseColor("#4ADE80")
+            textPaint.textSize = dp(8.5f)
+            canvas.drawText("Sun 00:00 → 13:00", cx, s.top + dp(97f), textPaint)
+            drawPill(canvas, cx, s.bottom - dp(24f), btnW, dp(22f), Color.parseColor("#0F2418"), Color.parseColor("#22C55E"), "✓ Duplicate OK", 8f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "SMART OVERLAP CHECK",
+                "Covered = Instant",
+                "If another rule already blocks",
+                "every minute, no delay needed.",
+                "✓ Zero protection lost",
+                Color.parseColor("#0F2418"), Color.parseColor("#22C55E")
+            )
+        }
+    }
+
+    // 1e. DELAY PER-RULE: Global delay vs stricter per-rule timer
+    private fun drawDelayPerRuleDemo(canvas: Canvas, s: RectF, infoX: Float, infoW: Float, h: Float) {
+        val cx = s.centerX()
+        val pulse = (t * 2f) % 1f
+        val btnW = s.width() - dp(12f)
+
+        textPaint.color = Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(9f)
+        canvas.drawText("Timers", cx, s.top + dp(18f), textPaint)
+
+        // Global delay box
+        tmpRect.set(s.left + dp(8f), s.top + dp(34f), s.right - dp(8f), s.top + dp(74f))
+        fillPaint.color = Color.parseColor("#27272A")
+        canvas.drawRoundRect(tmpRect, dp(9f), dp(9f), fillPaint)
+        subPaint.textSize = dp(7.5f)
+        subPaint.color = Color.parseColor("#A1A1AA")
+        canvas.drawText("Global delay", cx, s.top + dp(49f), subPaint)
+        textPaint.textSize = dp(11.5f)
+        textPaint.color = Color.parseColor("#F4F4F5")
+        canvas.drawText("20 min", cx, s.top + dp(66f), textPaint)
+
+        // Per-rule stricter timer box
+        tmpRect.set(s.left + dp(8f), s.top + dp(86f), s.right - dp(8f), s.top + dp(126f))
+        fillPaint.color = Color.parseColor("#2A1215")
+        canvas.drawRoundRect(tmpRect, dp(9f), dp(9f), fillPaint)
+        strokePaint.color = if (pulse > 0.5f) Color.parseColor("#EF4444") else Color.parseColor("#7F1D1D")
+        strokePaint.strokeWidth = dp(1.8f)
+        canvas.drawRoundRect(tmpRect, dp(9f), dp(9f), strokePaint)
+        subPaint.textSize = dp(7.5f)
+        subPaint.color = Color.parseColor("#FCA5A5")
+        canvas.drawText("Custom rule timer", cx, s.top + dp(101f), subPaint)
+        textPaint.textSize = dp(11.5f)
+        textPaint.color = Color.parseColor("#EF4444")
+        canvas.drawText("6 hours", cx, s.top + dp(118f), textPaint)
+
+        drawPill(canvas, cx, s.bottom - dp(24f), btnW, dp(22f), Color.parseColor("#2A1215"), Color.parseColor("#F87171"), "6h wins!", 8.5f)
+
+        drawInfoPanel(
+            canvas, infoX, infoW, h,
+            "PRIORITY RULE",
+            "Strictest Always Wins",
+            "Add a custom timer on any",
+            "rule to outrank global delay.",
+            "🔒 e.g. 6h beats 20m global",
+            Color.parseColor("#2A1215"), Color.parseColor("#F87171")
+        )
     }
 
     // 2. APP LIMITS: Fake phone opens Social App -> progress bar fills -> bounced home

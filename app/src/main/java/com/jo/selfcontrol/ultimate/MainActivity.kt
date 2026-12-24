@@ -4430,11 +4430,58 @@ class MainActivity : Activity() {
     private fun showFullWalkthroughDialog() {
         val allHelp = listOf(
             HELP_DELAY,
-            HELP_APP_LIMITS,
-            HELP_CURFEW,
-            HELP_WHITELIST,
-            HELP_NUCLEAR,
-            HELP_PARTIAL_ACCESS
+            HelpContent(
+                title = "Hardening (Stricter = Instant)",
+                emoji = "🔒",
+                summary = "Whenever you make a rule stricter, Custos applies it immediately with zero waiting time.",
+                steps = listOf(
+                    "Lowering an App Limit (e.g. 60m → 30m) is instant.",
+                    "Extending a Curfew (more blocked hours) is instant.",
+                    "Raising your global delay or a rule timer is instant.",
+                    "Hardening helps you protect yourself the moment you decide."
+                ),
+                tip = "You never have to wait to lock down a distraction.",
+                demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_TIGHTEN
+            ),
+            HelpContent(
+                title = "Relaxing (Easier = Wait Timer)",
+                emoji = "⏳",
+                summary = "Whenever you loosen or delete protection, Custos puts the change behind your cooling-off timer.",
+                steps = listOf(
+                    "Raising an App Limit (e.g. 30m → 60m) starts the timer.",
+                    "Deleting a rule or lowering your delay starts the timer.",
+                    "Your old rule stays active until the countdown hits 0.",
+                    "You can cancel any pending change at any time."
+                ),
+                tip = "Most impulses fade before a 20-minute or 2-hour timer finishes.",
+                demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_RELAX
+            ),
+            HelpContent(
+                title = "Delay on Curfews & Overlaps",
+                emoji = "🌙",
+                summary = "Removing unique curfew hours waits for your delay. Removing a duplicate already covered by another rule is instant.",
+                steps = listOf(
+                    "Deleting a unique curfew (e.g. 22:00 → 07:00) waits for your timer.",
+                    "Shortening blocked hours also waits for your timer.",
+                    "If another rule already blocks every minute (e.g. Sat 23:00 → 13:00 covers Sun 00:00 → 13:00), no protection is lost.",
+                    "So deleting the redundant duplicate applies right away."
+                ),
+                tip = "Your real protection is calculated minute-by-minute across all active rules.",
+                demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_CURFEW
+            ),
+            HelpContent(
+                title = "Global Delay vs Rule Timer",
+                emoji = "⚖️",
+                summary = "Every rule can either follow your global delay or lock behind its own custom timer. The strictest always wins.",
+                steps = listOf(
+                    "Leave a rule on 'Global delay' to share your main timer (e.g. 20 min).",
+                    "Set a custom timer (e.g. 6h or 7 days) on high-risk apps or curfews.",
+                    "A custom timer overrides both the global delay and Settings Unlock.",
+                    "To explore App Limits, Curfew or Focus, open their circle and tap 'How it works'."
+                ),
+                tip = "Start with 0s to test freely, then raise your delay as you build habits.",
+                demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_PER_RULE
+            )
         )
         var currentPage = 0
 
@@ -4530,9 +4577,10 @@ class MainActivity : Activity() {
         container.addView(buildPage(allHelp[0]))
 
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("How Custos Works")
+            .setTitle("Delay & Limits Guide")
             .setView(container)
             .setPositiveButton("Next") { _, _ -> }
+            .setNeutralButton("Back") { _, _ -> }
             .setNegativeButton("Close", null)
             .create()
         styleDialogForDarkTheme(dialog)
@@ -4542,17 +4590,28 @@ class MainActivity : Activity() {
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
 
-        // Override the positive button to cycle pages instead of dismissing
+        fun renderCurrent() {
+            container.removeAllViews()
+            container.addView(buildPage(allHelp[currentPage]))
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.visibility =
+                if (currentPage > 0) View.VISIBLE else View.INVISIBLE
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.text =
+                if (currentPage == allHelp.size - 1) "Done ✓" else "Next"
+        }
+
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.visibility = View.INVISIBLE
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener {
+            if (currentPage > 0) {
+                currentPage--
+                renderCurrent()
+            }
+        }
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
             currentPage++
             if (currentPage >= allHelp.size) {
                 dialog.dismiss()
             } else {
-                container.removeAllViews()
-                container.addView(buildPage(allHelp[currentPage]))
-                if (currentPage == allHelp.size - 1) {
-                    dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.text = "Done ✓"
-                }
+                renderCurrent()
             }
         }
     }
