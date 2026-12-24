@@ -4421,6 +4421,10 @@ class MainActivity : Activity() {
             .create()
         styleDialogForDarkTheme(dialog)
         dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.94f).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
     }
 
     private fun showFullWalkthroughDialog() {
@@ -4533,6 +4537,10 @@ class MainActivity : Activity() {
             .create()
         styleDialogForDarkTheme(dialog)
         dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.94f).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
 
         // Override the positive button to cycle pages instead of dismissing
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {

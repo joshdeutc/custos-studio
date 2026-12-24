@@ -120,7 +120,7 @@ class TutorialDemoView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        val h = dp(152f).toInt()
+        val h = dp(232f).toInt()
         setMeasuredDimension(w, h)
     }
 
@@ -135,31 +135,31 @@ class TutorialDemoView @JvmOverloads constructor(
         canvas.drawRoundRect(rect, dp(16f), dp(16f), bgPaint)
         canvas.drawRoundRect(rect, dp(16f), dp(16f), borderPaint)
 
-        // Centered mini smartphone frame (left side of stage) with narration on right
-        val phoneW = dp(92f)
+        // Larger, easier-to-read mini smartphone frame (left side) with narration on right
+        val phoneW = dp(122f).coerceAtMost(w * 0.44f)
         val phoneH = h - dp(24f)
-        val px = dp(16f)
+        val px = dp(12f)
         val py = dp(12f)
         phoneRect.set(px, py, px + phoneW, py + phoneH)
-        canvas.drawRoundRect(phoneRect, dp(14f), dp(14f), phoneBodyPaint)
-        canvas.drawRoundRect(phoneRect, dp(14f), dp(14f), phoneBorderPaint)
+        canvas.drawRoundRect(phoneRect, dp(18f), dp(18f), phoneBodyPaint)
+        canvas.drawRoundRect(phoneRect, dp(18f), dp(18f), phoneBorderPaint)
 
-        val padS = dp(4f)
-        screenRect.set(px + padS, py + dp(10f), px + phoneW - padS, py + phoneH - dp(8f))
-        canvas.drawRoundRect(screenRect, dp(9f), dp(9f), phoneScreenPaint)
+        val padS = dp(5f)
+        screenRect.set(px + padS, py + dp(13f), px + phoneW - padS, py + phoneH - dp(10f))
+        canvas.drawRoundRect(screenRect, dp(12f), dp(12f), phoneScreenPaint)
 
         // Tiny speaker notch
-        tmpRect.set(px + phoneW / 2f - dp(10f), py + dp(4f), px + phoneW / 2f + dp(10f), py + dp(6.5f))
+        tmpRect.set(px + phoneW / 2f - dp(13f), py + dp(5f), px + phoneW / 2f + dp(13f), py + dp(8f))
         fillPaint.color = Color.parseColor("#27272A")
         canvas.drawRoundRect(tmpRect, dp(2f), dp(2f), fillPaint)
 
         // Tiny home indicator bar
-        tmpRect.set(px + phoneW / 2f - dp(12f), py + phoneH - dp(5f), px + phoneW / 2f + dp(12f), py + phoneH - dp(3f))
+        tmpRect.set(px + phoneW / 2f - dp(16f), py + phoneH - dp(6.5f), px + phoneW / 2f + dp(16f), py + phoneH - dp(4f))
         canvas.drawRoundRect(tmpRect, dp(1.5f), dp(1.5f), fillPaint)
 
         // Right-side explanation panel bounds
-        val infoX = px + phoneW + dp(16f)
-        val infoW = w - infoX - dp(14f)
+        val infoX = px + phoneW + dp(14f)
+        val infoW = w - infoX - dp(12f)
 
         when (demoType) {
             TutorialDemoType.DELAY -> drawDelayPhoneDemo(canvas, screenRect, infoX, infoW, h)
@@ -229,28 +229,34 @@ class TutorialDemoView @JvmOverloads constructor(
         subPaint.textAlign = Paint.Align.LEFT
 
         textPaint.color = Color.parseColor("#EF4444")
-        textPaint.textSize = dp(8.5f)
-        canvas.drawText(stepTag, x, dp(30f), textPaint)
+        textPaint.textSize = dp(9.5f)
+        canvas.drawText(stepTag, x, dp(42f), textPaint)
 
         // Auto-fit headline inside panel width so it never clips
-        var titlePx = dp(12.5f)
+        var titlePx = dp(14.5f)
         textPaint.color = Color.parseColor("#F4F4F5")
         textPaint.textSize = titlePx
         val tw = textPaint.measureText(title)
         if (tw > w && tw > 0f) {
-            titlePx = (titlePx * (w / tw)).coerceAtLeast(dp(9.5f))
+            titlePx = (titlePx * (w / tw)).coerceAtLeast(dp(10.5f))
             textPaint.textSize = titlePx
         }
-        canvas.drawText(title, x, dp(49f), textPaint)
+        canvas.drawText(title, x, dp(66f), textPaint)
 
-        subPaint.color = Color.parseColor("#A1A1AA")
-        subPaint.textSize = dp(9.5f)
-        canvas.drawText(line1, x, dp(69f), subPaint)
-        canvas.drawText(line2, x, dp(83f), subPaint)
+        subPaint.color = Color.parseColor("#D4D4D8")
+        var linePx = dp(10.5f)
+        subPaint.textSize = linePx
+        val maxLineW = maxOf(subPaint.measureText(line1), subPaint.measureText(line2))
+        if (maxLineW > w && maxLineW > 0f) {
+            linePx = (linePx * (w / maxLineW)).coerceAtLeast(dp(8f))
+            subPaint.textSize = linePx
+        }
+        canvas.drawText(line1, x, dp(96f), subPaint)
+        canvas.drawText(line2, x, dp(114f), subPaint)
 
         textPaint.textAlign = Paint.Align.CENTER
         subPaint.textAlign = Paint.Align.CENTER
-        drawPill(canvas, x + w / 2f, h - dp(30f), w, dp(24f), badgeBg, badgeFg, badgeText, 9f)
+        drawPill(canvas, x + w / 2f, h - dp(42f), w, dp(30f), badgeBg, badgeFg, badgeText, 10f)
 
         textPaint.textAlign = prevAlign
     }
