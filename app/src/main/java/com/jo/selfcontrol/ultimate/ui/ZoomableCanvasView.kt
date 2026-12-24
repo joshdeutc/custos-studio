@@ -24,6 +24,8 @@ class ZoomableCanvasView @JvmOverloads constructor(
     var zoomedCircle: FeatureCircleView? = null
         private set
 
+    var onZoomStateChanged: ((Boolean) -> Unit)? = null
+
     data class CircleBounds(val leftMargin: Int, val topMargin: Int, val width: Int, val height: Int)
     private val initialBoundsMap = mutableMapOf<FeatureCircleView, CircleBounds>()
     private var hubCircle: FeatureCircleView? = null
@@ -326,6 +328,7 @@ class ZoomableCanvasView @JvmOverloads constructor(
         }
 
         zoomedCircle = circle
+        onZoomStateChanged?.invoke(true)
         stopFloatingAnimation(animateToZero = true)
 
         val initialBounds = getOrSaveInitialBounds(circle)
@@ -498,6 +501,7 @@ class ZoomableCanvasView @JvmOverloads constructor(
                     }
                     pendingLineDrawRunnable = runnable
                     postDelayed(runnable, 280)
+                    onZoomStateChanged?.invoke(false)
                 }
             })
             start()
@@ -537,6 +541,7 @@ class ZoomableCanvasView @JvmOverloads constructor(
         }
 
         zoomedCircle = null
+        onZoomStateChanged?.invoke(false)
         animationStarted = true
         lineDrawProgress = 1f
         invalidate()

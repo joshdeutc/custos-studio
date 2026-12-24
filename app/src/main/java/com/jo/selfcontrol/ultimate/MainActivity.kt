@@ -44,6 +44,7 @@ class MainActivity : Activity() {
     private lateinit var dashboardContainer: LinearLayout
     private lateinit var delayContainer: LinearLayout
     private lateinit var adBannerHost: LinearLayout
+    private lateinit var hubProPill: TextView
     private lateinit var nuclearStatusContainer: LinearLayout
     private lateinit var nuclearSetupContainer: LinearLayout
     private lateinit var nuclearCountdownText: TextView
@@ -275,16 +276,8 @@ class MainActivity : Activity() {
             onClickListener = { zoomCanvas.zoomInto(this) }
         }
         delayContainer = createContainer()
-        adBannerHost = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, dp(8), 0, dp(8)) }
-        }
         securityCircle.addContent(sectionTitleWithHelp("Security & Delay", HELP_DELAY))
         securityCircle.addContent(delayContainer)
-        securityCircle.addContent(adBannerHost)
 
         // =============================================
         //  SATELLITE 1: App Limits (top-left)
@@ -501,17 +494,17 @@ class MainActivity : Activity() {
         val screenH = dm.heightPixels
         val baseW = minOf(screenW, screenH)
 
-        val hubSize = (baseW * 0.38f).toInt()   
-        val satSize = (baseW * 0.24f).toInt()    
+        val hubSize = (baseW * 0.42f).toInt()
+        val satSize = (baseW * 0.235f).toInt()
 
         val hubCenterX = screenW / 2f
-        val hubCenterY = screenH / 2f - dp(30)
-        
+        val hubCenterY = screenH / 2f - dp(26)
+
         val hubX = (hubCenterX - hubSize / 2f).toInt()
         val hubY = (hubCenterY - hubSize / 2f).toInt()
 
         // Distance from hub center to satellite center
-        val distance = (hubSize / 2f) + (satSize / 2f) + dp(15)
+        val distance = (hubSize / 2f) + (satSize / 2f) + dp(12)
 
         // Calculate 5 points of a pentagon. Angles: 270 (top), 342, 54, 126, 198
         // Using standard trig: x = cx + dist * cos(a), y = cy + dist * sin(a)
@@ -562,7 +555,27 @@ class MainActivity : Activity() {
 
         rootContainer.addView(zoomCanvas)
 
-        // Floating "? Guide" pill at the top-right of the Hub for beginners
+        // Top-left "🔓 Uninstall" pill on the Hub (1-tap access, auto-hidden when zoomed in)
+        val uninstallHubBtn = TextView(this).apply {
+            text = "🔓  Uninstall"
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#F4F4F5"))
+            background = roundedBackground(Color.parseColor("#1C1C21"))
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            elevation = 6f * resources.displayMetrics.density
+            setOnClickListener { showHowToUninstallDialog() }
+        }
+        zoomCanvas.addView(uninstallHubBtn, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            topMargin = dp(14)
+            marginStart = dp(16)
+        })
+
+        // Top-right "ⓘ Guide" pill on the Hub (auto-hidden when zoomed in)
         val guideBtn = TextView(this).apply {
             text = "ⓘ  Guide"
             textSize = 13f
@@ -581,6 +594,51 @@ class MainActivity : Activity() {
             topMargin = dp(14)
             marginEnd = dp(16)
         })
+
+        // Bottom Hub dock: discreet "✨ Upgrade to Pro" pill + AdMob banner outside Delay
+        val hubBottomDock = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            elevation = 6f * resources.displayMetrics.density
+        }
+        hubProPill = TextView(this).apply {
+            text = "✨  Upgrade to Pro"
+            textSize = 12.5f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#F4F4F5"))
+            background = roundedBackground(Color.parseColor("#1C1C21"))
+            setPadding(dp(16), dp(7), dp(16), dp(7))
+            setOnClickListener { showProAndAdsDialog() }
+        }
+        hubBottomDock.addView(hubProPill, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(6) })
+
+        adBannerHost = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        hubBottomDock.addView(adBannerHost)
+
+        zoomCanvas.addView(hubBottomDock, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(8)
+        })
+
+        zoomCanvas.onZoomStateChanged = { isZoomed ->
+            val vis = if (isZoomed) View.GONE else View.VISIBLE
+            uninstallHubBtn.visibility = vis
+            guideBtn.visibility = vis
+            hubBottomDock.visibility = vis
+        }
 
         setupScreenManager = SetupScreenManager(this) {
             dismissSetupScreen()
@@ -667,116 +725,57 @@ class MainActivity : Activity() {
             securityCircle.setSummaryText("No delay")
         }
         
-        // Delay Config
-        val delayText = TextView(this).apply {
-            text = "Current Delay: ${formatTime(effectiveDelay)} (base ${formatTime(delayState.globalDelaySeconds)})"
-            setTextColor(Color.parseColor("#F4F4F5"))
-            textSize = 16f
-            setPadding(0, dp(8), 0, dp(8))
-        }
-        delayContainer.addView(delayText)
-
-        val editDelayBtn = Button(this).apply {
-            text = "Change Delay"
-            background = roundedBackground(Color.parseColor("#27272A"))
-            setTextColor(Color.WHITE)
-            setOnClickListener { showChangeDelayDialog() }
-        }
-        delayContainer.addView(editDelayBtn)
-
-        delayContainer.addView(Button(this).apply {
-            text = "Add Scheduled Delay Rule"
-            background = roundedBackground(Color.parseColor("#27272A"))
-            setTextColor(Color.WHITE)
-            setOnClickListener { showAddDelayScheduleRuleDialog() }
-        })
-
-        delayContainer.addView(Button(this).apply {
-            text = "📋 Settings & Permissions Guide"
-            background = roundedBackground(Color.parseColor("#141417"))
-            setTextColor(Color.parseColor("#8E92A4"))
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, dp(8), 0, 0) }
-            layoutParams = lp
-            setOnClickListener {
-                if (::zoomCanvas.isInitialized) zoomCanvas.zoomOut()
-                setupScreenManager.refresh()
-                setupView.alpha = 1f
-                setupView.visibility = View.VISIBLE
-                zoomCanvas.visibility = View.GONE
-                isSetupShowing = true
-                isManualGuideOpen = true
-            }
-        })
-
-        // ── Custos Pro & Ads (Play Store Freemium) ────────────────
+        // Sync Hub Pro pill + AdMob banner (kept outside Delay screen)
         val isPro = MonetizationManager.isPro(this)
-        val priceLabel = MonetizationManager.getFormattedPrice()
-        val proCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            background = roundedBackground(Color.parseColor(if (isPro) "#0F2418" else "#1C1C21"))
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, dp(10), 0, dp(4)) }
+        if (::hubProPill.isInitialized) {
+            hubProPill.text = if (isPro) "✅  Custos Pro" else "✨  Upgrade to Pro"
+            hubProPill.setTextColor(Color.parseColor(if (isPro) "#4ADE80" else "#F4F4F5"))
         }
-        proCard.addView(TextView(this).apply {
-            text = if (isPro) "✅ Custos Pro Active — Ads Removed" else "✨ Custos Free Edition"
-            setTextColor(Color.parseColor(if (isPro) "#22C55E" else "#F4F4F5"))
-            textSize = 14f
-            typeface = Typeface.DEFAULT_BOLD
-        })
-        if (!isPro) {
-            proCard.addView(TextView(this).apply {
-                text = "One-time purchase — removes all banners permanently."
-                setTextColor(Color.parseColor("#A1A1AA"))
-                textSize = 12f
-                setPadding(0, dp(2), 0, dp(6))
-            })
-            proCard.addView(Button(this).apply {
-                text = if (priceLabel != null) "Upgrade to Pro ($priceLabel)" else "Upgrade to Pro"
-                background = roundedBackground(Color.parseColor("#DC2626"))
-                setTextColor(Color.WHITE)
-                setOnClickListener { MonetizationManager.launchProPurchase(this@MainActivity) }
-            })
-            if (MonetizationManager.isPrivacyOptionsRequired()) {
-                proCard.addView(Button(this).apply {
-                    text = "Ad Privacy Choices (GDPR)"
-                    background = roundedBackground(Color.parseColor("#EF4444"))
-                    setTextColor(Color.WHITE)
-                    val lp = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { setMargins(0, dp(6), 0, 0) }
-                    layoutParams = lp
-                    setOnClickListener { MonetizationManager.showPrivacyOptionsForm(this@MainActivity) }
-                })
-            }
-        }
-        if (BuildConfig.DEBUG) {
-            proCard.addView(Button(this).apply {
-                text = if (isPro) "[DEBUG] Switch to Free (Test Ads)" else "[DEBUG] Simulate Pro Unlock"
-                background = roundedBackground(Color.parseColor("#1C1C21"))
-                setTextColor(Color.parseColor("#EF4444"))
-                val lp = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { setMargins(0, dp(6), 0, 0) }
-                layoutParams = lp
-                setOnClickListener {
-                    MonetizationManager.toggleDebugProOverride(this@MainActivity)
-                    refreshDelayUI()
-                }
-            })
-        }
-        delayContainer.addView(proCard)
-
         if (::adBannerHost.isInitialized) {
             MonetizationManager.syncBannerInto(this, adBannerHost)
         }
+
+        // 1. Unified interactive Delay Hero Card (displays current delay + opens Delay & Schedule config)
+        val heroCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#1C1C21"))
+                setStroke(dp(1).coerceAtLeast(1), Color.parseColor("#7F1D1D"))
+                cornerRadius = 14f * resources.displayMetrics.density
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(4); bottomMargin = dp(10) }
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showUnifiedDelayDialog() }
+
+            addView(TextView(this@MainActivity).apply {
+                text = "GLOBAL DELAY"
+                textSize = 11f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.parseColor("#EF4444"))
+            })
+            addView(TextView(this@MainActivity).apply {
+                val mainVal = if (effectiveDelay <= 0) "0s (Instant)" else formatTime(effectiveDelay)
+                val baseSuffix = if (effectiveDelay != delayState.globalDelaySeconds) {
+                    "  ·  base ${formatTime(delayState.globalDelaySeconds)}"
+                } else ""
+                text = "$mainVal$baseSuffix"
+                textSize = 22f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.parseColor("#F4F4F5"))
+                setPadding(0, dp(3), 0, dp(4))
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "Tap to change delay or add schedule →"
+                textSize = 12.5f
+                setTextColor(Color.parseColor("#A1A1AA"))
+            })
+        }
+        delayContainer.addView(heroCard)
 
         if (delayState.delaySchedule.isNotEmpty()) {
             delayContainer.addView(TextView(this).apply {
@@ -1060,99 +1059,372 @@ class MainActivity : Activity() {
             }
         }
 
-        // ── Button to Delays Overview ──
-        val configuredDelays = DelayManager.getConfiguredDelays(this)
-        val dedicatedCount = configuredDelays.count { !it.isGlobal }
-        val eligibility = DelayManager.checkUninstallEligibility(this)
-
-        val overviewBtn = Button(this).apply {
-            text = if (dedicatedCount > 0) {
-                "📊 Delays Overview ($dedicatedCount dedicated)"
-            } else {
-                "📊 Delays Overview (All aligned)"
+        val hasAnyPending = delayState.requestedConfigUpdates.isNotEmpty() ||
+            (delayState.pendingDelaySeconds != null && delayState.pendingDelayExecuteAt > 0L) ||
+            (delayState.unlockSettingsUnlockTime > now) ||
+            WhitelistManager.loadState(this).let {
+                it.pendingRequests.isNotEmpty() || it.pendingDelayExecuteAt > 0L || it.pendingDisableExecuteAt > 0L
             }
+        if (!hasAnyPending) {
+            delayContainer.addView(TextView(this).apply {
+                text = "⏳ Pending changes: None"
+                textSize = 13f
+                setTextColor(Color.parseColor("#71717A"))
+                setPadding(dp(4), dp(8), dp(4), dp(12))
+            })
+        }
+
+        // 2. Single unified Uninstall & Active Delays button
+        val isUnlocked = delayState.unlockSettingsUnlockTime > 0 && now >= delayState.unlockSettingsUnlockTime
+        val isUnlockPending = delayState.unlockSettingsUnlockTime > now
+        val uninstallBtnLabel = when {
+            isUnlocked -> "🔓 Settings Unlocked — Tap to Uninstall"
+            isUnlockPending -> {
+                val rem = ((delayState.unlockSettingsUnlockTime - now) / 1000).toInt().coerceAtLeast(0)
+                "⏳ Uninstall Unlock Pending (${formatTime(rem)})"
+            }
+            else -> "🔓 Uninstall & Active Delays"
+        }
+        val uninstallBtnColor = when {
+            isUnlocked -> Color.parseColor("#166534")
+            isUnlockPending -> Color.parseColor("#78350F")
+            else -> Color.parseColor("#27272A")
+        }
+        delayContainer.addView(Button(this).apply {
+            text = uninstallBtnLabel
             textSize = 14f
+            isAllCaps = false
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            background = roundedBackground(Color.parseColor("#EF4444"))
-            val lp = LinearLayout.LayoutParams(
+            background = roundedBackground(uninstallBtnColor)
+            layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(16); bottomMargin = dp(8) }
-            layoutParams = lp
-            setOnClickListener {
-                showDelaysOverviewDialog()
+                dp(48)
+            ).apply { topMargin = dp(8); bottomMargin = dp(8) }
+            setOnClickListener { showHowToUninstallDialog() }
+        })
+    }
+
+    private fun showUnifiedDelayDialog() {
+        val delayState = DelayManager.loadState(this)
+        val effective = DelayManager.getCurrentEffectiveDelaySeconds(this)
+        val options = arrayOf(
+            "⏱️ Change Global Delay (currently ${formatTime(delayState.globalDelaySeconds)})",
+            "📅 Add Scheduled Delay Rule (effective now: ${formatTime(effective)})"
+        )
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Configure Delay")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> showChangeDelayDialog()
+                    1 -> showAddDelayScheduleRuleDialog()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .create()
+        styleDialogForDarkTheme(dialog)
+        dialog.show()
+    }
+
+    private fun showProAndAdsDialog() {
+        val isPro = MonetizationManager.isPro(this)
+        val priceLabel = MonetizationManager.getFormattedPrice()
+        val wrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(14), dp(20), dp(10))
+        }
+        wrap.addView(TextView(this).apply {
+            text = if (isPro) "✅ Custos Pro Active — All Ads Removed" else "✨ Custos Free Edition"
+            textSize = 16f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor(if (isPro) "#4ADE80" else "#F4F4F5"))
+        })
+        wrap.addView(TextView(this).apply {
+            text = if (isPro) {
+                "Thank you for supporting Custos! All self-control features and ad-free mode are permanently unlocked."
+            } else {
+                "Every self-control feature is 100% free. Upgrade once to remove all ad banners permanently."
+            }
+            textSize = 13.5f
+            setTextColor(Color.parseColor("#A1A1AA"))
+            setPadding(0, dp(6), 0, dp(14))
+        })
+
+        var dialogRef: AlertDialog? = null
+
+        if (!isPro) {
+            wrap.addView(Button(this).apply {
+                text = if (priceLabel != null) "Upgrade to Pro ($priceLabel)" else "Upgrade to Pro"
+                isAllCaps = false
+                setTextColor(Color.WHITE)
+                background = roundedBackground(Color.parseColor("#DC2626"))
+                setOnClickListener {
+                    dialogRef?.dismiss()
+                    MonetizationManager.launchProPurchase(this@MainActivity)
+                }
+            })
+            if (MonetizationManager.isPrivacyOptionsRequired()) {
+                wrap.addView(Button(this).apply {
+                    text = "Ad Privacy Choices (GDPR)"
+                    isAllCaps = false
+                    setTextColor(Color.WHITE)
+                    background = roundedBackground(Color.parseColor("#27272A"))
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = dp(8) }
+                    setOnClickListener {
+                        dialogRef?.dismiss()
+                        MonetizationManager.showPrivacyOptionsForm(this@MainActivity)
+                    }
+                })
             }
         }
-        delayContainer.addView(overviewBtn)
-
-        // Settings Unlock UI
-        if (delayState.unlockSettingsUnlockTime > 0) {
-            if (now >= delayState.unlockSettingsUnlockTime) {
-                // Unlocked!
-                delayContainer.addView(TextView(this).apply {
-                    text = "🔓 Settings & Uninstall are currently UNLOCKED."
-                    setTextColor(Color.parseColor("#4CAF50"))
-                    setPadding(0, dp(16), 0, dp(8))
-                })
-                delayContainer.addView(Button(this).apply {
-                    text = "Lock Settings"
-                    background = roundedBackground(Color.parseColor("#27272A"))
-                    setTextColor(Color.WHITE)
-                    setOnClickListener { DelayManager.cancelSettingsUnlock(this@MainActivity) }
-                })
-            } else {
-                // Pending Unlock
-                val remaining = ((delayState.unlockSettingsUnlockTime - now) / 1000).toInt()
-                delayContainer.addView(TextView(this).apply {
-                    text = "Unlock Pending... ${formatTime(remaining)}"
-                    setTextColor(Color.parseColor("#F59E0B"))
-                    setPadding(0, dp(16), 0, dp(8))
-                })
-                delayContainer.addView(Button(this).apply {
-                    text = "Cancel Unlock"
-                    background = roundedBackground(Color.parseColor("#D32F2F"))
-                    setTextColor(Color.WHITE)
-                    setOnClickListener { DelayManager.cancelSettingsUnlock(this@MainActivity) }
-                })
-            }
-        } else {
-            // Locked
-            delayContainer.addView(Button(this).apply {
-                val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                lp.topMargin = dp(8)
-                layoutParams = lp
-                if (eligibility.first) {
-                    text = "Request Settings Unlock (to Uninstall)"
-                    background = roundedBackground(Color.parseColor("#27272A"))
-                    setTextColor(Color.WHITE)
-                    setOnClickListener {
-                        val res = DelayManager.requestSettingsUnlock(this@MainActivity)
-                        if (!res.first) {
-                            Toast.makeText(this@MainActivity, res.second ?: "Unlock denied", Toast.LENGTH_LONG).show()
-                        }
-                        refreshDelayUI()
-                    }
-                } else {
-                    text = "🔒 Request Settings Unlock (Locked)"
-                    background = roundedBackground(Color.parseColor("#2A1215"))
-                    setTextColor(Color.parseColor("#9E7A7A"))
-                    setOnClickListener {
-                        AlertDialog.Builder(this@MainActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Uninstall locked")
-                            .setMessage(
-                                "To request a settings unlock and uninstall the app, the following conditions must be met:\n\n" +
-                                "1. All modules must be set to \"Aligned with global delay\".\n" +
-                                "2. The global delay must be set to 0 minutes.\n" +
-                                "3. No delay change may be pending.\n\n" +
-                                "Current status:\n${eligibility.second}"
-                            )
-                            .setPositiveButton("Got it", null)
-                            .show()
-                    }
+        if (BuildConfig.DEBUG) {
+            wrap.addView(Button(this).apply {
+                text = if (isPro) "[DEBUG] Switch to Free (Test Ads)" else "[DEBUG] Simulate Pro Unlock"
+                isAllCaps = false
+                setTextColor(Color.parseColor("#EF4444"))
+                background = roundedBackground(Color.parseColor("#1C1C21"))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(10) }
+                setOnClickListener {
+                    MonetizationManager.toggleDebugProOverride(this@MainActivity)
+                    refreshDelayUI()
+                    dialogRef?.dismiss()
                 }
             })
         }
+
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Custos Pro")
+            .setView(wrap)
+            .setPositiveButton("Close", null)
+            .create()
+        dialogRef = dialog
+        styleDialogForDarkTheme(dialog)
+        dialog.show()
+    }
+
+    private fun openCustosAppDetailsSettings() {
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = android.net.Uri.parse("package:$packageName")
+            })
+        } catch (e: Exception) {
+            Toast.makeText(this, "Open Android Settings > Apps > Custos > Uninstall", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun showHowToUninstallDialog() {
+        val delayState = DelayManager.loadState(this)
+        val now = System.currentTimeMillis()
+        val isUnlocked = delayState.unlockSettingsUnlockTime > 0 && now >= delayState.unlockSettingsUnlockTime
+        val isUnlockPending = delayState.unlockSettingsUnlockTime > now
+        val eligibility = DelayManager.checkUninstallEligibility(this)
+        val configuredDelays = DelayManager.getConfiguredDelays(this)
+
+        val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(10), dp(18), dp(12))
+        }
+
+        // 1. Animated 3-step mini-smartphone walkthrough
+        content.addView(com.jo.selfcontrol.ultimate.ui.TutorialDemoView(this).apply {
+            demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.UNINSTALL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(10) }
+        })
+
+        // 2. Live status + 1-click primary action button
+        var dialogRef: AlertDialog? = null
+        val statusCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundedBackground(
+                when {
+                    isUnlocked || eligibility.first -> Color.parseColor("#0F2418")
+                    isUnlockPending -> Color.parseColor("#2A1A05")
+                    else -> Color.parseColor("#2A1215")
+                }
+            )
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(12) }
+
+            addView(TextView(this@MainActivity).apply {
+                text = when {
+                    isUnlocked -> "🔓 Settings & Uninstall are UNLOCKED"
+                    isUnlockPending -> {
+                        val rem = ((delayState.unlockSettingsUnlockTime - now) / 1000).toInt().coerceAtLeast(0)
+                        "⏳ Unlock countdown running: ${formatTime(rem)}"
+                    }
+                    eligibility.first -> "✅ Ready to uninstall right now!"
+                    else -> "🔒 Uninstall currently protected"
+                }
+                textSize = 14f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(
+                    when {
+                        isUnlocked || eligibility.first -> Color.parseColor("#4ADE80")
+                        isUnlockPending -> Color.parseColor("#FFB74D")
+                        else -> Color.parseColor("#F87171")
+                    }
+                )
+            })
+
+            addView(TextView(this@MainActivity).apply {
+                text = when {
+                    isUnlocked -> "Protection is unlocked. Tap below to open Android App Info and tap Uninstall."
+                    isUnlockPending -> "Wait for the timer to finish, or cancel if you changed your mind."
+                    eligibility.first -> "All rules are aligned and global delay is 0. Tap below to unlock and open Android's Uninstall page in 1 click."
+                    else -> eligibility.second ?: "Align all custom rule timers to 'Global delay' and set global delay to 0 first."
+                }
+                textSize = 12.5f
+                setTextColor(Color.parseColor("#E4E4E7"))
+                setPadding(0, dp(4), 0, dp(10))
+            })
+
+            when {
+                isUnlocked -> {
+                    addView(Button(this@MainActivity).apply {
+                        text = "Open App Info & Uninstall →"
+                        isAllCaps = false
+                        typeface = Typeface.DEFAULT_BOLD
+                        setTextColor(Color.WHITE)
+                        background = roundedBackground(Color.parseColor("#16A34A"))
+                        setOnClickListener {
+                            dialogRef?.dismiss()
+                            openCustosAppDetailsSettings()
+                        }
+                    })
+                    addView(Button(this@MainActivity).apply {
+                        text = "Re-lock Settings"
+                        isAllCaps = false
+                        setTextColor(Color.WHITE)
+                        background = roundedBackground(Color.parseColor("#27272A"))
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { topMargin = dp(6) }
+                        setOnClickListener {
+                            DelayManager.cancelSettingsUnlock(this@MainActivity)
+                            refreshDelayUI()
+                            dialogRef?.dismiss()
+                        }
+                    })
+                }
+                isUnlockPending -> {
+                    addView(Button(this@MainActivity).apply {
+                        text = "Cancel Unlock Request"
+                        isAllCaps = false
+                        setTextColor(Color.WHITE)
+                        background = roundedBackground(Color.parseColor("#DC2626"))
+                        setOnClickListener {
+                            DelayManager.cancelSettingsUnlock(this@MainActivity)
+                            refreshDelayUI()
+                            dialogRef?.dismiss()
+                        }
+                    })
+                }
+                eligibility.first -> {
+                    addView(Button(this@MainActivity).apply {
+                        text = "Unlock & Uninstall Now →"
+                        isAllCaps = false
+                        typeface = Typeface.DEFAULT_BOLD
+                        setTextColor(Color.WHITE)
+                        background = roundedBackground(Color.parseColor("#16A34A"))
+                        setOnClickListener {
+                            val res = DelayManager.requestSettingsUnlock(this@MainActivity)
+                            refreshDelayUI()
+                            if (res.first) {
+                                dialogRef?.dismiss()
+                                if (DelayManager.isSettingsUnlocked(this@MainActivity)) {
+                                    openCustosAppDetailsSettings()
+                                } else {
+                                    Toast.makeText(this@MainActivity, "Unlock timer started!", Toast.LENGTH_SHORT).show()
+                                }
+                            } else {
+                                Toast.makeText(this@MainActivity, res.second ?: "Unlock denied", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    })
+                }
+                else -> {
+                    addView(Button(this@MainActivity).apply {
+                        text = "Set Global Delay →"
+                        isAllCaps = false
+                        setTextColor(Color.WHITE)
+                        background = roundedBackground(Color.parseColor("#27272A"))
+                        setOnClickListener {
+                            dialogRef?.dismiss()
+                            showChangeDelayDialog()
+                        }
+                    })
+                }
+            }
+        }
+        content.addView(statusCard)
+
+        // 3. Embedded Active Delays Overview right below!
+        content.addView(TextView(this).apply {
+            text = "📊 Active Delays Overview"
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#F4F4F5"))
+            setPadding(0, dp(2), 0, dp(6))
+        })
+
+        for (item in configuredDelays) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(12), dp(9), dp(12), dp(9))
+                background = roundedBackground(Color.parseColor("#141417"))
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(6) }
+            }
+            row.addView(TextView(this).apply {
+                text = item.title
+                textSize = 13f
+                setTextColor(Color.parseColor("#E4E4E7"))
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            row.addView(TextView(this).apply {
+                val dur = when {
+                    item.description.isNotBlank() -> item.description
+                    item.delaySeconds <= 0L -> "0m (Aligned)"
+                    else -> DelayManager.formatDuration(item.delaySeconds)
+                }
+                text = dur
+                textSize = 12.5f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(if (item.delaySeconds <= 0L) Color.parseColor("#4ADE80") else Color.parseColor("#FFB74D"))
+            })
+            content.addView(row)
+        }
+
+        scroll.addView(content)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Uninstall & Active Delays")
+            .setView(scroll)
+            .setPositiveButton("Close", null)
+            .create()
+        dialogRef = dialog
+        styleDialogForDarkTheme(dialog)
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.94f).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
     }
 
     private fun showDelaysOverviewDialog() {
@@ -4507,6 +4779,19 @@ class MainActivity : Activity() {
                 ),
                 tip = "Start with 0s to test freely, then raise your delay as you build habits.",
                 demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_PER_RULE
+            ),
+            HelpContent(
+                title = "How to uninstall",
+                emoji = "🗑️",
+                summary = "Uninstalling requires 3 simple steps: align all rules to global delay, set delay to 0, then tap 'Request Settings Unlock'.",
+                steps = listOf(
+                    "Open 'Delays Overview' and align all custom rule timers to 'Global delay'.",
+                    "Set global delay to 0 and wait until no delay change is pending.",
+                    "Tap 'Request Settings Unlock (to Uninstall)'.",
+                    "Open Android Settings > Apps > Custos > Uninstall."
+                ),
+                tip = "Use the 'How to uninstall' button right under 'Request Settings Unlock' to see your live status.",
+                demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.UNINSTALL
             )
         )
         showPagedGuideDialog("Delay Guide", allHelp)

@@ -18,6 +18,7 @@ enum class TutorialDemoType {
     DELAY_CURFEW,
     DELAY_SESSION,
     DELAY_PER_RULE,
+    UNINSTALL,
     APP_LIMITS,
     CURFEW,
     WHITELIST,
@@ -173,6 +174,7 @@ class TutorialDemoView @JvmOverloads constructor(
             TutorialDemoType.DELAY_CURFEW -> drawDelayCurfewDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.DELAY_SESSION -> drawDelaySessionDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.DELAY_PER_RULE -> drawDelayPerRuleDemo(canvas, screenRect, infoX, infoW, h)
+            TutorialDemoType.UNINSTALL -> drawUninstallDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.APP_LIMITS -> drawAppLimitsPhoneDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.CURFEW -> drawCurfewPhoneDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.WHITELIST -> drawWhitelistPhoneDemo(canvas, screenRect, infoX, infoW, h)
@@ -589,6 +591,88 @@ class TutorialDemoView @JvmOverloads constructor(
             "🔒 e.g. 6h beats 20m global",
             Color.parseColor("#2A1215"), Color.parseColor("#F87171")
         )
+    }
+
+    // 1g. UNINSTALL: 3-step animated flow (Align to global -> Delay 0 -> Unlock & Uninstall)
+    private fun drawUninstallDemo(canvas: Canvas, s: RectF, infoX: Float, infoW: Float, h: Float) {
+        val cx = s.centerX()
+        val btnW = s.width() - dp(12f)
+        val stage = when {
+            t < 0.34f -> 0
+            t < 0.67f -> 1
+            else -> 2
+        }
+        val local = when (stage) {
+            0 -> t / 0.34f
+            1 -> (t - 0.34f) / 0.33f
+            else -> (t - 0.67f) / 0.33f
+        }
+
+        textPaint.color = Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(8.5f)
+        canvas.drawText(if (stage == 2) "App Info" else "Delay Screen", cx, s.top + dp(18f), textPaint)
+
+        // 3 mini step cards inside fake phone
+        val c1Done = stage >= 1 || local > 0.5f
+        val c2Done = stage >= 2 || (stage == 1 && local > 0.5f)
+        val c3Done = stage == 2 && local > 0.45f
+
+        val rowYs = floatArrayOf(s.top + dp(46f), s.top + dp(82f), s.top + dp(118f))
+        val labels = arrayOf(
+            if (c1Done) "✓ Aligned" else "1. Align rules",
+            if (c2Done) "✓ Delay: 0s" else "2. Delay → 0",
+            if (c3Done) "✓ Unlocked!" else "3. Request"
+        )
+        val bgs = arrayOf(
+            if (c1Done) Color.parseColor("#0F2418") else Color.parseColor("#27272A"),
+            if (c2Done) Color.parseColor("#0F2418") else Color.parseColor("#27272A"),
+            if (c3Done) Color.parseColor("#0F2418") else Color.parseColor("#991B1B")
+        )
+        val fgs = arrayOf(
+            if (c1Done) Color.parseColor("#4ADE80") else Color.parseColor("#F4F4F5"),
+            if (c2Done) Color.parseColor("#4ADE80") else Color.parseColor("#F4F4F5"),
+            if (c3Done) Color.parseColor("#4ADE80") else Color.WHITE
+        )
+
+        for (i in 0..2) {
+            drawPill(canvas, cx, rowYs[i], btnW, dp(24f), bgs[i], fgs[i], labels[i], 8f)
+        }
+
+        if (stage == 2) {
+            drawPill(canvas, cx, s.bottom - dp(24f), btnW, dp(22f), Color.parseColor("#DC2626"), Color.WHITE, "Uninstall", 8f)
+            if (local < 0.7f) drawTapCursor(canvas, cx + dp(10f), s.bottom - dp(24f), local / 0.7f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "STEP 3 / 3 · UNINSTALL",
+                "Tap Request & Remove",
+                "Tap 'Request Settings Unlock'",
+                "then Uninstall in App Info.",
+                "✓ Safe, zero lockouts",
+                Color.parseColor("#0F2418"), Color.parseColor("#22C55E")
+            )
+        } else if (stage == 1) {
+            if (local < 0.7f) drawTapCursor(canvas, cx + dp(10f), rowYs[1], local / 0.7f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "STEP 2 / 3 · DELAY 0",
+                "Set Global Delay to 0",
+                "Lower your global delay to 0",
+                "& wait for any pending timer.",
+                "⏳ No pending change allowed",
+                Color.parseColor("#2A1215"), Color.parseColor("#F87171")
+            )
+        } else {
+            if (local < 0.7f) drawTapCursor(canvas, cx + dp(10f), rowYs[0], local / 0.7f)
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "STEP 1 / 3 · ALIGN",
+                "Align All Rules First",
+                "Reset any custom rule timer",
+                "back to 'Global delay'.",
+                "📊 Check Delays Overview",
+                Color.parseColor("#1C1C21"), Color.parseColor("#F4F4F5")
+            )
+        }
     }
 
     // 2. APP LIMITS: Fake phone opens Social App -> progress bar fills -> bounced home
