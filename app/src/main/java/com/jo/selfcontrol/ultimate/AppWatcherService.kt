@@ -366,8 +366,32 @@ class AppWatcherService : AccessibilityService() {
 
     /**
      * Sends HOME with a cooldown to avoid event loops.
+     *
+     * When [expectedPackage] is provided, verify the live active window really belongs to
+     * that package before firing HOME. Without this check, a stale closing event from a
+     * blocked app (e.g. Gmail) can arrive right after the user has already opened an allowed
+     * app and trigger an illogical second HOME bounce.
      */
-    private fun goHome(reason: String): Boolean {
+    private fun goHome(reason: String, expectedPackage: String? = null): Boolean {
+        if (expectedPackage != null) {
+            val livePkg = try {
+                rootInActiveWindow?.let { root ->
+                    try { root.packageName?.toString() } finally { runCatching { root.recycle() } }
+                }
+            } catch (_: Exception) { null }
+            if (!livePkg.isNullOrBlank() &&
+                livePkg != expectedPackage &&
+                !livePkg.startsWith("com.android.systemui") &&
+                livePkg != imePackage
+            ) {
+                Log.d(TAG, "⏭️ Skipped stale HOME bounce for $expectedPackage (live window is $livePkg)")
+                if (livePkg !in blockedApps) {
+                    currentForegroundApp = livePkg
+                    applySessionOverlay(null)
+                }
+                return false
+            }
+        }
         val now = System.currentTimeMillis()
         if (now - lastHomeActionTime < HOME_COOLDOWN_MS) return false
         lastHomeActionTime = now
@@ -426,7 +450,7 @@ class AppWatcherService : AccessibilityService() {
             if (packageName in InstallWindowManager.INSTALLER_PACKAGES && InstallWindowManager.isOpen(this)) {
                 blockedApps.remove(packageName)
             } else {
-                goHome("App blocked: $packageName (limit reached)")
+                goHome("App blocked: $packageName", expectedPackage = packageName)
                 return
             }
         }

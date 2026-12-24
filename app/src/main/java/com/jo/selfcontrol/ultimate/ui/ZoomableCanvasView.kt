@@ -28,6 +28,8 @@ class ZoomableCanvasView @JvmOverloads constructor(
     private val initialBoundsMap = mutableMapOf<FeatureCircleView, CircleBounds>()
     private var hubCircle: FeatureCircleView? = null
     private var zoomAnimator: ValueAnimator? = null
+    private var lineAnimator: ValueAnimator? = null
+    private var pendingLineDrawRunnable: Runnable? = null
 
     // Saved original layout params for zoom-out restore
     private var savedLeftMargin = 0
@@ -296,6 +298,12 @@ class ZoomableCanvasView @JvmOverloads constructor(
     fun zoomInto(circle: FeatureCircleView) {
         if (zoomedCircle == circle) return
 
+        // Cancel any pending/running line animations before zooming in
+        pendingLineDrawRunnable?.let { removeCallbacks(it) }
+        pendingLineDrawRunnable = null
+        lineAnimator?.cancel()
+        lineAnimator = null
+
         // If another circle was previously zoomed, clean it up immediately
         val prevCircle = zoomedCircle
         if (prevCircle != null && prevCircle != circle) {
@@ -310,6 +318,10 @@ class ZoomableCanvasView @JvmOverloads constructor(
             prevLp.width = prevBounds.width
             prevLp.height = prevBounds.height
             prevCircle.layoutParams = prevLp
+            prevCircle.translationX = 0f
+            prevCircle.translationY = 0f
+            prevCircle.scaleX = 1f
+            prevCircle.scaleY = 1f
             prevCircle.alpha = 0f
         }
 
@@ -339,7 +351,8 @@ class ZoomableCanvasView @JvmOverloads constructor(
         }
 
         // Fade out lines
-        ValueAnimator.ofFloat(lineDrawProgress, 0f).apply {
+        lineAnimator?.cancel()
+        lineAnimator = ValueAnimator.ofFloat(lineDrawProgress, 0f).apply {
             duration = 250
             addUpdateListener { lineDrawProgress = it.animatedValue as Float; invalidate() }
             start()
@@ -439,7 +452,7 @@ class ZoomableCanvasView @JvmOverloads constructor(
                     circle.layoutParams = lp
                     circle.morphProgress = 0f
 
-                    // Ensure ALL circles are clean and restored
+                    // Ensure ALL circles are clean and restored (exact position, scale, translation)
                     for (i in 0 until childCount) {
                         val child = getChildAt(i)
                         if (child is FeatureCircleView) {
@@ -453,14 +466,21 @@ class ZoomableCanvasView @JvmOverloads constructor(
                             clp.width = bounds.width
                             clp.height = bounds.height
                             child.layoutParams = clp
-                            child.animate().alpha(1f).setDuration(350).start()
+                            child.translationX = 0f
+                            child.translationY = 0f
+                            child.scaleX = 1f
+                            child.scaleY = 1f
+                            child.animate().alpha(1f).setDuration(300).start()
                         }
                     }
 
-                    // Step 3: Draw lines AFTER circles are visible and in position
-                    postDelayed({
-                        ValueAnimator.ofFloat(0f, 1f).apply {
-                            duration = 600
+                    // Step 3: Draw lines AFTER circles are visible and in exact position
+                    pendingLineDrawRunnable?.let { removeCallbacks(it) }
+                    val runnable = Runnable {
+                        if (zoomedCircle != null) return@Runnable
+                        lineAnimator?.cancel()
+                        lineAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+                            duration = 450
                             interpolator = DecelerateInterpolator(1.5f)
                             addUpdateListener {
                                 lineDrawProgress = it.animatedValue as Float
@@ -468,12 +488,16 @@ class ZoomableCanvasView @JvmOverloads constructor(
                             }
                             addListener(object : AnimatorListenerAdapter() {
                                 override fun onAnimationEnd(animation: Animator) {
-                                    startFloatingAnimation()
+                                    if (zoomedCircle == null) {
+                                        startFloatingAnimation()
+                                    }
                                 }
                             })
                             start()
                         }
-                    }, 400)
+                    }
+                    pendingLineDrawRunnable = runnable
+                    postDelayed(runnable, 280)
                 }
             })
             start()
