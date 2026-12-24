@@ -24,9 +24,9 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     question:
-      "What happens if I try to relax a limit or cancel Nuclear Mode?",
+      "What happens if I try to relax a limit or cancel Focus Mode?",
     answer:
-      "That is the core of Custos’s anti-impulse mechanism: tightening a limit is instant, while relaxing it requires waiting for your configured security delay (from 30 minutes to several hours) to elapse. Nuclear Mode remains locked until the selected timer ends.",
+      "That is the core of Custos’s anti-impulse mechanism: tightening a limit is instant, while relaxing it requires waiting for your configured security delay (from 30 minutes to several hours) to elapse. Focus Mode remains locked until the selected timer ends.",
   },
   {
     question: "Does the app require a rooted phone or special privileges?",
@@ -42,7 +42,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Is Custos free? Are there ads or subscriptions?",
     answer:
-      "Every self-control feature (quotas, sessions, curfews, Partial Access, Whitelist, Nuclear Mode, and protection delays) is 100% free. The free edition displays a discreet Google AdMob banner strictly inside Custos settings screens (never over other apps) with full GDPR UMP consent controls. A single optional one-time purchase (Custos Pro) permanently removes all ads — no recurring subscription.",
+      "Every self-control feature (quotas, sessions, curfews, Partial Access, Whitelist, Focus Mode, and protection delays) is 100% free. The free edition displays a discreet Google AdMob banner strictly inside Custos settings screens (never over other apps) with full GDPR UMP consent controls. A single optional one-time purchase (Custos Pro) permanently removes all ads — no recurring subscription.",
   },
 ];
 
@@ -57,7 +57,7 @@ export function FaqSection() {
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-sm font-medium text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-            <HelpCircle className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <HelpCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
             <span>Frequently asked questions</span>
           </div>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl lg:text-[2.5rem] dark:text-white">
@@ -84,7 +84,7 @@ export function FaqSection() {
                   </span>
                   <ChevronDown
                     className={`h-4 w-4 shrink-0 text-slate-600 transition-transform duration-200 dark:text-zinc-400 ${
-                      isOpen ? "rotate-180 text-indigo-600 dark:text-indigo-400" : ""
+                      isOpen ? "rotate-180 text-red-600 dark:text-red-400" : ""
                     }`}
                   />
                 </button>

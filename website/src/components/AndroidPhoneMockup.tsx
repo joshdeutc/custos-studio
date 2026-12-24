@@ -39,9 +39,9 @@ interface PositionedNode extends NodeConfig {
 const EASE_CURVE = [0.22, 1, 0.36, 1] as const;
 
 const NODE_ICON_COLORS: Record<NodeId, string> = {
-  delay: "text-indigo-600 dark:text-indigo-400",
-  limits: "text-indigo-600 dark:text-indigo-400",
-  curfew: "text-violet-600 dark:text-violet-400",
+  delay: "text-red-600 dark:text-red-400",
+  limits: "text-red-600 dark:text-red-400",
+  curfew: "text-rose-600 dark:text-rose-400",
   nuclear: "text-rose-700 dark:text-rose-400",
   partial: "text-sky-700 dark:text-sky-400",
   schedule: "text-emerald-700 dark:text-emerald-400",
@@ -98,8 +98,8 @@ const NODE_CONFIGS: NodeConfig[] = [
     summaryColorClass: "text-slate-600 dark:text-zinc-400",
     detailHeadline: "App Limits",
     detailSub:
-      "Daily foreground budget (resets at 2:00 AM) + per-session limits.",
-    ctaLabel: "+ Add an application",
+      "Daily foreground budget (resets at 00:00 (midnight)) + per-session limits.",
+    ctaLabel: "+ Add app limit",
     ctaStyle: "black",
     rows: [
       { title: "Instagram", meta: "Quota: 30 min / day", status: "24m / 30m" },
@@ -112,11 +112,11 @@ const NODE_CONFIGS: NodeConfig[] = [
     title: "Curfew",
     subtitle: "22:00 → 07:00",
     angleDeg: 342,
-    summaryColorClass: "text-indigo-600 dark:text-indigo-400",
+    summaryColorClass: "text-red-600 dark:text-red-400",
     detailHeadline: "Curfew",
     detailSub:
       "Strict blocking during your sleep or study hours, with notifications muted.",
-    ctaLabel: "+ Add a curfew",
+    ctaLabel: "+ Add curfew rule",
     ctaStyle: "black",
     rows: [
       { title: "Social Media · Night", meta: "Mon–Sun · Notifs muted", status: "22:00 → 07:00" },
@@ -125,17 +125,17 @@ const NODE_CONFIGS: NodeConfig[] = [
   },
   {
     id: "nuclear",
-    title: "Nuclear",
+    title: "Focus",
     subtitle: "Total block",
     angleDeg: 54,
     summaryColorClass: "text-rose-700 dark:text-rose-400",
-    detailHeadline: "Nuclear Mode",
+    detailHeadline: "Focus Mode",
     detailSub:
-      "Firm, irreversible lockdown for a fixed duration with named presets and Do Not Disturb.",
-    ctaLabel: "Activate Nuclear Mode",
+      "Firm, irreversible lockdown for a fixed duration with named presets and optional per-app notification muting.",
+    ctaLabel: "Activate Focus Mode",
     ctaStyle: "red",
     rows: [
-      { title: "Preset \"Deep Work\"", meta: "6 apps + Do Not Disturb", status: "2h 00" },
+      { title: "Preset \"Deep Work\"", meta: "6 apps + muted alerts", status: "2h 00" },
       { title: "Preset \"Exams\"", meta: "All social networks", status: "4h 00" },
       { title: "Early cancellation", meta: "Impossible before timer ends", status: "Locked" },
     ],
@@ -149,7 +149,7 @@ const NODE_CONFIGS: NodeConfig[] = [
     detailHeadline: "Partial Access",
     detailSub:
       "Instantly redirects away from addictive tabs without closing the useful app.",
-    ctaLabel: "+ Learn a screen",
+    ctaLabel: "+ Add partial access rule",
     ctaStyle: "black",
     rows: [
       { title: "YouTube Shorts", meta: "Redirect → YouTube Home", status: "Blocked" },
@@ -158,18 +158,18 @@ const NODE_CONFIGS: NodeConfig[] = [
   },
   {
     id: "schedule",
-    title: "Schedule",
-    subtitle: "Days & hrs",
+    title: "Whitelist",
+    subtitle: "OFF · 0h",
     angleDeg: 198,
     summaryColorClass: "text-slate-600 dark:text-zinc-400",
-    detailHeadline: "Allowed Days & Hours",
+    detailHeadline: "App Whitelist",
     detailSub:
-      "Allow specific apps only on selected days or time windows.",
-    ctaLabel: "Configure schedules",
-    ctaStyle: "black",
+      "Optional Zero-Trust mode. Starts OFF with a 0h (instant) default delay.",
+    ctaLabel: "+ Request an app (instant)",
+    ctaStyle: "red",
     rows: [
-      { title: "Games & Streaming", meta: "Fri 18:00 → Sun 22:00 only", status: "Restricted" },
-      { title: "Browsers", meta: "Daytime hours only", status: "08:00 → 22:00" },
+      { title: "Default status", meta: "Permissive until enabled", status: "Inactive" },
+      { title: "Quarantine delay", meta: "Configurable anytime", status: "0h (instant)" },
     ],
   },
 ];
@@ -275,7 +275,7 @@ export function AndroidPhoneMockup() {
       {/* Subtle Ambient Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-6 rounded-[3rem] bg-gradient-to-tr from-indigo-500/20 via-violet-500/15 to-sky-500/10 blur-2xl dark:from-indigo-500/25 dark:via-purple-500/20 dark:to-transparent"
+        className="pointer-events-none absolute -inset-6 rounded-[3rem] bg-gradient-to-tr from-red-500/20 via-rose-500/15 to-sky-500/10 blur-2xl dark:from-red-500/25 dark:via-red-500/20 dark:to-transparent"
       />
 
       {/* Android Smartphone Shell */}
@@ -457,7 +457,7 @@ export function AndroidPhoneMockup() {
                         className={`mt-3 w-full rounded-xl px-3 py-1.5 text-[11px] font-semibold text-white transition-opacity hover:opacity-90 sm:mt-3.5 sm:py-2 ${
                           node.ctaStyle === "red"
                             ? "bg-rose-600"
-                            : "bg-slate-950 dark:bg-indigo-600"
+                            : "bg-slate-950 dark:bg-red-600"
                         }`}
                       >
                         {node.ctaLabel}

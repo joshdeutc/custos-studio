@@ -20,7 +20,7 @@ export function HeroSection() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 -top-40 -z-10 flex justify-center overflow-hidden blur-3xl"
       >
-        <div className="h-[360px] w-[720px] rounded-full bg-gradient-to-tr from-indigo-500/20 via-violet-500/15 to-transparent dark:from-indigo-500/25 dark:via-purple-600/20" />
+        <div className="h-[360px] w-[720px] rounded-full bg-gradient-to-tr from-red-500/20 via-rose-500/15 to-transparent dark:from-red-500/25 dark:via-red-600/20" />
       </div>
 
       <div className="mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:px-8 lg:pb-24 lg:pt-24">
@@ -32,14 +32,14 @@ export function HeroSection() {
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] as const }}
             className="lg:col-span-7"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-white/90 px-4 py-1.5 text-sm font-medium text-indigo-700 shadow-sm dark:border-indigo-500/30 dark:bg-zinc-900/90 dark:text-indigo-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-red-200/80 bg-white/90 px-4 py-1.5 text-sm font-medium text-red-700 shadow-sm dark:border-red-500/30 dark:bg-zinc-900/90 dark:text-red-300">
               <ShieldCheck className="h-4 w-4" />
               <span>Android 8.0+ · 100% Local Enforcement · Privacy-First</span>
             </div>
 
             <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-[3.7rem] lg:leading-[1.06] dark:text-white">
               Master your screen time on Android.{" "}
-              <span className="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent dark:from-indigo-400 dark:to-purple-400">
+              <span className="bg-gradient-to-r from-red-600 to-red-600 bg-clip-text text-transparent dark:from-red-400 dark:to-red-400">
                 Without impulsive bypasses.
               </span>
             </h1>
@@ -56,7 +56,7 @@ export function HeroSection() {
             <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
               <Link
                 href="/#early-access"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4 text-base font-semibold text-white shadow-glow transition-all hover:brightness-110 active:scale-[0.99]"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-red-600 to-red-600 px-6 py-4 text-base font-semibold text-white shadow-glow transition-all hover:brightness-110 active:scale-[0.99]"
               >
                 <Download className="h-4 w-4 shrink-0" />
                 <span>Google Play (Early Access)</span>
@@ -78,7 +78,7 @@ export function HeroSection() {
                 <span>No cloud account</span>
               </div>
               <div className="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-zinc-400">
-                <Lock className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+                <Lock className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
                 <span>Anti-impulse delay</span>
               </div>
               <div className="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-zinc-400">

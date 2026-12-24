@@ -61,7 +61,7 @@ export function Footer() {
                   <dd className="inline">
                     <a
                       href={`mailto:${legal.email}`}
-                      className="font-medium text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-400"
+                      className="font-medium text-red-600 underline-offset-4 hover:underline dark:text-red-400"
                     >
                       {legal.email}
                     </a>
@@ -72,7 +72,7 @@ export function Footer() {
             <div className="mt-3">
               <Link
                 href="/terms"
-                className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-400"
+                className="inline-flex items-center gap-1 text-sm font-medium text-red-600 underline-offset-4 hover:underline dark:text-red-400"
               >
                 <span>Full Legal Notice</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -89,7 +89,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/privacy"
-                  className="text-slate-600 transition-colors hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400"
+                  className="text-slate-600 transition-colors hover:text-red-600 dark:text-zinc-400 dark:hover:text-red-400"
                 >
                   Privacy Policy (GDPR)
                 </Link>
@@ -97,7 +97,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/terms"
-                  className="text-slate-600 transition-colors hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400"
+                  className="text-slate-600 transition-colors hover:text-red-600 dark:text-zinc-400 dark:hover:text-red-400"
                 >
                   Legal Notice &amp; Terms
                 </Link>
@@ -105,7 +105,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/delete-account"
-                  className="text-slate-600 transition-colors hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400"
+                  className="text-slate-600 transition-colors hover:text-red-600 dark:text-zinc-400 dark:hover:text-red-400"
                 >
                   Account &amp; Data Deletion
                 </Link>
@@ -115,7 +115,7 @@ export function Footer() {
                   href={SITE_CONFIG.githubRepoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-slate-600 transition-colors hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400"
+                  className="text-slate-600 transition-colors hover:text-red-600 dark:text-zinc-400 dark:hover:text-red-400"
                 >
                   Source Code (GitHub · MIT)
                 </a>

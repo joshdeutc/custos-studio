@@ -23,14 +23,14 @@ export function LegalPageShell({
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-base font-medium text-slate-600 transition-colors hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400"
+          className="inline-flex items-center gap-2 text-base font-medium text-slate-600 transition-colors hover:text-red-600 dark:text-zinc-400 dark:hover:text-red-400"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to home</span>
         </Link>
 
         <header className="mt-6 border-b border-slate-200 pb-8 dark:border-zinc-800">
-          <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1 text-sm font-semibold text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300">
+          <span className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-3.5 py-1 text-sm font-semibold text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
             {badge}
           </span>
           <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl dark:text-white">

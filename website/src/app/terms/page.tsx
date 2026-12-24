@@ -72,7 +72,7 @@ export default function TermsPage() {
             <strong>Contact &amp; Support:</strong>{" "}
             <a
               href={`mailto:${legal.email}`}
-              className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+              className="font-medium text-red-600 hover:underline dark:text-red-400"
             >
               {legal.email}
             </a>
@@ -93,14 +93,14 @@ export default function TermsPage() {
           smartphones running <strong>{SITE_CONFIG.minAndroidVersion}</strong>.
           It enables users to voluntarily configure daily quotas, session
           limits, curfews, targeted Partial Access filters, whitelists, and fixed
-          lockdown sessions (Nuclear Mode).
+          lockdown sessions (Focus Mode).
         </p>
         <p>
           Installing and using Custos implies full acceptance of these Terms of
           Use as well as our{" "}
           <Link
             href="/privacy"
-            className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+            className="font-medium text-red-600 hover:underline dark:text-red-400"
           >
             Privacy Policy
           </Link>
@@ -120,7 +120,7 @@ export default function TermsPage() {
               <p>
                 By design, Custos’s protection mechanisms (such as the{" "}
                 <strong>cooling-off delay before relaxing a rule</strong> or{" "}
-                <strong>fixed-duration Nuclear Mode</strong>) intentionally
+                <strong>fixed-duration Focus Mode</strong>) intentionally
                 prevent immediate relaxation or early cancellation of a
                 restriction until the user-selected countdown expires.
               </p>
@@ -193,7 +193,7 @@ export default function TermsPage() {
             href={SITE_CONFIG.githubRepoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-indigo-600 hover:underline dark:text-indigo-400"
+            className="text-red-600 hover:underline dark:text-red-400"
           >
             github.com/joshdeutc/custos-studio
           </a>
@@ -224,7 +224,7 @@ export default function TermsPage() {
           any data associated with Early Access or support, visit our{" "}
           <Link
             href="/delete-account"
-            className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+            className="font-medium text-red-600 hover:underline dark:text-red-400"
           >
             Account &amp; Data Deletion page
           </Link>
@@ -242,7 +242,7 @@ export default function TermsPage() {
           the publisher at{" "}
           <a
             href={`mailto:${legal.email}`}
-            className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+            className="font-medium text-red-600 hover:underline dark:text-red-400"
           >
             {legal.email}
           </a>{" "}

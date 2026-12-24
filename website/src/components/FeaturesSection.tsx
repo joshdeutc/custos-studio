@@ -35,8 +35,8 @@ const FEATURES: FeatureCardItem[] = [
       "Delay preserved even after a device reboot",
     ],
     icon: "delay",
-    accentBg: "bg-indigo-500/10 dark:bg-indigo-500/15",
-    accentText: "text-indigo-600 dark:text-indigo-400",
+    accentBg: "bg-red-500/10 dark:bg-red-500/15",
+    accentText: "text-red-600 dark:text-red-400",
   },
   {
     id: "partial",
@@ -58,25 +58,25 @@ const FEATURES: FeatureCardItem[] = [
     tag: "1 Hz time engine",
     title: "Quotas, Sessions & Curfews",
     description:
-      "Combine daily time budgets (logical 2:00 AM reset), priority night curfews, and per-session limits (max duration per unlock plus mandatory cooldown before reopening the app).",
+      "Combine daily time budgets (logical 00:00 (midnight) reset), priority night curfews, and per-session limits (max duration per unlock plus mandatory cooldown before reopening the app).",
     highlights: [
       "Automatic notification muting while an app is blocked",
       "Accurate measurement powered by UsageStats events",
       "Automatic restart after phone reboot",
     ],
     icon: "quotas",
-    accentBg: "bg-violet-500/10 dark:bg-violet-500/15",
-    accentText: "text-violet-600 dark:text-violet-400",
+    accentBg: "bg-rose-500/10 dark:bg-rose-500/15",
+    accentText: "text-rose-600 dark:text-rose-400",
   },
   {
     id: "nuclear",
     tag: "Deep focus & Presets",
-    title: "Nuclear Mode & Named Presets",
+    title: "Focus Mode & Named Presets",
     description:
       "Need total focus for an exam, a Deep Work sprint, or a screen-free evening? Trigger a firm lockdown for a fixed duration (30 min, 1h, 2h, 4h, or custom) with zero early cancellation.",
     highlights: [
       "One-tap reusable named presets (Deep Work, Exams)",
-      "Optional automatic Do Not Disturb activation",
+      "Optional per-app notification muting",
       "Emergency calls and critical system apps always preserved",
     ],
     icon: "nuclear",
@@ -107,7 +107,7 @@ export function FeaturesSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-sm font-medium text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-            <Layers className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <Layers className="h-4 w-4 text-red-600 dark:text-red-400" />
             <span>Core features</span>
           </div>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl lg:text-[2.6rem] lg:leading-tight dark:text-white">
@@ -132,7 +132,7 @@ export function FeaturesSection() {
                 delay: index * 0.06,
                 ease: [0.22, 1, 0.36, 1] as const,
               }}
-              className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-[#FAFAFA] p-6 shadow-soft transition-all hover:border-indigo-300 sm:p-8 dark:border-zinc-800 dark:bg-[#111116] dark:hover:border-indigo-500/50"
+              className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-[#FAFAFA] p-6 shadow-soft transition-all hover:border-red-300 sm:p-8 dark:border-zinc-800 dark:bg-[#111116] dark:hover:border-red-500/50"
             >
               <div>
                 <div className="flex items-center justify-between gap-4">
@@ -163,7 +163,7 @@ export function FeaturesSection() {
                     key={item}
                     className="flex items-start gap-2.5 text-sm font-medium leading-relaxed text-slate-700 dark:text-zinc-300"
                   >
-                    <ShieldAlert className="mt-1 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+                    <ShieldAlert className="mt-1 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
                     <span>{item}</span>
                   </li>
                 ))}

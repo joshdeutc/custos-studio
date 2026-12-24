@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s | Custos",
   },
   description:
-    "Custos is the Android self-discipline app built as an irreversible commitment: daily quotas, session limits, curfews, in-app Partial Access, and Nuclear Mode. 100% on-device enforcement, no cloud account.",
+    "Custos is the Android self-discipline app built as an irreversible commitment: daily quotas, session limits, curfews, in-app Partial Access, and Focus Mode. 100% on-device enforcement, no cloud account.",
   applicationName: "Custos",
   authors: [{ name: "Joshua Nancey", url: SITE_CONFIG.domain }],
   creator: "Joshua Nancey",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     "Android screen time",
     "self-discipline",
     "Android app blocker",
-    "nuclear mode",
+    "Focus Mode",
     "digital wellbeing",
     "Android productivity",
   ],
@@ -47,13 +47,13 @@ export const metadata: Metadata = {
     siteName: "Custos",
     title: "Custos — Master Your Screen Time on Android",
     description:
-      "Quotas, curfews, addictive tab blocking (Partial Access), Nuclear Mode, and asymmetric security delay. 100% on-device enforcement, no cloud account.",
+      "Quotas, curfews, addictive tab blocking (Partial Access), Focus Mode, and asymmetric security delay. 100% on-device enforcement, no cloud account.",
   },
   twitter: {
     card: "summary",
     title: "Custos — Self-Discipline & Screen Time on Android",
     description:
-      "Daily quotas, in-app Partial Access, Nuclear Mode, and anti-impulse delay. 100% local on your phone.",
+      "Daily quotas, in-app Partial Access, Focus Mode, and anti-impulse delay. 100% local on your phone.",
   },
   robots: {
     index: true,

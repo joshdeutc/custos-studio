@@ -23,19 +23,19 @@ export function FinalCtaSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] as const }}
-          className="relative overflow-hidden rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 px-6 py-12 text-center shadow-2xl sm:px-12 sm:py-16 dark:border-indigo-500/30"
+          className="relative overflow-hidden rounded-3xl border border-red-200/80 bg-gradient-to-br from-slate-950 via-slate-900 to-red-950 px-6 py-12 text-center shadow-2xl sm:px-12 sm:py-16 dark:border-red-500/30"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl"
+            className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-red-500/20 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-purple-500/20 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-red-500/20 blur-3xl"
           />
 
           <div className="relative mx-auto max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-4 py-1.5 text-sm font-medium text-indigo-200">
+            <div className="inline-flex items-center gap-2 rounded-full border border-red-400/30 bg-red-500/15 px-4 py-1.5 text-sm font-medium text-red-200">
               <Smartphone className="h-4 w-4" />
               <span>Coming soon to Google Play Store</span>
             </div>
@@ -52,9 +52,9 @@ export function FinalCtaSection() {
             <div className="mt-8 flex flex-col justify-center gap-3.5 sm:flex-row">
               <a
                 href={earlyAccessMailto}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-4 text-base font-semibold text-slate-950 shadow-sm transition-all hover:bg-indigo-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-4 text-base font-semibold text-slate-950 shadow-sm transition-all hover:bg-red-50"
               >
-                <Mail className="h-4 w-4 text-indigo-600" />
+                <Mail className="h-4 w-4 text-red-600" />
                 <span>Join Google Play Early Access</span>
               </a>
 

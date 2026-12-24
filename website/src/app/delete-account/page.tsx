@@ -61,7 +61,7 @@ export default function DeleteAccountPage() {
       {/* Method 1: Remote Account / Email Data Deletion via Email */}
       <section className="space-y-5">
         <div className="flex items-center gap-2.5">
-          <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+          <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400">
             <Mail className="h-5 w-5" />
           </div>
           <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">
@@ -106,7 +106,7 @@ export default function DeleteAccountPage() {
               key={item.step}
               className="rounded-xl border border-slate-200 bg-white p-5 shadow-soft dark:border-zinc-800 dark:bg-[#111116]"
             >
-              <span className="inline-flex rounded-md bg-indigo-500/10 px-2.5 py-0.5 font-mono text-sm font-semibold text-indigo-700 dark:text-indigo-300">
+              <span className="inline-flex rounded-md bg-red-500/10 px-2.5 py-0.5 font-mono text-sm font-semibold text-red-700 dark:text-red-300">
                 {item.step}
               </span>
               <h3 className="mt-2 text-lg font-semibold text-slate-950 dark:text-white">
@@ -119,19 +119,19 @@ export default function DeleteAccountPage() {
           ))}
         </ol>
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-indigo-200 bg-white p-6 sm:flex-row sm:items-center sm:justify-between dark:border-indigo-500/30 dark:bg-[#111116]">
+        <div className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-white p-6 sm:flex-row sm:items-center sm:justify-between dark:border-red-500/30 dark:bg-[#111116]">
           <div>
             <p className="font-semibold text-slate-950 dark:text-white">
               Send a deletion request in one click
             </p>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600 dark:text-zinc-400">
-              <Clock className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <Clock className="h-4 w-4 text-red-600 dark:text-red-400" />
               <span>Processing time: within 7 business days maximum</span>
             </p>
           </div>
           <a
             href={deletionMailto}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-3 text-base font-semibold text-white shadow-sm transition-all hover:brightness-110"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-red-600 px-5 py-3 text-base font-semibold text-white shadow-sm transition-all hover:brightness-110"
           >
             <Trash2 className="h-4 w-4" />
             <span>Email {legal.email}</span>
@@ -233,14 +233,14 @@ export default function DeleteAccountPage() {
           See also:{" "}
           <Link
             href="/privacy"
-            className="text-indigo-600 hover:underline dark:text-indigo-400"
+            className="text-red-600 hover:underline dark:text-red-400"
           >
             Privacy Policy
           </Link>{" "}
           ·{" "}
           <Link
             href="/terms"
-            className="text-indigo-600 hover:underline dark:text-indigo-400"
+            className="text-red-600 hover:underline dark:text-red-400"
           >
             Terms of Use &amp; Legal Notice
           </Link>

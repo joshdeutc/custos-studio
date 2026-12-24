@@ -42,7 +42,7 @@ const ANDROID_PERMISSIONS = [
   {
     permission: "Installed Apps Visibility (QUERY_ALL_PACKAGES)",
     purpose:
-      "Displays the list of installed apps inside Custos so you can select which apps are subject to a quota, curfew, or Nuclear Mode. This list stays strictly on your device.",
+      "Displays the list of installed apps inside Custos so you can select which apps are subject to a quota, curfew, or Focus Mode. This list stays strictly on your device.",
   },
   {
     permission: "Notifications (POST_NOTIFICATIONS)",
@@ -58,7 +58,7 @@ const ANDROID_PERMISSIONS = [
   {
     permission: "Do Not Disturb — optional (ACCESS_NOTIFICATION_POLICY)",
     purpose:
-      "Enables Do Not Disturb during a Nuclear Mode session when you explicitly turn on this option.",
+      "Enables Do Not Disturb during a Focus Mode session when you explicitly turn on this option.",
   },
   {
     permission:
@@ -83,8 +83,8 @@ export default function PrivacyPage() {
       subtitle="Full transparency on Custos’s on-device discipline engine, Google AdMob/Play Billing integrations, required Android permissions, and your rights under the General Data Protection Regulation (GDPR)."
     >
       {/* Executive Summary Box */}
-      <section className="rounded-2xl border border-indigo-200/80 bg-white p-6 shadow-soft dark:border-indigo-500/30 dark:bg-[#111116]">
-        <div className="flex items-center gap-2 text-base font-semibold text-indigo-700 dark:text-indigo-300">
+      <section className="rounded-2xl border border-red-200/80 bg-white p-6 shadow-soft dark:border-red-500/30 dark:bg-[#111116]">
+        <div className="flex items-center gap-2 text-base font-semibold text-red-700 dark:text-red-300">
           <ShieldCheck className="h-5 w-5" />
           <span>In short</span>
         </div>
@@ -127,7 +127,7 @@ export default function PrivacyPage() {
             <strong>Privacy / GDPR Contact:</strong>{" "}
             <a
               href={`mailto:${legal.email}`}
-              className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+              className="font-medium text-red-600 hover:underline dark:text-red-400"
             >
               {legal.email}
             </a>
@@ -136,7 +136,7 @@ export default function PrivacyPage() {
             Full legal details are available in the{" "}
             <Link
               href="/terms"
-              className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+              className="font-medium text-red-600 hover:underline dark:text-red-400"
             >
               Terms of Use &amp; Legal Notice (/terms)
             </Link>
@@ -165,7 +165,7 @@ export default function PrivacyPage() {
           <li>
             <strong>Your discipline configurations:</strong> restricted apps,
             daily quotas, curfew schedules, session limits, anti-impulse delay
-            settings, and Nuclear Mode presets (
+            settings, and Focus Mode presets (
             <code className="font-mono text-sm">limits.json</code>,{" "}
             <code className="font-mono text-sm">delay_config.json</code>,{" "}
             <code className="font-mono text-sm">nuclear_presets.json</code>).
@@ -213,7 +213,7 @@ export default function PrivacyPage() {
           <div className="divide-y divide-slate-200 dark:divide-zinc-800">
             {ANDROID_PERMISSIONS.map((row) => (
               <div key={row.permission} className="p-5">
-                <h3 className="font-mono text-sm font-semibold text-indigo-700 sm:text-base dark:text-indigo-400">
+                <h3 className="font-mono text-sm font-semibold text-red-700 sm:text-base dark:text-red-400">
                   {row.permission}
                 </h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-slate-600 sm:text-base dark:text-zinc-400">
@@ -251,7 +251,7 @@ export default function PrivacyPage() {
               href="https://policies.google.com/privacy"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-indigo-600 hover:underline dark:text-indigo-400"
+              className="text-red-600 hover:underline dark:text-red-400"
             >
               Google’s Privacy Policy
             </a>
@@ -293,7 +293,7 @@ export default function PrivacyPage() {
             when you voluntarily email us at{" "}
             <a
               href={`mailto:${legal.email}`}
-              className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+              className="font-medium text-red-600 hover:underline dark:text-red-400"
             >
               {legal.email}
             </a>{" "}
@@ -314,7 +314,7 @@ export default function PrivacyPage() {
               href={legal.hostUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-indigo-600 hover:underline dark:text-indigo-400"
+              className="text-red-600 hover:underline dark:text-red-400"
             >
               Vercel’s Privacy Policy
             </a>
@@ -359,14 +359,14 @@ export default function PrivacyPage() {
           associated data, visit our dedicated{" "}
           <Link
             href="/delete-account"
-            className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            className="font-semibold text-red-600 hover:underline dark:text-red-400"
           >
             Account &amp; Data Deletion (/delete-account)
           </Link>{" "}
           page or email{" "}
           <a
             href={`mailto:${legal.email}`}
-            className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            className="font-semibold text-red-600 hover:underline dark:text-red-400"
           >
             {legal.email}
           </a>
@@ -375,7 +375,7 @@ export default function PrivacyPage() {
             href="https://www.cnil.fr"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-indigo-600 hover:underline dark:text-indigo-400"
+            className="text-red-600 hover:underline dark:text-red-400"
           >
             CNIL (cnil.fr)
           </a>

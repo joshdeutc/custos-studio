@@ -26,7 +26,7 @@ export function Navbar() {
         >
           <CustosLogo size={32} className="shrink-0 shadow-sm" />
           <span className="text-xl font-bold tracking-tight">Custos</span>
-          <span className="hidden rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 sm:inline-flex dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300">
+          <span className="hidden rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700 sm:inline-flex dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
             Android
           </span>
         </Link>
@@ -66,7 +66,7 @@ export function Navbar() {
 
           <Link
             href="/#early-access"
-            className="hidden items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-indigo-600 sm:inline-flex dark:bg-indigo-600 dark:hover:bg-indigo-500"
+            className="hidden items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-red-600 sm:inline-flex dark:bg-red-600 dark:hover:bg-red-500"
           >
             <Smartphone className="h-4 w-4" />
             <span>Coming to Google Play</span>
@@ -104,7 +104,7 @@ export function Navbar() {
             <Link
               href="/#early-access"
               onClick={() => setMobileOpen(false)}
-              className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white dark:bg-indigo-600"
+              className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white dark:bg-red-600"
             >
               <Smartphone className="h-4 w-4" />
               <span>Coming to Google Play</span>

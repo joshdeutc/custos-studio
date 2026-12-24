@@ -62,13 +62,13 @@ export function SecuritySection() {
 
             {/* Local Pipeline Diagram */}
             <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-soft dark:border-zinc-800 dark:bg-[#111116]">
-              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-red-600 dark:text-red-400">
                 Local pipeline on your Android
               </p>
               <div className="mt-4 space-y-3 text-sm">
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/70">
                   <span className="flex min-w-0 items-center gap-2 font-medium text-slate-800 dark:text-zinc-200">
-                    <Cpu className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+                    <Cpu className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
                     1. Local read (UsageStats + A11y RAM)
                   </span>
                   <span className="shrink-0 whitespace-nowrap font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
@@ -77,7 +77,7 @@ export function SecuritySection() {
                 </div>
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/70">
                   <span className="flex min-w-0 items-center gap-2 font-medium text-slate-800 dark:text-zinc-200">
-                    <FileCheck2 className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" />
+                    <FileCheck2 className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                     2. Rule evaluation (limits.json)
                   </span>
                   <span className="shrink-0 whitespace-nowrap font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
@@ -99,7 +99,7 @@ export function SecuritySection() {
             <div className="mt-6 flex flex-wrap gap-4 text-base font-semibold">
               <Link
                 href="/privacy"
-                className="inline-flex items-center gap-1.5 text-indigo-600 hover:underline dark:text-indigo-400"
+                className="inline-flex items-center gap-1.5 text-red-600 hover:underline dark:text-red-400"
               >
                 <span>Read the Privacy Policy</span>
                 <ArrowRight className="h-4 w-4" />
@@ -125,7 +125,7 @@ export function SecuritySection() {
                   className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-soft dark:border-zinc-800 dark:bg-[#111116]"
                 >
                   <div className="flex items-start gap-4">
-                    <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-indigo-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-indigo-400">
+                    <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-red-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-red-400">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div>
