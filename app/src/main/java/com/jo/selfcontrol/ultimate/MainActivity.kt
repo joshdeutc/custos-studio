@@ -558,11 +558,11 @@ class MainActivity : Activity() {
         // Top-left "🔓 Uninstall" pill on the Hub (1-tap access, auto-hidden when zoomed in)
         val uninstallHubBtn = TextView(this).apply {
             text = "🔓  Uninstall"
-            textSize = 13f
+            textSize = 15f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#F4F4F5"))
             background = roundedBackground(Color.parseColor("#1C1C21"))
-            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setPadding(dp(18), dp(11), dp(18), dp(11))
             elevation = 6f * resources.displayMetrics.density
             setOnClickListener { showHowToUninstallDialog() }
         }
@@ -571,18 +571,18 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams.WRAP_CONTENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            topMargin = dp(14)
+            topMargin = dp(16)
             marginStart = dp(16)
         })
 
         // Top-right "ⓘ Guide" pill on the Hub (auto-hidden when zoomed in)
         val guideBtn = TextView(this).apply {
             text = "ⓘ  Guide"
-            textSize = 13f
+            textSize = 15f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#F4F4F5"))
             background = roundedBackground(Color.parseColor("#1C1C21"))
-            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setPadding(dp(18), dp(11), dp(18), dp(11))
             elevation = 6f * resources.displayMetrics.density
             setOnClickListener { showFullWalkthroughDialog() }
         }
@@ -591,7 +591,7 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams.WRAP_CONTENT
         ).apply {
             gravity = Gravity.TOP or Gravity.END
-            topMargin = dp(14)
+            topMargin = dp(16)
             marginEnd = dp(16)
         })
 
@@ -1073,36 +1073,6 @@ class MainActivity : Activity() {
                 setPadding(dp(4), dp(8), dp(4), dp(12))
             })
         }
-
-        // 2. Single unified Uninstall & Active Delays button
-        val isUnlocked = delayState.unlockSettingsUnlockTime > 0 && now >= delayState.unlockSettingsUnlockTime
-        val isUnlockPending = delayState.unlockSettingsUnlockTime > now
-        val uninstallBtnLabel = when {
-            isUnlocked -> "🔓 Settings Unlocked — Tap to Uninstall"
-            isUnlockPending -> {
-                val rem = ((delayState.unlockSettingsUnlockTime - now) / 1000).toInt().coerceAtLeast(0)
-                "⏳ Uninstall Unlock Pending (${formatTime(rem)})"
-            }
-            else -> "🔓 Uninstall & Active Delays"
-        }
-        val uninstallBtnColor = when {
-            isUnlocked -> Color.parseColor("#166534")
-            isUnlockPending -> Color.parseColor("#78350F")
-            else -> Color.parseColor("#27272A")
-        }
-        delayContainer.addView(Button(this).apply {
-            text = uninstallBtnLabel
-            textSize = 14f
-            isAllCaps = false
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            background = roundedBackground(uninstallBtnColor)
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                dp(48)
-            ).apply { topMargin = dp(8); bottomMargin = dp(8) }
-            setOnClickListener { showHowToUninstallDialog() }
-        })
     }
 
     private fun showUnifiedDelayDialog() {
@@ -4509,6 +4479,7 @@ class MainActivity : Activity() {
                     when {
                         helpContent === HELP_DELAY -> showFullWalkthroughDialog()
                         helpContent === HELP_APP_LIMITS -> showAppLimitsWalkthroughDialog()
+                        helpContent === HELP_CURFEW -> showCurfewWalkthroughDialog()
                         else -> showFeatureHelpDialog(helpContent)
                     }
                 }
@@ -4725,6 +4696,26 @@ class MainActivity : Activity() {
         showPagedGuideDialog("App Limits Guide", pages)
     }
 
+    private fun showCurfewWalkthroughDialog() {
+        val pages = listOf(
+            HELP_CURFEW,
+            HelpContent(
+                title = "Curfew Overlaps & Delay",
+                emoji = "🌙",
+                summary = "Removing unique curfew hours waits for your delay. Removing a duplicate already covered by another rule is instant.",
+                steps = listOf(
+                    "Deleting a unique curfew (e.g. 22:00 → 07:00) waits for your timer.",
+                    "Shortening blocked hours also waits for your timer.",
+                    "If another rule already blocks every minute (e.g. Sat 23:00 → 13:00 covers Sun 00:00 → 13:00), no protection is lost.",
+                    "So deleting the redundant duplicate applies right away."
+                ),
+                tip = "Your real protection is calculated minute-by-minute across all active rules.",
+                demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_CURFEW
+            )
+        )
+        showPagedGuideDialog("Curfew Guide", pages)
+    }
+
     private fun showFullWalkthroughDialog() {
         val allHelp = listOf(
             HELP_DELAY,
@@ -4755,19 +4746,6 @@ class MainActivity : Activity() {
                 demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_RELAX
             ),
             HelpContent(
-                title = "Delay on Curfews & Overlaps",
-                emoji = "🌙",
-                summary = "Removing unique curfew hours waits for your delay. Removing a duplicate already covered by another rule is instant.",
-                steps = listOf(
-                    "Deleting a unique curfew (e.g. 22:00 → 07:00) waits for your timer.",
-                    "Shortening blocked hours also waits for your timer.",
-                    "If another rule already blocks every minute (e.g. Sat 23:00 → 13:00 covers Sun 00:00 → 13:00), no protection is lost.",
-                    "So deleting the redundant duplicate applies right away."
-                ),
-                tip = "Your real protection is calculated minute-by-minute across all active rules.",
-                demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_CURFEW
-            ),
-            HelpContent(
                 title = "Delay by Day & Hour",
                 emoji = "📅",
                 summary = "Schedule automatic delay boosts for specific days and hours (e.g. stricter during work or evenings).",
@@ -4792,19 +4770,6 @@ class MainActivity : Activity() {
                 ),
                 tip = "Start with 0s to test freely, then raise your delay as you build habits.",
                 demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_PER_RULE
-            ),
-            HelpContent(
-                title = "How to uninstall",
-                emoji = "🗑️",
-                summary = "Uninstalling requires 3 simple steps: align all rules to global delay, set delay to 0, then tap 'Request Settings Unlock'.",
-                steps = listOf(
-                    "Open 'Delays Overview' and align all custom rule timers to 'Global delay'.",
-                    "Set global delay to 0 and wait until no delay change is pending.",
-                    "Tap 'Request Settings Unlock (to Uninstall)'.",
-                    "Open Android Settings > Apps > Custos > Uninstall."
-                ),
-                tip = "Use the 'How to uninstall' button right under 'Request Settings Unlock' to see your live status.",
-                demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.UNINSTALL
             )
         )
         showPagedGuideDialog("Delay Guide", allHelp)
