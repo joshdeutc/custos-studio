@@ -17,6 +17,7 @@ enum class TutorialDemoType {
     DELAY_RELAX,
     DELAY_CURFEW,
     DELAY_SESSION,
+    DELAY_SCHEDULE,
     DELAY_PER_RULE,
     UNINSTALL,
     APP_LIMITS,
@@ -173,6 +174,7 @@ class TutorialDemoView @JvmOverloads constructor(
             TutorialDemoType.DELAY_RELAX -> drawDelayRelaxDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.DELAY_CURFEW -> drawDelayCurfewDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.DELAY_SESSION -> drawDelaySessionDemo(canvas, screenRect, infoX, infoW, h)
+            TutorialDemoType.DELAY_SCHEDULE -> drawDelayScheduleDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.DELAY_PER_RULE -> drawDelayPerRuleDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.UNINSTALL -> drawUninstallDemo(canvas, screenRect, infoX, infoW, h)
             TutorialDemoType.APP_LIMITS -> drawAppLimitsPhoneDemo(canvas, screenRect, infoX, infoW, h)
@@ -301,7 +303,7 @@ class TutorialDemoView @JvmOverloads constructor(
         )
 
         if (!phase2) {
-            if (local < 0.6f) drawTapCursor(canvas, cx + dp(14f), btn1Y + dp(2f), local / 0.6f)
+            if (local < 0.6f) drawTapCursor(canvas, s.right - dp(12f), btn1Y + dp(8f), local / 0.6f)
             drawPill(canvas, cx, s.bottom - dp(20f), btnW, dp(18f), Color.parseColor("#0F2418"), Color.parseColor("#22C55E"), "✓ Instant!", 7.5f)
             drawInfoPanel(
                 canvas, infoX, infoW, h,
@@ -322,7 +324,7 @@ class TutorialDemoView @JvmOverloads constructor(
             strokePaint.color = Color.parseColor("#EF4444")
             tmpRect.set(cx - r, ry - r, cx + r, ry + r)
             canvas.drawArc(tmpRect, -90f, local * 360f, false, strokePaint)
-            if (local < 0.6f) drawTapCursor(canvas, cx + dp(14f), btn2Y + dp(2f), local / 0.6f)
+            if (local < 0.6f) drawTapCursor(canvas, s.right - dp(12f), btn2Y + dp(8f), local / 0.6f)
             drawInfoPanel(
                 canvas, infoX, infoW, h,
                 "STEP 2 / 2 · RELAX",
@@ -357,7 +359,7 @@ class TutorialDemoView @JvmOverloads constructor(
         drawPill(canvas, cx, btnY, btnW, dp(24f), Color.parseColor("#166534"), Color.WHITE, "Make Stricter", 8.5f)
 
         if (!applied) {
-            drawTapCursor(canvas, cx + dp(10f), btnY + dp(4f), t / 0.42f)
+            drawTapCursor(canvas, s.right - dp(12f), btnY + dp(9f), t / 0.42f)
             drawInfoPanel(
                 canvas, infoX, infoW, h,
                 "HARDENING · EXAMPLE",
@@ -402,7 +404,7 @@ class TutorialDemoView @JvmOverloads constructor(
         drawPill(canvas, cx, btnY, btnW, dp(22f), Color.parseColor("#991B1B"), Color.WHITE, "Raise to 60m", 8.5f)
 
         if (!waiting) {
-            drawTapCursor(canvas, cx + dp(10f), btnY + dp(4f), t / 0.35f)
+            drawTapCursor(canvas, s.right - dp(12f), btnY + dp(9f), t / 0.35f)
             drawInfoPanel(
                 canvas, infoX, infoW, h,
                 "RELAXING · EXAMPLE",
@@ -545,6 +547,74 @@ class TutorialDemoView @JvmOverloads constructor(
         }
     }
 
+    // 1g. DELAY SCHEDULE: Different global delay by days of week & hours
+    private fun drawDelayScheduleDemo(canvas: Canvas, s: RectF, infoX: Float, infoW: Float, h: Float) {
+        val cx = s.centerX()
+        val inWorkWindow = t >= 0.45f
+        val btnW = s.width() - dp(12f)
+
+        textPaint.color = Color.parseColor("#F4F4F5")
+        textPaint.textSize = dp(9f)
+        canvas.drawText("Delay Schedule", cx, s.top + dp(18f), textPaint)
+
+        // Day chips row
+        val days = arrayOf("M", "T", "W", "T", "F", "S", "S")
+        val chipW = (s.width() - dp(16f)) / 7f
+        val chipY = s.top + dp(40f)
+        for (i in days.indices) {
+            val dx = s.left + dp(8f) + chipW * (i + 0.5f)
+            val isActiveDay = if (inWorkWindow) i < 5 else i >= 5
+            tmpRect.set(dx - chipW * 0.42f, chipY - dp(8f), dx + chipW * 0.42f, chipY + dp(8f))
+            fillPaint.color = if (isActiveDay) Color.parseColor("#DC2626") else Color.parseColor("#27272A")
+            canvas.drawRoundRect(tmpRect, dp(4f), dp(4f), fillPaint)
+            textPaint.color = if (isActiveDay) Color.WHITE else Color.parseColor("#A1A1AA")
+            textPaint.textSize = dp(6.5f)
+            canvas.drawText(days[i], dx, chipY + dp(2.3f), textPaint)
+        }
+
+        // Time window card
+        tmpRect.set(s.left + dp(8f), s.top + dp(60f), s.right - dp(8f), s.top + dp(96f))
+        fillPaint.color = if (inWorkWindow) Color.parseColor("#2A1215") else Color.parseColor("#1C1C21")
+        canvas.drawRoundRect(tmpRect, dp(9f), dp(9f), fillPaint)
+        subPaint.textSize = dp(7.5f)
+        subPaint.color = if (inWorkWindow) Color.parseColor("#FCA5A5") else Color.parseColor("#A1A1AA")
+        canvas.drawText(if (inWorkWindow) "Mon–Fri · 09:00 → 18:00" else "Weekend · Default", cx, s.top + dp(75f), subPaint)
+        textPaint.textSize = dp(10.5f)
+        textPaint.color = if (inWorkWindow) Color.parseColor("#EF4444") else Color.parseColor("#F4F4F5")
+        canvas.drawText(if (inWorkWindow) "14:00 (Active)" else "20:00 (Base)", cx, s.top + dp(90f), textPaint)
+
+        // Effective delay card
+        drawPill(
+            canvas, cx, s.bottom - dp(28f), btnW, dp(26f),
+            if (inWorkWindow) Color.parseColor("#991B1B") else Color.parseColor("#27272A"),
+            Color.WHITE,
+            if (inWorkWindow) "Delay: 2 hours" else "Delay: 20 min",
+            8.5f
+        )
+
+        if (!inWorkWindow) {
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "OUTSIDE SCHEDULE",
+                "Base Delay Applies",
+                "Outside scheduled hours,",
+                "Custos uses your base delay.",
+                "⏱ e.g. 20 min on weekends",
+                Color.parseColor("#1C1C21"), Color.parseColor("#F4F4F5")
+            )
+        } else {
+            drawInfoPanel(
+                canvas, infoX, infoW, h,
+                "SCHEDULED RULE",
+                "Auto-Boost by Day/Hour",
+                "Pick days & hours to raise",
+                "your delay automatically.",
+                "📅 Mon–Fri 09–18h → 2h delay",
+                Color.parseColor("#2A1215"), Color.parseColor("#F87171")
+            )
+        }
+    }
+
     // 1e. DELAY PER-RULE: Global delay vs stricter per-rule timer
     private fun drawDelayPerRuleDemo(canvas: Canvas, s: RectF, infoX: Float, infoW: Float, h: Float) {
         val cx = s.centerX()
@@ -640,7 +710,7 @@ class TutorialDemoView @JvmOverloads constructor(
 
         if (stage == 2) {
             drawPill(canvas, cx, s.bottom - dp(24f), btnW, dp(22f), Color.parseColor("#DC2626"), Color.WHITE, "Uninstall", 8f)
-            if (local < 0.7f) drawTapCursor(canvas, cx + dp(10f), s.bottom - dp(24f), local / 0.7f)
+            if (local < 0.7f) drawTapCursor(canvas, s.right - dp(12f), s.bottom - dp(15f), local / 0.7f)
             drawInfoPanel(
                 canvas, infoX, infoW, h,
                 "STEP 3 / 3 · UNINSTALL",
@@ -651,7 +721,7 @@ class TutorialDemoView @JvmOverloads constructor(
                 Color.parseColor("#0F2418"), Color.parseColor("#22C55E")
             )
         } else if (stage == 1) {
-            if (local < 0.7f) drawTapCursor(canvas, cx + dp(10f), rowYs[1], local / 0.7f)
+            if (local < 0.7f) drawTapCursor(canvas, s.right - dp(12f), rowYs[1] + dp(9f), local / 0.7f)
             drawInfoPanel(
                 canvas, infoX, infoW, h,
                 "STEP 2 / 3 · DELAY 0",
@@ -662,7 +732,7 @@ class TutorialDemoView @JvmOverloads constructor(
                 Color.parseColor("#2A1215"), Color.parseColor("#F87171")
             )
         } else {
-            if (local < 0.7f) drawTapCursor(canvas, cx + dp(10f), rowYs[0], local / 0.7f)
+            if (local < 0.7f) drawTapCursor(canvas, s.right - dp(12f), rowYs[0] + dp(9f), local / 0.7f)
             drawInfoPanel(
                 canvas, infoX, infoW, h,
                 "STEP 1 / 3 · ALIGN",
@@ -808,7 +878,7 @@ class TutorialDemoView @JvmOverloads constructor(
         val btnY = s.bottom - dp(24f)
         if (!quarantined) {
             drawPill(canvas, cx, btnY, s.width() - dp(14f), dp(20f), Color.parseColor("#DC2626"), Color.WHITE, "Install", 8f)
-            drawTapCursor(canvas, cx + dp(12f), btnY, t / 0.42f)
+            drawTapCursor(canvas, s.right - dp(16f), btnY + dp(8f), t / 0.42f)
             drawInfoPanel(
                 canvas, infoX, infoW, h,
                 "NEW INSTALL",
@@ -900,7 +970,7 @@ class TutorialDemoView @JvmOverloads constructor(
         drawPill(canvas, reelX, tabY, dp(32f), dp(14f), if (tapReels) Color.parseColor("#DC2626") else Color.parseColor("#27272A"), Color.WHITE, "Reels", 6.5f)
 
         if (!tapReels) {
-            drawTapCursor(canvas, dmX, tabY, t / 0.45f)
+            drawTapCursor(canvas, dmX, tabY + dp(10f), t / 0.45f)
             drawInfoPanel(
                 canvas, infoX, infoW, h,
                 "KEEP WHAT'S USEFUL",
@@ -911,7 +981,7 @@ class TutorialDemoView @JvmOverloads constructor(
                 Color.parseColor("#0F2418"), Color.parseColor("#22C55E")
             )
         } else {
-            drawTapCursor(canvas, reelX, tabY, (t - 0.45f) / 0.55f)
+            drawTapCursor(canvas, reelX, tabY + dp(10f), (t - 0.45f) / 0.55f)
             drawInfoPanel(
                 canvas, infoX, infoW, h,
                 "SURGICAL BLOCK",

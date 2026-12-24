@@ -4768,6 +4768,19 @@ class MainActivity : Activity() {
                 demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_CURFEW
             ),
             HelpContent(
+                title = "Delay by Day & Hour",
+                emoji = "📅",
+                summary = "Schedule automatic delay boosts for specific days and hours (e.g. stricter during work or evenings).",
+                steps = listOf(
+                    "Tap the 'GLOBAL DELAY' card → 'Add Scheduled Delay Rule'.",
+                    "Pick the days (e.g. Mon–Fri) and hours (e.g. 09:00 → 18:00).",
+                    "Choose the stronger delay (e.g. 2 hours) for that window.",
+                    "Outside that window, Custos falls back to your base delay automatically."
+                ),
+                tip = "Great for locking down settings harder on weeknights without hurting weekends.",
+                demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.DELAY_SCHEDULE
+            ),
+            HelpContent(
                 title = "Global Delay vs Rule Timer",
                 emoji = "⚖️",
                 summary = "Every rule can either follow your global delay or lock behind its own custom timer. The strictest always wins.",
