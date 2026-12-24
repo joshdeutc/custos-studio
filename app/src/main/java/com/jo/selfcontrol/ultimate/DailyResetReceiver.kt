@@ -10,7 +10,7 @@ import android.util.Log
 import java.util.Calendar
 
 /**
- * Fires at the logical-day boundary (02:00 wall-clock) to guarantee the rollover happens
+ * Fires at the logical-day boundary (00:00:30 wall-clock) to guarantee the rollover happens
  * even when the device is in deep Doze and the LimitService Handler is suspended.
  *
  * The receiver itself doesn't perform the reset — it just ensures the service is running.

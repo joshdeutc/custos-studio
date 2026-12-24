@@ -120,7 +120,7 @@ class TutorialDemoView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        val h = dp(186f).toInt()
+        val h = dp(152f).toInt()
         setMeasuredDimension(w, h)
     }
 
@@ -174,14 +174,14 @@ class TutorialDemoView @JvmOverloads constructor(
     private fun drawTapCursor(canvas: Canvas, cx: Float, cy: Float, pulse: Float) {
         val p = pulse.coerceIn(0f, 1f)
         // Expanding ripple
-        fillPaint.color = Color.argb(((1f - p) * 140).toInt(), 239, 68, 68)
-        canvas.drawCircle(cx, cy, dp(5f + p * 10f), fillPaint)
-        // Finger dot
-        fillPaint.color = Color.argb(230, 255, 255, 255)
-        canvas.drawCircle(cx, cy, dp(4.5f), fillPaint)
+        fillPaint.color = Color.argb(((1f - p) * 120).toInt(), 239, 68, 68)
+        canvas.drawCircle(cx, cy, dp(4f + p * 8f), fillPaint)
+        // Soft finger dot so underlying label stays legible
+        fillPaint.color = Color.argb(175, 255, 255, 255)
+        canvas.drawCircle(cx, cy, dp(3.8f), fillPaint)
         strokePaint.color = Color.parseColor("#EF4444")
-        strokePaint.strokeWidth = dp(1.6f)
-        canvas.drawCircle(cx, cy, dp(4.5f), strokePaint)
+        strokePaint.strokeWidth = dp(1.4f)
+        canvas.drawCircle(cx, cy, dp(3.8f), strokePaint)
     }
 
     private fun drawPill(
@@ -199,7 +199,14 @@ class TutorialDemoView @JvmOverloads constructor(
         fillPaint.color = bg
         canvas.drawRoundRect(tmpRect, ph / 2f, ph / 2f, fillPaint)
         textPaint.color = fg
-        textPaint.textSize = dp(textSizeDp)
+        var sizePx = dp(textSizeDp)
+        textPaint.textSize = sizePx
+        val maxW = (pw - dp(10f)).coerceAtLeast(dp(12f))
+        val measured = textPaint.measureText(label)
+        if (measured > maxW && measured > 0f) {
+            sizePx = (sizePx * (maxW / measured)).coerceAtLeast(dp(6.5f))
+            textPaint.textSize = sizePx
+        }
         val fm = textPaint.fontMetrics
         canvas.drawText(label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
     }
@@ -222,21 +229,28 @@ class TutorialDemoView @JvmOverloads constructor(
         subPaint.textAlign = Paint.Align.LEFT
 
         textPaint.color = Color.parseColor("#EF4444")
-        textPaint.textSize = dp(9.5f)
-        canvas.drawText(stepTag, x, dp(36f), textPaint)
+        textPaint.textSize = dp(8.5f)
+        canvas.drawText(stepTag, x, dp(30f), textPaint)
 
+        // Auto-fit headline inside panel width so it never clips
+        var titlePx = dp(12.5f)
         textPaint.color = Color.parseColor("#F4F4F5")
-        textPaint.textSize = dp(14f)
-        canvas.drawText(title, x, dp(58f), textPaint)
+        textPaint.textSize = titlePx
+        val tw = textPaint.measureText(title)
+        if (tw > w && tw > 0f) {
+            titlePx = (titlePx * (w / tw)).coerceAtLeast(dp(9.5f))
+            textPaint.textSize = titlePx
+        }
+        canvas.drawText(title, x, dp(49f), textPaint)
 
         subPaint.color = Color.parseColor("#A1A1AA")
-        subPaint.textSize = dp(10.5f)
-        canvas.drawText(line1, x, dp(82f), subPaint)
-        canvas.drawText(line2, x, dp(98f), subPaint)
+        subPaint.textSize = dp(9.5f)
+        canvas.drawText(line1, x, dp(69f), subPaint)
+        canvas.drawText(line2, x, dp(83f), subPaint)
 
         textPaint.textAlign = Paint.Align.CENTER
         subPaint.textAlign = Paint.Align.CENTER
-        drawPill(canvas, x + w / 2f, h - dp(40f), w, dp(28f), badgeBg, badgeFg, badgeText, 10f)
+        drawPill(canvas, x + w / 2f, h - dp(30f), w, dp(24f), badgeBg, badgeFg, badgeText, 9f)
 
         textPaint.textAlign = prevAlign
     }
@@ -406,9 +420,9 @@ class TutorialDemoView @JvmOverloads constructor(
             drawInfoPanel(
                 canvas, infoX, infoW, h,
                 "CURFEW ACTIVE",
-                "Locked + Notifs Muted",
+                "Locked (Mute Optional)",
                 "Tapping the app returns you",
-                "home & silences alerts.",
+                "home & asks to mute alerts.",
                 "🌙 Sleep peacefully",
                 Color.parseColor("#2A1215"), Color.parseColor("#F87171")
             )
@@ -488,13 +502,13 @@ class TutorialDemoView @JvmOverloads constructor(
                 Color.parseColor("#1C1C21"), Color.parseColor("#F4F4F5")
             )
         } else {
-            drawPill(canvas, cx, s.bottom - dp(20f), s.width() - dp(14f), dp(18f), Color.parseColor("#2A1215"), Color.parseColor("#F87171"), "DND ON", 7.5f)
+            drawPill(canvas, cx, s.bottom - dp(20f), s.width() - dp(14f), dp(18f), Color.parseColor("#2A1215"), Color.parseColor("#F87171"), "Locked", 7.5f)
             drawInfoPanel(
                 canvas, infoX, infoW, h,
                 "LOCKED IN",
                 "Distractions Blocked",
-                "Selected apps are closed &",
-                "Do Not Disturb turns ON.",
+                "Selected apps are closed",
+                "with optional alert muting.",
                 "🔥 Zero interruptions",
                 Color.parseColor("#2A1215"), Color.parseColor("#F87171")
             )

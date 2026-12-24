@@ -348,7 +348,7 @@ class SetupScreenManager(
             title = "5. Do Not Disturb Access",
             badge = "OPTIONAL",
             badgeColor = Color.parseColor("#757575"),
-            subtitle = "Automatically enables Do Not Disturb mode during scheduled curfews and Focus Mode.",
+            subtitle = "Optional Android Do Not Disturb permission for silence routines.",
             actionLabel = "Enable",
             onAction = { PermissionHelper.requestNotificationPolicyPermission(activity) }
         )

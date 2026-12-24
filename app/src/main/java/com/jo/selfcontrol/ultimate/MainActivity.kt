@@ -392,7 +392,11 @@ class MainActivity : Activity() {
             } else {
                 val sec = WhitelistManager.getEffectiveQuarantineDelaySeconds(this@MainActivity)
                 val hours = WhitelistManager.getEffectiveQuarantineDelayHours(this@MainActivity)
-                val tag = if (sec >= 3600) "${hours}h" else "${sec / 60}m"
+                val tag = when {
+                    sec <= 0L -> "instant"
+                    sec >= 3600L -> "${hours}h"
+                    else -> "${sec / 60}m"
+                }
                 text = "+ Request an app ($tag)"
                 setTextColor(Color.WHITE)
                 background = roundedBackground(Color.parseColor("#DC2626"))
@@ -2421,7 +2425,11 @@ class MainActivity : Activity() {
         if (::requestWhitelistAppButton.isInitialized) {
             val reqSec = WhitelistManager.getEffectiveQuarantineDelaySeconds(this)
             val reqHours = WhitelistManager.getEffectiveQuarantineDelayHours(this)
-            val reqTag = if (reqSec >= 3600) "${reqHours}h" else "${reqSec / 60}m"
+            val reqTag = when {
+                reqSec <= 0L -> "instant"
+                reqSec >= 3600L -> "${reqHours}h"
+                else -> "${reqSec / 60}m"
+            }
             requestWhitelistAppButton.text = "+ Request an app ($reqTag)"
         }
 
@@ -3795,9 +3803,8 @@ class MainActivity : Activity() {
             .setMessage(
                 "Block ${selectedNuclearApps.size} app(s) for $durationText?\n\n" +
                 "$appNames\n\n" +
-                "⚠️ Do Not Disturb will be LOCKED ON for the whole duration — you won't be able to turn it off.\n\n" +
-                "Configure your DND exceptions (priority contacts, alarms, calls…) NOW in Android Settings > Sound > Do Not Disturb before confirming.\n\n" +
-                "This action is IRREVERSIBLE."
+                "Notifications from blocked apps can be muted per app (your system DND stays under your control).\n\n" +
+                "This session cannot be cancelled early."
             )
             .setPositiveButton("BLOCK") { _, _ ->
                 LimitService.startNuclearMode(
@@ -4263,12 +4270,12 @@ class MainActivity : Activity() {
         emoji = "⏱️",
         summary = "Set a daily time budget for any app. Once your time is up, the app is blocked for the rest of the day.",
         steps = listOf(
-            "Tap the + button to add an app.",
+            "Tap '+ Add app limit' to pick an app.",
             "Set a daily time allowance (e.g. 30 minutes).",
-            "Time counts only while the app is open in the foreground.",
+            "Time counts only while the app is open on screen.",
             "When time runs out, the app is blocked until midnight (00:00)."
         ),
-        tip = "Notifications from blocked apps are hidden and come back when unblocked.",
+        tip = "You can choose per app whether to mute notifications while blocked.",
         demoType = com.jo.selfcontrol.ultimate.ui.TutorialDemoType.APP_LIMITS
     )
 
@@ -4303,11 +4310,11 @@ class MainActivity : Activity() {
     private val HELP_NUCLEAR = HelpContent(
         title = "Focus Mode",
         emoji = "🔥",
-        summary = "Deep focus lock. Block selected apps for a fixed duration with Do Not Disturb active.",
+        summary = "Deep focus lock. Block selected apps for a fixed duration with optional per-app notification muting.",
         steps = listOf(
             "Tap 'Activate Focus Mode' and pick the apps to block.",
             "Choose a duration (30min, 1h, 2h, 4h, or custom).",
-            "Confirm — selected apps lock immediately and DND turns on.",
+            "Confirm — selected apps lock immediately.",
             "Stay focused until the timer completes."
         ),
         tip = "Use this for exams, deep work, or a quick digital detox.",
@@ -4319,7 +4326,7 @@ class MainActivity : Activity() {
         emoji = "✂️",
         summary = "Block specific pages or tabs inside an app (like Shorts or Reels) while keeping the useful parts.",
         steps = listOf(
-            "Tap the + button and pick the app you want to trim.",
+            "Tap '+ Add partial access rule' and pick the app.",
             "Go to the forbidden page and tap the red Capture overlay.",
             "Then tap the safe tab you want to be redirected to (e.g. Home).",
             "Opening the forbidden tab redirects you instantly."
