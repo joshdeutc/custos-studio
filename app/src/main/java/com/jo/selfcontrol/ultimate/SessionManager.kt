@@ -178,7 +178,16 @@ object SessionManager {
     fun shouldStayBlocked(ctx: Context, pkg: String, cfg: ConfigManager.SessionConfig, nowMs: Long): Boolean {
         ensureLoaded(ctx)
         val st = states[pkg] ?: return false
-        if (st.sessionStartMs > 0L) return false
+        if (st.sessionStartMs > 0L) {
+            val endsAt = st.sessionStartMs + cfg.sessionDurationSec * 1000L
+            if (nowMs >= endsAt) {
+                st.sessionStartMs = 0L
+                st.cooldownEndMs = endsAt + cfg.cooldownSec * 1000L
+                persist(ctx)
+                return true
+            }
+            return false
+        }
         if (nowMs < st.cooldownEndMs) return true
         if (st.sessionsUsed >= cfg.maxSessionsPerDay) return true
         return false

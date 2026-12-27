@@ -464,15 +464,23 @@ class AppWatcherService : AccessibilityService() {
                 LimitService.dayStartMillis()
             )
         }
+        val className = event.className?.toString() ?: ""
+
         if (packageName == this.packageName) {
+            // Our own floating session overlay (TYPE_ACCESSIBILITY_OVERLAY) emits
+            // TYPE_WINDOW_STATE_CHANGED with className="android.widget.TextView" every time
+            // it appears or updates. Treating that as "user opened Custos" bounced
+            // currentForegroundApp to ourselves every second, hid the overlay, and killed
+            // active sessions. Only real Activities belong in currentForegroundApp.
+            if (!className.contains("Activity", ignoreCase = true)) {
+                return
+            }
             if (packageName != currentForegroundApp) {
                 currentForegroundApp = packageName
                 applySessionOverlay(null)
             }
             return
         }
-
-        val className = event.className?.toString() ?: ""
 
         val isDialog = className.contains("Dialog", ignoreCase = true)
             || className.contains("Popup", ignoreCase = true)

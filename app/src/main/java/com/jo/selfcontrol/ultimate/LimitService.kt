@@ -180,6 +180,11 @@ class LimitService : Service() {
         Log.i(TAG, "🚀 LimitService onCreate")
         instance = this
         serviceStartTimeMs = System.currentTimeMillis()
+        // Call startForeground() immediately to avoid ForegroundServiceDidNotStartInTimeException
+        // on slow devices / cold boots right after an app update.
+        createNotificationChannel()
+        startForeground(NOTIFICATION_ID, buildNotification("Starting..."))
+        isRunning = true
         RemoteDiagServer.start(this)
 
         // Re-apply Device Owner policies on every service start. Idempotent + heals any drift.
@@ -251,9 +256,6 @@ class LimitService : Service() {
         WhitelistManager.enforce(this)
         registerPackageAddedReceiver()
 
-        createNotificationChannel()
-        startForeground(NOTIFICATION_ID, buildNotification("Starting..."))
-        isRunning = true
         WatchdogReceiver.schedule(this)
         DailyResetReceiver.schedule(this)
         currentlyMutedBySelfControl.clear()
