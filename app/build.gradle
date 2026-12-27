@@ -50,7 +50,6 @@ android {
         // default for public Play Store releases.
         buildConfigField "int", "LEVEL", "0"
         buildConfigField "String", "LEVEL_NAME", "\"basic\""
-        buildConfigField "boolean", "EVENT_LOG_ENABLED", "false"
         buildConfigField "boolean", "OS_SUSPENSION_ENABLED", "false"
         buildConfigField "boolean", "HARD_SECURITY_RESTRICTIONS", "false"
         buildConfigField "boolean", "PERMANENT_SCREEN_RULES", "false"
@@ -88,10 +87,12 @@ android {
         debug {
             manifestPlaceholders = [admobAppId: testAdmobAppId]
             buildConfigField "String", "ADMOB_BANNER_UNIT_ID", "\"${testAdmobBannerUnitId}\""
+            buildConfigField "boolean", "EVENT_LOG_ENABLED", "true"
         }
         release {
             manifestPlaceholders = [admobAppId: releaseAdmobAppId]
             buildConfigField "String", "ADMOB_BANNER_UNIT_ID", "\"${releaseAdmobBannerUnitId}\""
+            buildConfigField "boolean", "EVENT_LOG_ENABLED", "false"
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (hasReleaseSigning) {

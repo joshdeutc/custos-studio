@@ -162,8 +162,12 @@ class LimitService : Service() {
             checkA11yHealth()
 
             val pm = getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
-            if (pm?.isInteractive == false) {
-                FallbackUsageTracker.onScreenOff(this@LimitService, System.currentTimeMillis(), dayStartMillis())
+            val km = getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager
+            val nowMs = System.currentTimeMillis()
+            if (pm?.isInteractive == false || km?.isKeyguardLocked == true) {
+                FallbackUsageTracker.onScreenOff(this@LimitService, nowMs, dayStartMillis())
+                endSessionsForLeftPackages(AppWatcherService.currentForegroundApp, nowMs)
+                AppWatcherService.updateSessionOverlay(null)
             } else {
                 enforceLimit()
             }
@@ -356,6 +360,7 @@ class LimitService : Service() {
             persistState()
         }
 
+        AppWatcherService.reconcileForegroundFromLiveWindow()
         var currentApp = AppWatcherService.currentForegroundApp
         val now = System.currentTimeMillis()
 
@@ -400,10 +405,17 @@ class LimitService : Service() {
 
         if (currentApp in InstallWindowManager.INSTALLER_PACKAGES && InstallWindowManager.isOpen(this)) {
             // Installer app (e.g. Play Store) is permitted while the install window is open
+            AppWatcherService.updateSessionOverlay(null)
             return
         }
 
-        val limit = limitsByPackage[currentApp] ?: return
+        val limit = limitsByPackage[currentApp] ?: run {
+            AppWatcherService.updateSessionOverlay(null)
+            if (currentApp != "unknown" && currentApp in AppWatcherService.blockedApps) {
+                AppWatcherService.forceHomeIfBlocked()
+            }
+            return
+        }
 
         val dayOfWeek = calReset.get(Calendar.DAY_OF_WEEK) - 1
         if (dayOfWeek !in limit.allowedDays) {

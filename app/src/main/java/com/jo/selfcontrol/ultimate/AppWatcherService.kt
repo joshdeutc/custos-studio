@@ -134,14 +134,20 @@ class AppWatcherService : AccessibilityService() {
             "com.snapchat.android:id/base_image_layer_container"
         )
 
-        private val SNAPCHAT_STORY_OR_SPOTLIGHT_RULE_IDS = setOf(
+        private val SNAPCHAT_STORY_RULE_IDS = setOf(
             "com.snapchat.android:id/df_large_story",
             SNAPCHAT_OPERA_VIEWER_ID,
             "com.snapchat.android:id/base_image_layer_container",
-            "com.snapchat.android:id/spotlight_container",
-            "com.snapchat.android:id/favorite",
             "com.snapchat.android:id/discover_feed_recycler_view"
         )
+
+        private val SNAPCHAT_SPOTLIGHT_RULE_IDS = setOf(
+            "com.snapchat.android:id/spotlight_container",
+            "com.snapchat.android:id/favorite"
+        )
+
+        private val SNAPCHAT_STORY_OR_SPOTLIGHT_RULE_IDS =
+            SNAPCHAT_STORY_RULE_IDS + SNAPCHAT_SPOTLIGHT_RULE_IDS
 
         private val SNAPCHAT_PUBLIC_OPERA_EXACT_IDS = setOf(
             "com.snapchat.android:id/spotlight_container",
@@ -265,6 +271,40 @@ class AppWatcherService : AccessibilityService() {
             instance?.applySessionOverlay(text)
         }
 
+        private val TRANSIENT_OVERLAY_PACKAGES = setOf(
+            "android",
+            "com.google.android.gms",
+            "com.google.android.permissioncontroller",
+            "com.android.permissioncontroller",
+            "com.google.android.tts"
+        )
+
+        /**
+         * Reconcile [currentForegroundApp] with the live active accessibility window.
+         * Guards against dropped TYPE_WINDOW_STATE_CHANGED events (e.g. gesture nav,
+         * Recents, or exiting YouTube fullscreen/PiP) that would otherwise leave the
+         * session overlay stuck over another app or let a session keep ticking.
+         */
+        fun reconcileForegroundFromLiveWindow() {
+            val inst = instance ?: return
+            val livePkg = try {
+                inst.rootInActiveWindow?.let { root ->
+                    try { root.packageName?.toString() } finally { runCatching { root.recycle() } }
+                }
+            } catch (_: Exception) { null }
+            if (!livePkg.isNullOrBlank() &&
+                !livePkg.startsWith("com.android.systemui") &&
+                livePkg != inst.imePackage &&
+                livePkg !in inst.imePackages &&
+                livePkg !in TRANSIENT_OVERLAY_PACKAGES &&
+                livePkg != currentForegroundApp
+            ) {
+                Log.d(TAG, "🔄 Reconciled fg drift: $currentForegroundApp → $livePkg")
+                currentForegroundApp = livePkg
+                inst.applySessionOverlay(null)
+            }
+        }
+
         /**
          * Re-check learned rules for [pkg] outside the event stream: a screen sitting
          * still emits no accessibility events, so periodic checks keep enforcement active.
@@ -287,6 +327,7 @@ class AppWatcherService : AccessibilityService() {
      * limit. Treated as an overlay, exactly like `systemui` already is.
      */
     private var imePackage: String? = null
+    private var imePackages: Set<String> = emptySet()
     private var lastHomeActionTime = 0L
     private var lastInstagramBackTime = 0L
     private var lastInstagramScanTime = 0L
@@ -294,6 +335,7 @@ class AppWatcherService : AccessibilityService() {
 
     private var overlayView: TextView? = null
     private val overlayHandler = Handler(Looper.getMainLooper())
+    @Volatile private var overlayGeneration = 0L
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -313,6 +355,13 @@ class AppWatcherService : AccessibilityService() {
                 ?.takeIf { it.isNotBlank() }
         } catch (e: Exception) {
             null
+        }
+        imePackages = try {
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+            val enabled = imm?.enabledInputMethodList?.mapNotNull { it.packageName }?.toSet() ?: emptySet()
+            if (imePackage != null) enabled + imePackage!! else enabled
+        } catch (_: Exception) {
+            setOfNotNull(imePackage)
         }
         try {
             val info = serviceInfo ?: android.accessibilityservice.AccessibilityServiceInfo()
@@ -433,8 +482,9 @@ class AppWatcherService : AccessibilityService() {
         }
 
         if (packageName.startsWith("com.android.systemui")) return
-        // The keyboard is an overlay over whatever app is really in front, not a foreground app.
-        if (packageName == imePackage) return
+        // Keyboards & transient system overlays sit over whatever app is really in front.
+        if (packageName == imePackage || packageName in imePackages) return
+        if (packageName in TRANSIENT_OVERLAY_PACKAGES) return
 
         if (packageName != currentForegroundApp) {
             val previousApp = currentForegroundApp
@@ -732,20 +782,38 @@ class AppWatcherService : AccessibilityService() {
         return false
     }
 
+    private fun isSpotlightHit(hit: String): Boolean {
+        val h = hit.lowercase()
+        return h.contains("spotlight") ||
+            h.contains(":id/favorite") ||
+            h.endsWith(":pour vous") ||
+            h.endsWith(":for you") ||
+            h.endsWith(":commentaires") ||
+            h.endsWith(":comments") ||
+            h.endsWith(":voir les commentaires") ||
+            h.endsWith(":view comments")
+    }
+
     private fun enforceSnapchatRestrictions(rules: List<ScreenRuleManager.ScreenRule>, now: Long): Boolean {
         val inOperaViewer = SNAPCHAT_SHARED_OPERA_IDS.any { visibleIdPresent(SNAPCHAT_PACKAGE, it) }
-        val protectPublicStories = rules.any { r ->
-            r.blockedIds.any { it in SNAPCHAT_STORY_OR_SPOTLIGHT_RULE_IDS }
-        }
+        val storyRules = rules.filter { r -> r.blockedIds.any { it in SNAPCHAT_STORY_RULE_IDS } }
+        val spotlightRules = rules.filter { r -> r.blockedIds.any { it in SNAPCHAT_SPOTLIGHT_RULE_IDS } }
+        val protectStories = storyRules.isNotEmpty()
+        val protectSpotlight = spotlightRules.isNotEmpty()
 
         if (inOperaViewer) {
-            if (!protectPublicStories) return false
+            if (!protectStories && !protectSpotlight) return false
             if (now - lastSnapchatOperaScanAt < SNAPCHAT_OPERA_SCAN_INTERVAL_MS) return false
             lastSnapchatOperaScanAt = now
             val publicHit = findSnapchatPublicStoryMarker() ?: return false
-            val rule = rules.firstOrNull { r ->
-                r.blockedIds.any { it in SNAPCHAT_STORY_OR_SPOTLIGHT_RULE_IDS }
-            } ?: rules.first()
+            val isSpotlight = isSpotlightHit(publicHit)
+            val rule = if (isSpotlight) {
+                if (!protectSpotlight) return false
+                spotlightRules.first()
+            } else {
+                if (!protectStories) return false
+                storyRules.first()
+            }
             lastScreenRuleActionAt = now
             escapeSnapchatOpera(rule, publicHit)
             return true
@@ -1513,7 +1581,9 @@ class AppWatcherService : AccessibilityService() {
     // ──────────────────────────────────────
 
     private fun applySessionOverlay(text: String?) {
+        val gen = ++overlayGeneration
         overlayHandler.post {
+            if (gen != overlayGeneration) return@post
             try {
                 if (text == null) {
                     removeOverlayView()
